@@ -1,0 +1,12 @@
+{
+  "name": "daywatch-quant-paper",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test engine.test.mjs feed.test.mjs",
+    "demo": "node cli.mjs --demo",
+    "stream": "node cli.mjs --stream"
+  }
+}

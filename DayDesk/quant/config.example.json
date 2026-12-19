@@ -1,0 +1,15 @@
+{
+  "startingCash": 10000,
+  "riskPerTrade": 10,
+  "dailyLossLimit": 50,
+  "maxPositionValue": 1000,
+  "maxPositions": 2,
+  "maxTrades": 6,
+  "openingMinutes": 30,
+  "relativeVolume": 1.25,
+  "maxSpreadFraction": 0.001,
+  "slippageBps": 2,
+  "minimumCommission": 1,
+  "commissionPerShare": 0.005,
+  "extraFeePerShare": 0.001
+}
