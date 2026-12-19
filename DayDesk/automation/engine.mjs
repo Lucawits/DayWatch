@@ -14,30 +14,30 @@ const validBar = b => b && Number.isSafeInteger(b.ts) && b.ts % BAR_MS === 0 &&
 
 export const DEFAULT_CONFIG = Object.freeze({
   capital: 10_000, maxPosition: 2_000, riskPerTrade: 25, dailyLoss: 100,
-  maxPositions: 3, maxTrades: 10, minPrice: 1, maxPrice: 1000,
-  holdMinutes: 60, strategy: 'orb',
-  symbols: ['AAPL','MSFT','NVDA','AMD','AMZN','SOFI','F','NIO','LCID','OPEN','PLUG','SNAP','ACHR','ABUS']
+  maxPositions: 3, maxTrades: 10, minPrice: 1, maxPrice: 1000, maxDrawdownPct: 5,
+  holdMinutes: 60, strategy: 'continuous', reinvestProceeds: true,
+  symbols: []
 })
 
 export function validateConfig(input, allowedSymbols, mode) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('Trading settings are required.')
   const c = { ...DEFAULT_CONFIG, ...input }
-  const numeric = ['capital','maxPosition','riskPerTrade','dailyLoss','minPrice','maxPrice','holdMinutes','maxPositions','maxTrades']
+  const numeric = ['capital','maxPosition','riskPerTrade','dailyLoss','minPrice','maxPrice','holdMinutes','maxPositions','maxTrades','maxDrawdownPct']
   for (const field of numeric) if (!positive(c[field])) throw Error('Enter a positive number for ' + field + '.')
   for (const field of ['holdMinutes','maxPositions','maxTrades']) {
     if (!Number.isSafeInteger(c[field])) throw Error(field + ' must be a whole number.')
   }
   if (c.capital > 10_000_000 || c.maxPosition > c.capital || c.dailyLoss > c.capital ||
       c.riskPerTrade > c.dailyLoss || c.maxPrice <= c.minPrice ||
-      c.maxPositions > 50 || c.maxTrades > 500 || c.holdMinutes > 390) {
+      c.maxPositions > 50 || c.maxTrades > 500 || c.holdMinutes > 390 || c.maxDrawdownPct>100) {
     throw Error('Check the capital, risk, price range and position limits.')
   }
   if (!Object.hasOwn(STRATEGIES, c.strategy)) throw Error('Unknown paper strategy.')
-  const cap = mode === 'forward' ? 24 : 250
-  if (!Array.isArray(c.symbols) || !c.symbols.length || c.symbols.length > cap ||
+  if(typeof c.reinvestProceeds!=='boolean')throw Error('Choose a valid paper buying-power model.')
+  if (!Array.isArray(c.symbols) || !c.symbols.length || c.symbols.length > allowedSymbols.size ||
       c.symbols.some(s => typeof s !== 'string' || !allowedSymbols.has(s)) ||
       new Set(c.symbols).size !== c.symbols.length) {
-    throw Error('Choose 1–' + cap + ' unique symbols from the DayWatch directory.')
+    throw Error('No valid market universe is available from the DayWatch directory.')
   }
   return Object.freeze(Object.fromEntries(Object.keys(DEFAULT_CONFIG).map(k => [k,k==='symbols' ? Object.freeze([...c.symbols]) : c[k]])))
 }
@@ -57,12 +57,13 @@ export function normalizeBars(symbol, raw) {
 }
 
 // Strategies consume observed bars alone. They do not access balances or order execution.
-function openingRange(bars, session) {
+function breakout(bars, session, rolling=false) {
   if (bars.length < 7 || bars[0].ts !== session.open ||
       bars.some((b,i)=>b.ts !== session.open + i*BAR_MS)) return null
   const current = bars.at(-1)
   const previous = bars.at(-2)
-  const ceiling = Math.max(...bars.slice(0,6).map(b=>b.high))
+  const reference=rolling?bars.slice(-7,-1):bars.slice(0,6)
+  const ceiling = Math.max(...reference.map(b=>b.high))
   const volume = bars.reduce((n,b)=>n+b.volume,0)
   const turnover = bars.reduce((n,b)=>n+(b.high+b.low+b.close)*b.volume/3,0)
   const average = bars.slice(-7,-1).reduce((n,b)=>n+b.volume,0)/6
@@ -71,20 +72,22 @@ function openingRange(bars, session) {
       current.close <= ceiling || current.close <= turnover/volume) return null
   const stop = priceDown(Math.min(current.close*.995,...bars.slice(-3).map(b=>b.low)))
   if (stop <= 0 || (current.close-stop)/current.close > .03) return null
-  return { stop, reason: 'Opening range crossed · ' + relativeVolume.toFixed(2) + '× recent volume' }
+  return { stop, reason: (rolling?'Rolling 30-minute high crossed':'Opening range crossed')+' · '+relativeVolume.toFixed(2)+'× recent volume' }
 }
 
 export const STRATEGIES = Object.freeze({
-  orb: { name: 'Opening-range breakout', evaluate: openingRange, status: 'Experimental / paper' }
+  continuous: { name: 'Continuous breakout (opening + rolling range)', evaluate: (bars,session)=>breakout(bars,session)||breakout(bars,session,true), status: 'Experimental / paper' },
+  orb: { name: 'Opening-range breakout', evaluate: (bars,session)=>breakout(bars,session), status: 'Experimental / paper' }
 })
 
 // Broker interface: submitOrder, cancelOrder, processBar, snapshot. A broker adapter can
 // implement acknowledgement/fill reconciliation separately; the browser never sees credentials.
 export class PaperBroker {
-  constructor(capital, costs = new CostModel()) {
+  constructor(capital, costs = new CostModel(), {reinvestProceeds=false}={}) {
     this.startingCash = capital
     this.cash = capital
     this.spendable = capital
+    this.reinvestProceeds=reinvestProceeds
     this.costs = costs
     this.positions = new Map()
     this.pending = new Map()
@@ -102,8 +105,15 @@ export class PaperBroker {
   get reservedCash() {
     return [...this.pending.values()].filter(o=>o.side==='buy').reduce((n,o)=>n+o.qty*o.limitPrice+this.costs.fees('buy',o.qty,o.limitPrice,o.createdAt),0)
   }
-  // Single-session cash model: proceeds from sells are not reused during the session.
+  // The selected paper model either releases proceeds immediately or restricts
+  // their reuse until the next regular session. Neither model permits borrowing.
   get availableCash() { return Math.max(0,dollars(this.spendable-this.reservedCash)) }
+
+  beginSession() {
+    if(this.positions.size||this.pending.size)throw Error('Resolve existing paper exposure before starting a new session.')
+    this.spendable=this.cash
+    this.marks.clear()
+  }
 
   submitOrder(intent, now) {
     if (!Number.isSafeInteger(intent.qty) || intent.qty < 1 ||
@@ -165,6 +175,7 @@ export class PaperBroker {
       if (!position || position.qty!==qty) return false
       const proceeds=dollars(flow-fee)
       this.cash=dollars(this.cash+proceeds)
+      if(this.reinvestProceeds)this.spendable=dollars(this.spendable+proceeds)
       this.closedTrades.push({symbol:position.symbol,qty,entry:position.entry,exit:price,
         entryAt:position.openedAt,exitAt:bar.ts,observedAt:receivedAt,fees:dollars(position.fee+fee),
         pnl:dollars(proceeds-position.entryCost),reason})
@@ -235,7 +246,7 @@ export class AutomationEngine {
     this.config=config
     this.session=session
     this.mode=mode
-    this.broker=broker||new PaperBroker(config.capital)
+    this.broker=broker||new PaperBroker(config.capital,undefined,{reinvestProceeds:config.reinvestProceeds})
     this.bars=new Map()
     this.signals=[]
     this.events=[]
@@ -245,8 +256,33 @@ export class AutomationEngine {
     this.lastBar=0
     this.completedBars=0
     this.entries=0
+    this.totalEntries=0
     this.peakEquity=config.capital
     this.lastSeen=new Map()
+    this.symbolSet=new Set(config.symbols)
+    this.eligibleSymbols=new Set()
+    this.sessionStartingEquity=this.broker.equity
+    this.sessionBars=0
+    this.sessionTradeIndex=0
+    this.sessions=[]
+    this.sessionFinished=false
+  }
+
+  beginSession(session) {
+    if(!this.sessionFinished)throw Error('Finish the previous session first.')
+    this.broker.beginSession()
+    this.session=session
+    this.bars.clear()
+    this.lastSeen.clear()
+    this.eligibleSymbols.clear()
+    this.lastBar=0
+    this.entries=0
+    this.sessionBars=0
+    this.sessionTradeIndex=this.broker.closedTrades.length
+    this.sessionStartingEquity=this.broker.equity
+    this.halted=null
+    this.sessionFinished=false
+    this.note('New regular session · '+session.date,session.open)
   }
 
   note(message,at) {
@@ -265,7 +301,7 @@ export class AutomationEngine {
     this.note('New entries resumed.',now)
   }
   stop(reason,now) {
-    if (!this.halted) {
+    if (!this.halted || (reason==='Maximum drawdown reached'&&this.halted!==reason)) {
       this.halted=reason
       this.note(reason,now)
     }
@@ -274,8 +310,8 @@ export class AutomationEngine {
 
   #risk(now) {
     this.peakEquity=Math.max(this.peakEquity,this.broker.equity)
-    if (this.broker.equity<=this.config.capital-this.config.dailyLoss) this.stop('Daily loss limit reached',now)
-    else if (this.broker.equity<=this.peakEquity*.95) this.stop('Maximum drawdown reached',now)
+    if (this.broker.equity<=this.peakEquity*(1-this.config.maxDrawdownPct/100)) this.stop('Maximum drawdown reached',now)
+    else if (this.broker.equity<=this.sessionStartingEquity-this.config.dailyLoss) this.stop('Daily loss limit reached',now)
   }
 
   #evaluate(bar, receivedAt) {
@@ -314,13 +350,16 @@ export class AutomationEngine {
   receive(bar,receivedAt,{allowSignal=true}={}) {
     if(!validBar(bar))return false
     const end=bar.ts+BAR_MS
-    if (!Number.isSafeInteger(receivedAt)||receivedAt<this.lastObserved||end>receivedAt||bar.ts<this.session.open||
-        end>this.session.close||!this.config.symbols.includes(bar.symbol)||
+    if (this.sessionFinished||!Number.isSafeInteger(receivedAt)||receivedAt<this.lastObserved||end>receivedAt||bar.ts<this.session.open||
+        end>this.session.close||!this.symbolSet.has(bar.symbol)||
         bar.ts<=(this.lastSeen.get(bar.symbol)??-Infinity)) return false
     this.lastSeen.set(bar.symbol,bar.ts)
     this.lastObserved=Math.max(this.lastObserved,receivedAt)
     this.lastBar=Math.max(this.lastBar,bar.ts)
     this.completedBars++
+    this.sessionBars++
+    if(bar.close>=this.config.minPrice&&bar.close<this.config.maxPrice)this.eligibleSymbols.add(bar.symbol)
+    else this.eligibleSymbols.delete(bar.symbol)
     const history=this.bars.get(bar.symbol)||[]
     history.push(bar)
     this.bars.set(bar.symbol,history)
@@ -328,7 +367,7 @@ export class AutomationEngine {
     if (this.mode==='forward' && receivedAt-end>MAX_FEED_AGE) return true
     const fills=this.broker.fills.length
     this.broker.processBar(bar,receivedAt)
-    for (const fill of this.broker.fills.slice(fills)) if(fill.side==='buy')this.entries++
+    for (const fill of this.broker.fills.slice(fills)) if(fill.side==='buy'){this.entries++;this.totalEntries++}
     this.#risk(receivedAt)
     if (receivedAt>=this.session.close-30*MINUTE) this.stop('Session exit window',receivedAt)
     if (allowSignal) this.#evaluate(bar,receivedAt)
@@ -336,14 +375,24 @@ export class AutomationEngine {
   }
 
   finish(now,reason='Session complete') {
+    if(this.sessionFinished)return
     for(const order of this.broker.pending.values())this.broker.cancelOrder(order,'Session ended before another eligible fill',now)
     if (this.broker.positions.size) this.note('Session ended with unresolved paper exposure; no closing price was invented.',now)
     this.note(reason,now)
+    if(this.sessionBars>0||now>=this.session.open){
+      this.sessions.push({date:this.session.date,startingEquity:this.sessionStartingEquity,endingEquity:this.broker.equity,
+        pnl:dollars(this.broker.equity-this.sessionStartingEquity),trades:this.broker.closedTrades.length-this.sessionTradeIndex,
+        symbols:this.lastSeen.size,bars:this.sessionBars,unresolved:this.broker.positions.size,reason})
+    }
+    this.sessionFinished=true
   }
 
   snapshot() {
     return {...this.broker.snapshot(),session:this.session,config:this.config,mode:this.mode,
       paused:this.paused,halted:this.halted,lastObserved:this.lastObserved,lastBar:this.lastBar,
-      completedBars:this.completedBars,entries:this.entries,signals:this.signals,events:this.events}
+      completedBars:this.completedBars,entries:this.entries,totalEntries:this.totalEntries,
+      sessionStartingEquity:this.sessionStartingEquity,sessionBars:this.sessionBars,
+      observedSymbols:this.lastSeen.size,eligibleSymbols:this.eligibleSymbols.size,
+      sessions:this.sessions,signals:this.signals,events:this.events}
   }
 }

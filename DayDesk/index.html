@@ -72,46 +72,47 @@
 </main>
 <main id="automationWorkspace" hidden>
  <div class="automation-heading">
-  <div><p class="market-label">United States / USD</p><h1>Automation</h1><p>Run a trading strategy on real market bars with a local paper account.</p></div>
+  <div><p class="market-label">United States / USD</p><h1>Automation</h1><p>Automatically scan and trade eligible US stocks with a local paper account.</p></div>
   <div class="automation-source"><span class="status-dot"></span><div><strong id="autoSource">Market data</strong><small id="autoBroker">Local paper broker</small></div><span class="paper-badge">Paper only</span></div>
  </div>
  <div class="automation-kpis" aria-label="Automation account summary">
   <div class="panel"><small>Paper equity</small><strong id="autoEquity">—</strong><span id="autoStarting">Allocated capital</span></div>
-  <div class="panel"><small>Cash available to trade</small><strong id="autoCash">—</strong><span>Unspent capital less open buy orders</span></div>
-  <div class="panel"><small>Session profit / loss</small><strong id="autoPnl">—</strong><span id="autoRealized">Realized —</span></div>
+  <div class="panel"><small>Cash available to trade</small><strong id="autoCash">—</strong><span id="autoCashNote">Funds less open buy orders</span></div>
+  <div class="panel"><small>Run profit / loss</small><strong id="autoPnl">—</strong><span id="autoRealized">Realized —</span></div>
   <div class="panel"><small>Open positions</small><strong id="autoPositionCount">—</strong><span id="autoTradeCount">Completed trades —</span></div>
  </div>
  <div class="automation-grid">
   <section class="panel automation-config" aria-label="Automation settings">
    <div class="panel-heading"><h2>Trading settings</h2><span class="paper-badge">Simulation</span></div>
    <form id="autoForm">
-    <label class="auto-field">Session mode<select id="autoMode"><option value="forward">Forward paper · new market bars</option><option value="replay">Historical replay · saved market bars</option></select></label>
-    <label class="auto-field" id="autoDateField" hidden>Recorded session<select id="autoDate"></select></label>
+    <label class="auto-field">Session mode<select id="autoMode"><option value="forward">Continuous forward paper</option><option value="replay">Continuous historical replay</option></select></label>
+    <label class="auto-field" id="autoDateField" hidden>Replay from<select id="autoDate"><option value="all">All available sessions</option></select></label>
     <label class="auto-field">Strategy<select id="autoStrategy"></select><small>Experimental strategy for paper evaluation.</small></label>
-    <label class="auto-field">Symbols<textarea id="autoSymbols" rows="3" aria-label="Symbols" placeholder="AAPL, MSFT, NVDA" spellcheck="false" required></textarea></label>
-    <div class="symbol-tools"><button type="button" id="autoWatchlist">Use watchlist</button><button type="button" id="autoLoaded">Use saved symbols</button><small id="autoSymbolCount"></small></div>
+    <div class="auto-universe"><div><strong>Automatic stock universe</strong><span class="auto-state">Automatic</span></div><p id="autoUniverseCount">Loading market coverage…</p><small id="autoUniverseNote">Stocks are evaluated using the share-price and risk limits below.</small></div>
     <div class="auto-form-section"><h3>Capital &amp; risk</h3><div class="auto-fields">
      <label class="auto-field">Allocated capital ($)<input id="autoCapital" type="number" min="1" step="1" required></label>
      <label class="auto-field">Max per position ($)<input id="autoPositionMax" type="number" min="1" step="1" required></label>
      <label class="auto-field">Risk per trade ($)<input id="autoRisk" type="number" min="1" step="1" required></label>
      <label class="auto-field">Daily loss limit ($)<input id="autoDailyLoss" type="number" min="1" step="1" required></label>
+     <label class="auto-field">Run drawdown limit (%)<input id="autoDrawdown" type="number" min=".1" max="100" step=".1" required></label>
      <label class="auto-field">Max positions<input id="autoMaxPositions" type="number" min="1" max="50" step="1" required></label>
-     <label class="auto-field">Max trades<input id="autoMaxTrades" type="number" min="1" max="500" step="1" required></label>
+     <label class="auto-field">Max trades per day<input id="autoMaxTrades" type="number" min="1" max="500" step="1" required></label>
      <label class="auto-field">Min share price ($)<input id="autoMinPrice" type="number" min=".01" step=".01" required></label>
      <label class="auto-field">Price below ($)<input id="autoMaxPrice" type="number" min=".02" step=".01" required></label>
      <label class="auto-field">Maximum hold (min)<input id="autoHold" type="number" min="1" max="390" step="1" required></label>
-     <label class="auto-field">Direction<input value="Long / cash only" disabled></label>
+     <label class="auto-field">Paper buying power<select id="autoBuyingPower"><option value="reinvest">Reinvest sale proceeds</option><option value="settled">Wait until next session</option></select></label>
     </div></div>
     <div class="auto-actions"><button type="submit" class="primary" id="autoStart" disabled>Start paper session</button><button type="button" id="autoPause" disabled>Pause entries</button><button type="button" id="autoStop" class="danger-button" disabled>Stop &amp; close</button></div>
     <p class="auto-message" id="autoFormMessage" role="status"></p>
    </form>
-   <div class="auto-rule"><strong>Automatic exits</strong><p>Protective stop, profit target (2× price risk), maximum hold, loss cutoff and the final 30 minutes of the session. Fills require observed market bars. Gaps can exceed modeled loss limits.</p></div>
+    <div class="auto-rule"><strong>Continuous operation</strong><p>Paper trades are long only and cash-backed. Reinvesting simulated sale proceeds allows further trades during the same session. Stops, targets, risk limits and session hours apply. Forward mode resumes at the next regular market open.</p></div>
   </section>
   <div class="automation-monitor">
    <section class="panel auto-session">
     <div class="panel-heading"><h2>Session monitor</h2><span class="auto-state" id="autoState">Ready</span></div>
     <p id="autoStatus" role="status">Configure a session to begin.</p>
     <div class="auto-session-data"><div><small>Market session</small><strong id="autoSession">—</strong></div><div><small>Latest observed bar</small><strong id="autoLastBar">—</strong></div><div><small id="autoClockLabel">Next data check</small><strong id="autoClock">—</strong></div><div><small>Processed bars</small><strong id="autoBars">—</strong></div></div>
+    <div class="auto-session-data auto-coverage"><div><small>Stocks observed today</small><strong id="autoObservedSymbols">—</strong></div><div><small>In configured price range</small><strong id="autoEligibleSymbols">—</strong></div><div><small>Today's entries</small><strong id="autoDailyTrades">—</strong></div><div><small>Completed sessions</small><strong id="autoSessionsCount">—</strong></div></div>
     <div class="auto-progress" id="autoProgressWrap" hidden><progress id="autoProgress" max="1" value="0"></progress><small id="autoProgressText"></small></div>
     <div class="auto-session-note" id="autoFeedNote">The existing price feed may be delayed. Forward orders are simulated only on eligible later bars.</div>
    </section>
@@ -128,13 +129,17 @@
     <div class="auto-table-scroll"><table><thead><tr><th>Symbol</th><th>Shares</th><th>Entry</th><th>Exit</th><th>Net P/L</th><th>Exit reason</th></tr></thead><tbody id="autoTrades"></tbody></table></div>
    </section>
    <section class="panel auto-table-panel">
+    <div class="panel-heading"><h2>Session performance</h2><span class="auto-table-count" id="autoDayLabel">0 sessions</span></div>
+    <div class="auto-table-scroll"><table><thead><tr><th>Date</th><th>Stocks</th><th>Trades</th><th>Net P/L</th><th>Ending equity</th><th>Result</th></tr></thead><tbody id="autoDays"></tbody></table></div>
+   </section>
+   <section class="panel auto-table-panel">
     <div class="panel-heading"><h2>Strategy decisions</h2><span class="auto-table-count" id="autoSignalsLabel">0</span></div>
     <div class="auto-table-scroll"><table><thead><tr><th>Decision time</th><th>Symbol</th><th>Signal price</th><th>Reason</th><th>Result</th></tr></thead><tbody id="autoSignals"></tbody></table></div>
     <div class="auto-events" id="autoEvents" aria-label="Session events"></div>
    </section>
   </div>
  </div>
- <details><summary>Market data and broker connection</summary><p>Automation reads completed, five-minute USD price and volume bars through DayWatch’s market-data provider interface. The local paper broker simulates cash, orders, fills and positions using observed bars, estimated costs and adverse slippage. The engine and order interface can be adapted to another market-data or broker API. Historical replay uses the recorded market clock. Forward decisions use actual receipt time and wait for a later eligible market interval. All paper results are saved locally. No brokerage credentials are required.</p></details>
+ <details><summary>Market data and broker connection</summary><p>Automation reads completed, five-minute USD price and volume bars through DayWatch’s market-data provider interface. Historical replay checks all saved stocks and dates in chronological order. Forward trading rotates market-data requests through the US directory, prioritizing open positions, pending orders and stocks in the configured price range. Data availability and provider limits determine actual coverage. The local paper broker simulates cash, orders, fills and positions using observed bars, estimated costs and adverse slippage. Forward decisions use actual receipt time and wait for a later eligible market interval. The engine and order interface can be adapted to another market-data or broker API. All results are saved locally.</p></details>
 </main>
 </body>
 </html>

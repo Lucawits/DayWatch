@@ -25,9 +25,13 @@
 .auto-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .auto-form-section { padding-top: 13px; border-top: 1px solid var(--line-soft); }
 .auto-form-section h3 { margin-bottom: 10px; color: var(--navy); }
-.symbol-tools { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: -6px; }
-.symbol-tools button, .auto-export { font-size: 11px; padding: 6px 8px; color: var(--blue); }
-.symbol-tools small { font-size: 11px; }
+.auto-universe { background: #f1f6fb; border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.auto-universe > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.auto-universe strong { color: var(--navy); font-size: 12px; }
+.auto-universe p { color: var(--navy); margin-top: 6px; font-size: 14px; font-weight: 700; }
+.auto-universe small { display: block; margin-top: 4px; font-size: 11px; }
+.auto-universe .auto-state { font-size: 10px; }
+.auto-export { font-size: 11px; padding: 6px 8px; color: var(--blue); }
 .auto-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 .auto-actions .primary { grid-column: 1 / -1; }
 .danger-button { color: #a62630; border-color: #e7b9bc; background: #fff6f6; }
@@ -47,6 +51,7 @@
 .auto-session-data { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; padding: 12px 0; border-block: 1px solid var(--line-soft); }
 .auto-session-data small { display: block; font-size: 11px; margin-bottom: 3px; }
 .auto-session-data strong { display: block; color: var(--navy); font-size: 14px; }
+.auto-coverage { border-top: 0; }
 .auto-session-note { color: var(--muted); font-size: 11px; margin-top: 12px; }
 .auto-progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .auto-progress progress { flex: 1; height: 9px; accent-color: var(--blue); }

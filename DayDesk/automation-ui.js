@@ -9,9 +9,9 @@
   const money=value=>Number.isFinite(value)?usd.format(value):'—'
   const price=value=>Number.isFinite(value)?quoteFormat.format(value):'—'
   const signed=value=>Number.isFinite(value)?(value>0?'+':'')+money(value):'—'
-  const fields={capital:'autoCapital',maxPosition:'autoPositionMax',riskPerTrade:'autoRisk',dailyLoss:'autoDailyLoss',
+  const fields={capital:'autoCapital',maxPosition:'autoPositionMax',riskPerTrade:'autoRisk',dailyLoss:'autoDailyLoss',maxDrawdownPct:'autoDrawdown',
     maxPositions:'autoMaxPositions',maxTrades:'autoMaxTrades',minPrice:'autoMinPrice',maxPrice:'autoMaxPrice',holdMinutes:'autoHold'}
-  const controls=['autoMode','autoDate','autoStrategy','autoSymbols','autoWatchlist','autoLoaded',...Object.values(fields)]
+  const controls=['autoMode','autoDate','autoStrategy','autoBuyingPower',...Object.values(fields)]
   let metadata=null,state=null,activeRun=null,requestVersion=0,busy=false,loadingMetadata=false
 
   async function json(path,options){
@@ -24,26 +24,28 @@
     el('autoFormMessage').textContent=message
     el('autoFormMessage').className='auto-message'+(error?' red':'')
   }
-  function symbols(){
-    return [...new Set(el('autoSymbols').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))]
-  }
-  function symbolLimit(){return el('autoMode').value==='forward'?24:250}
-  function updateSymbolCount(){
-    const count=symbols().length
-    el('autoSymbolCount').textContent=count+' / '+symbolLimit()+' symbols'
-    el('autoSymbolCount').className=count>symbolLimit()?'red':''
+  function updateUniverse(){
+    if(!metadata)return
+    const active=state?.active
+    const count=state?.universe?.available??metadata.savedSymbols.length
+    const directory=state?.universe?.directory??metadata.directorySize
+    el('autoUniverseCount').textContent=count.toLocaleString('en-US')+' saved stocks / '+directory.toLocaleString('en-US')+' listed'
+    el('autoUniverseNote').textContent=el('autoMode').value==='replay'?
+      'Every saved stock is evaluated at its price in each historical bar.':
+      'All listings are scanned in rotation. Open positions and in-range stocks receive priority.'+
+      (active&&state.universe?.refreshAttempted?' Last refresh: '+state.universe.refreshAttempted+' stocks.':'')
   }
   function updateMode(){
     const replay=el('autoMode').value==='replay'
     el('autoDateField').hidden=!replay
-    el('autoStart').textContent=replay?'Run recorded session':'Start forward paper'
-    updateSymbolCount()
+    el('autoStart').textContent=replay?'Run recorded sessions':'Start continuous paper'
+    updateUniverse()
   }
   function applyConfig(config){
-    for(const [key,id] of Object.entries(fields))el(id).value=config[key]
-    el('autoStrategy').value=config.strategy
-    el('autoSymbols').value=config.symbols.join(', ')
-    updateSymbolCount()
+    const values={...metadata.defaults,...config}
+    for(const [key,id] of Object.entries(fields))el(id).value=values[key]
+    el('autoStrategy').value=values.strategy
+    el('autoBuyingPower').value=values.reinvestProceeds===false?'settled':'reinvest'
   }
 
   function emptyRow(body,count,message){
@@ -79,7 +81,7 @@
     el('autoStart').disabled=active||busy||!metadata
     el('autoPause').disabled=!active||busy||!!state?.halted
     el('autoPause').textContent=state?.paused?'Resume entries':'Pause entries'
-    el('autoStop').disabled=!active||busy||!!state?.halted
+    el('autoStop').disabled=!active||busy||!!state?.stopRequested
     el('autoExport').disabled=!state?.trades?.length
   }
   function render(data){
@@ -87,9 +89,9 @@
     if(data.runId&&data.runId!==activeRun&&data.config&&metadata){
       activeRun=data.runId
       el('autoMode').value=data.mode
-      if(data.mode==='replay')el('autoDate').value=data.session?.date||el('autoDate').value
+      if(data.mode==='replay')el('autoDate').value=data.replayFrom||'all'
       updateMode()
-      applyConfig(data.config)
+      applyConfig(!data.universe&&!data.active?{...data.config,strategy:metadata.defaults.strategy}:data.config)
     }
     const status=data.status||'Ready'
     el('autoState').textContent=status
@@ -97,6 +99,7 @@
     el('autoStatus').textContent=data.message||''
     el('autoEquity').textContent=money(data.equity)
     el('autoCash').textContent=money(data.availableCash)
+    el('autoCashNote').textContent=data.config?.reinvestProceeds?'Sale proceeds included · pending buys reserved':'Unspent capital less open buy orders'
     el('autoStarting').textContent='Allocated '+money(data.startingCash)
     const pnl=Number.isFinite(data.equity)?data.equity-data.startingCash:NaN
     el('autoPnl').textContent=signed(pnl)
@@ -109,21 +112,29 @@
     el('autoClockLabel').textContent=data.mode==='replay'?'Replay clock':'Next data check'
     el('autoClock').textContent=stamp(data.mode==='replay'?data.lastObserved:data.nextPollAt)
     el('autoBars').textContent=data.runId?data.completedBars.toLocaleString('en-US'):'—'
+    el('autoObservedSymbols').textContent=data.observedSymbols?.toLocaleString('en-US')??'—'
+    el('autoEligibleSymbols').textContent=data.eligibleSymbols?.toLocaleString('en-US')??'—'
+    el('autoDailyTrades').textContent=data.entries?.toLocaleString('en-US')??'—'
+    el('autoSessionsCount').textContent=data.sessions?.length??'—'
     el('autoProgressWrap').hidden=!data.progress
     if(data.progress){
       el('autoProgress').max=Math.max(1,data.progress.total)
       el('autoProgress').value=data.progress.processed
-      el('autoProgressText').textContent=data.progress.processed+' / '+data.progress.total+' bars'
+      el('autoProgressText').textContent=(data.progress.sessions?'Day '+data.progress.sessionIndex+'/'+data.progress.sessions+' · ':'')+
+        data.progress.processed.toLocaleString('en-US')+' / '+data.progress.total.toLocaleString('en-US')+' bars'
     }
     el('autoFeedNote').textContent=data.mode==='replay'?
-      'Historical market clock. Orders and costs are simulated on genuine saved price and volume bars.':
-      'Newly received five-minute bars may be delayed. Orders require a later market interval and fresh data.'
+      'Saved sessions advance automatically in date order. Orders and costs are simulated on genuine historical bars.':
+      'Newly received bars may be delayed. The automatic scan resumes on the next market session.'
     displayRows('autoPositions',data.positions,8,p=>[p.symbol,p.qty,price(p.entry),price(p.mark),stamp(p.markAt),price(p.stop),price(p.target),colored(p.unrealized)],
       'No open paper positions.')
     displayRows('autoOrders',data.orders,7,o=>[stamp(o.marketBarAt||o.createdAt),o.symbol,{text:o.side.toUpperCase(),className:o.side==='buy'?'auto-buy':'auto-sell'},
       o.qty,price(o.fillPrice),o.status,o.result||o.reason],'Order activity will appear here as the strategy runs.')
     displayRows('autoTrades',data.trades,6,t=>[t.symbol,t.qty,price(t.entry),price(t.exit),colored(t.pnl),t.reason],
       'No completed trades in this session.')
+    displayRows('autoDays',(data.sessions||[]).slice().reverse(),6,d=>[d.date,d.symbols,d.trades,colored(d.pnl),money(d.endingEquity),d.unresolved?'Unresolved exposure':d.reason],
+      'Completed session results will appear here.')
+    el('autoDayLabel').textContent=(data.sessions?.length||0)+' sessions'
     displayRows('autoSignals',data.signals,5,s=>[stamp(s.at),s.symbol,price(s.price),s.reason,s.result],
       'No qualifying strategy decisions yet.')
     el('autoOpenLabel').textContent=data.positions.length+' open'
@@ -137,6 +148,7 @@
       el('autoEvents').append(row)
     }
     updateButtons()
+    updateUniverse()
   }
 
   async function refreshState(){
@@ -159,7 +171,7 @@
         el('autoStrategy').add(new Option(item.name,item.id))
       }
       for(const session of metadata.availableSessions){
-        el('autoDate').add(new Option(session.date+' · '+session.symbols+' saved symbols',session.date))
+        el('autoDate').add(new Option(session.date+' through latest saved session',session.date))
       }
       applyConfig(metadata.defaults)
       updateMode()
@@ -185,25 +197,11 @@
   el('autoForm').addEventListener('submit',event=>{
     event.preventDefault()
     if(!metadata||busy)return
-    if(symbols().length>symbolLimit()){setMessage('Reduce the number of symbols to '+symbolLimit()+' or fewer.',true);return}
-    const config={symbols:symbols(),strategy:el('autoStrategy').value}
+    const config={strategy:el('autoStrategy').value,reinvestProceeds:el('autoBuyingPower').value==='reinvest'}
     for(const [key,id] of Object.entries(fields))config[key]=Number(el(id).value)
     command('start',{mode:el('autoMode').value,date:el('autoDate').value,config})
   })
   el('autoMode').addEventListener('change',updateMode)
-  el('autoSymbols').addEventListener('input',updateSymbolCount)
-  el('autoWatchlist').addEventListener('click',()=>{
-    try{
-      const saved=JSON.parse(localStorage.dayWatchUSStars||'[]')
-      if(!Array.isArray(saved)||!saved.length){setMessage('Your DayWatch watchlist is empty.',true);return}
-      el('autoSymbols').value=saved.slice(0,symbolLimit()).join(', ')
-      updateSymbolCount();setMessage()
-    }catch{setMessage('The watchlist could not be read.',true)}
-  })
-  el('autoLoaded').addEventListener('click',()=>{
-    el('autoSymbols').value=metadata.savedSymbols.slice(0,symbolLimit()).join(', ')
-    updateSymbolCount();setMessage()
-  })
   el('autoPause').addEventListener('click',()=>command(state?.paused?'resume':'pause'))
   el('autoStop').addEventListener('click',()=>command('stop'))
   el('autoExport').addEventListener('click',()=>{
@@ -213,7 +211,7 @@
     const csv=rows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n')
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a')
     a.href=url
-    a.download='DayWatch-paper-'+state.session.date+'.csv'
+    a.download='DayWatch-paper-'+(state.sessions?.[0]?.date||state.session.date)+'-to-'+state.session.date+'.csv'
     a.click()
     setTimeout(()=>URL.revokeObjectURL(url),1000)
   })
