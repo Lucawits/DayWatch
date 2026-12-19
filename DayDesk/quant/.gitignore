@@ -2,3 +2,7 @@ recordings/
 *.ndjson
 .env
 .env.*
+reports/
+state/
+registry.json
+KILL

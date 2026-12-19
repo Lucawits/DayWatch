@@ -2,11 +2,17 @@
   "name": "daywatch-quant-paper",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test engine.test.mjs feed.test.mjs",
+    "test": "node --test engine.test.mjs feed.test.mjs test/core.test.mjs test/system.test.mjs",
     "demo": "node cli.mjs --demo",
-    "stream": "node cli.mjs --stream"
+    "stream": "node cli.mjs --stream",
+    "research:null": "node daywatch.mjs research --synthetic --seed 7 --final-holdout",
+    "research:planted": "node daywatch.mjs research --synthetic --seed 7 --edge orb --edge-bps 2 --final-holdout",
+    "backtest": "node daywatch.mjs backtest --synthetic --from 2024-01-02 --to 2024-03-29",
+    "bench": "node daywatch.mjs bench --symbols 16 --days 3",
+    "dashboard": "node daywatch.mjs dashboard",
+    "paper": "node daywatch.mjs paper"
   }
 }
