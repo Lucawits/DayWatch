@@ -37,22 +37,32 @@ export async function fetchCalendar({key,secret,date=easternDate(),fetchImpl=fet
   return parseCalendar(await response.json(),date)
 }
 
+// CTA (tapes A/B) and UTP (C/O) status codes that stop trading; others (e.g. 'T' trading resumption,
+// 'Q' quotation resumption, CTA '3' resume) re-enable it. Statuses are only streamed on SIP, not IEX.
+const HALT_CODES=new Set(['H','P','2'])
 export function normalizeMessage(m) {
+  if (m?.T==='t'||m?.T==='s') {
+    const ts=typeof m.t==='string' ? Date.parse(m.t) : NaN
+    if (!Number.isSafeInteger(ts)) throw new Error('Invalid feed timestamp')
+    if (m.T==='t') return {type:'trade',symbol:m.S,ts,price:m.p,size:m.s}
+    return {type:'status',symbol:m.S,ts,halted:HALT_CODES.has(m.sc),reason:typeof m.rc==='string'?m.rc.slice(0,16):'status'}
+  }
   if (m?.T!=='b' && m?.T!=='q') return null
   const ts=typeof m.t==='string' ? Date.parse(m.t) : NaN
   if (!Number.isSafeInteger(ts)) throw new Error('Invalid feed timestamp')
   if (m.T==='b') return {type:'bar',symbol:m.S,ts,open:m.o,high:m.h,low:m.l,close:m.c,volume:m.v}
-  // Feed sizes are round lots. A raw lot count is a conservative LOWER BOUND on shares;
-  // never multiply by an assumed round-lot size (which can vary by security).
+  // Alpaca reports CTA/UTP quote sizes in SHARES since 2025-11-03 (earlier: round lots, for which the
+  // raw count is a conservative LOWER bound). Never multiply by an assumed round-lot size.
   return {type:'quote',symbol:m.S,ts,bid:m.bp,ask:m.ap,bidSize:m.bs,askSize:m.as}
 }
 
 // Read-only market-data stream. Not a trading API. Injectable WebSocket for offline tests.
-export async function streamMarket({key,secret,feed='iex',symbols,signal,onEvent,onReady=()=>{},WebSocketImpl=WebSocket,now=Date.now}) {
+export async function streamMarket({key,secret,feed='iex',symbols,signal,onEvent,onReady=()=>{},WebSocketImpl=WebSocket,now=Date.now,trades=false,statuses=false}) {
   if (!key || !secret) throw new Error('Market-data credentials are required')
   if (!['iex','sip'].includes(feed)) throw new Error('Only real-time IEX or SIP feeds are allowed')
   const universe=validateUniverse(symbols)
   if (feed==='iex' && universe.length>30) throw new Error('IEX mode is limited to at most 30 symbols')
+  if (statuses && feed!=='sip') throw new Error('Trading statuses are only available on the SIP feed')
   if (signal?.aborted) return
   const allowed=new Set(universe)
   const ws=new WebSocketImpl(`wss://stream.data.alpaca.markets/v2/${feed}`)
@@ -82,10 +92,10 @@ export async function streamMarket({key,secret,feed='iex',symbols,signal,onEvent
             phase='authenticating'; ws.send(JSON.stringify({action:'auth',key,secret})); continue
           }
           if (m.T==='success' && m.msg==='authenticated' && phase==='authenticating') {
-            phase='subscribing'; ws.send(JSON.stringify({action:'subscribe',quotes:universe,bars:universe})); continue
+            phase='subscribing'; ws.send(JSON.stringify({action:'subscribe',quotes:universe,bars:universe,...(trades?{trades:universe}:{}),...(statuses?{statuses:universe}:{})})); continue
           }
           if (m.T==='subscription' && phase==='subscribing') {
-            if (!Array.isArray(m.quotes)||!Array.isArray(m.bars)||universe.some(s=>!m.quotes.includes(s)||!m.bars.includes(s))) throw new Error('Incomplete subscription')
+            if (!Array.isArray(m.quotes)||!Array.isArray(m.bars)||universe.some(s=>!m.quotes.includes(s)||!m.bars.includes(s))||(trades&&universe.some(s=>!m.trades?.includes(s)))||(statuses&&universe.some(s=>!m.statuses?.includes(s)))) throw new Error('Incomplete subscription')
             phase='streaming'; clearTimeout(timer); onReady(); continue
           }
           if (phase==='streaming') {
@@ -96,4 +106,27 @@ export async function streamMarket({key,secret,feed='iex',symbols,signal,onEvent
       } catch(e) { dispose(new Error('Market-data protocol/processing failure',{cause:e})) }
     })
   })
+}
+
+// Historical one-minute bars for point-in-time context (ADV, volume profile, baseline volatility).
+// Market-data endpoint only (GET /v2/stocks/bars); split-adjusted so prior closes are comparable.
+export async function fetchHistoricalBars({key,secret,symbols,start,end,feed='iex',fetchImpl=fetch,maxPages=200}) {
+  if (!key||!secret) throw new Error('Market-data credentials are required')
+  const universe=validateUniverse(symbols), out=Object.fromEntries(universe.map(s=>[s,[]]))
+  let token=null, pages=0
+  do {
+    const url=new URL('https://data.alpaca.markets/v2/stocks/bars')
+    for (const [k,v] of Object.entries({symbols:universe.join(','),timeframe:'1Min',start,end,feed,adjustment:'split',limit:'10000',sort:'asc'})) url.searchParams.set(k,v)
+    if (token) url.searchParams.set('page_token',token)
+    const r=await fetchImpl(url,{headers:{'APCA-API-KEY-ID':key,'APCA-API-SECRET-KEY':secret},signal:AbortSignal.timeout(20000),redirect:'error'})
+    if (!r.ok) throw new Error(`Historical bars request failed (${r.status})`)
+    const body=await r.json()
+    for (const [s,bars] of Object.entries(body.bars||{})) if (out[s]) for (const b of bars) {
+      const ts=Date.parse(b.t)
+      if (Number.isSafeInteger(ts)) out[s].push({type:'bar',symbol:s,ts,open:b.o,high:b.h,low:b.l,close:b.c,volume:b.v})
+    }
+    token=body.next_page_token||null
+    if (++pages>maxPages) throw new Error('Too many history pages')
+  } while (token)
+  return out
 }

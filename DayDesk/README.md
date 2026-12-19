@@ -19,4 +19,4 @@ Watchlists stay in the local browser. Price downloads update bars.json and histo
 
 ## US equities: DayWatch Quant (experimental)
 
-The separate [Quant paper trader](quant/README.md) adds an autonomous, USD-denominated opening-range strategy, a real-time US market-data adapter, recorded-session replay and independent risk limits. The Canadian scanner remains unchanged. Quant cannot place real or brokerage orders; all positions and P&L are simulated locally. The strategy is unproven.
+The separate [Quant research and paper-trading system](quant/README.md) adds a multi-strategy, event-driven US equities engine, a realistic execution simulator, walk-forward research with a lockbox holdout, independent risk controls and a read-only monitoring dashboard. The Canadian scanner remains unchanged. Quant cannot place real or brokerage orders; all positions and P&L are simulated locally. **No strategy has demonstrated an edge; by default the paper system stays flat.**

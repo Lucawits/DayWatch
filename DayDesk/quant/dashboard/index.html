@@ -1,0 +1,87 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DayWatch Quant — paper monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08141f;color:#edf5fa;font:14px/1.5 Segoe UI,system-ui;font-variant-numeric:tabular-nums}
+header,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 4%;border-bottom:1px solid #294157;background:#102232}header strong{font-size:22px}header span{margin-left:auto;color:#ffc879}
+main{width:94%;max-width:1500px;margin:22px auto}section{background:#102232;border:1px solid #233e51;border-radius:13px;padding:18px;min-width:0;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.green,a{color:#58dac1}.red{color:#ff9389}.warn{color:#ffd18b}h2{font-size:17px;margin:0 0 10px}small,p{color:#a3bacb;font-size:13px;margin:0 0 8px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}.metrics div{background:#0a1b29;padding:12px;border-radius:9px}.metrics b{display:block;font-size:19px}.metrics small{display:block;margin:0}
+select{border:1px solid #345068;border-radius:7px;padding:8px 12px;font:inherit;background:#162f43;color:#e2eef8}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #233e51;vertical-align:top}th{color:#a3bacb;font-weight:600}td.n,th.n{text-align:right}
+.scroll{max-height:340px;overflow:auto}canvas{width:100%;height:260px;display:block}#tip{position:fixed;pointer-events:none;background:#0a1b29;border:1px solid #345068;border-radius:7px;padding:6px 9px;font-size:12px;display:none}
+.banner{background:#3a2a10;border:1px solid #8a6a2a;color:#ffd18b;border-radius:9px;padding:10px 14px;margin-bottom:16px}.pill{display:inline-block;padding:1px 8px;border-radius:9px;background:#0a1b29;font-size:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+<header><strong><i class=green>▰</i> DayWatch Quant</strong> US &nbsp;/&nbsp; USD <span>Paper trading only · simulated fills · not investment advice</span></header>
+<main>
+<div id=banners></div>
+<section><div class=line><h2 style="margin:0">Book</h2><select id=book aria-label="Paper book"></select><small id=meta style="margin:0 0 0 auto"></small></div>
+<div class=metrics id=metrics></div>
+<canvas id=chart aria-label="Equity curve"></canvas><small id=chartNote></small></section>
+<div class=grid>
+<section><h2>Open simulated positions</h2><div class=scroll><table id=positions></table></div></section>
+<section><h2>System health &amp; risk</h2><div id=health></div></section>
+</div>
+<section><h2>Signals (accepted and rejected, newest first)</h2><div class=scroll><table id=signals></table></div></section>
+<div class=grid>
+<section><h2>Strategy comparison (this book)</h2><table id=strategies></table></section>
+<section><h2>Research verdicts (latest walk-forward)</h2><div id=research><small>No research report yet. Run <code>node daywatch.mjs research --synthetic</code>.</small></div></section>
+</div>
+<section><h2>Completed simulated trades</h2><div class=scroll><table id=trades></table></div></section>
+</main><div id=tip></div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+const usd=(x,s=false)=>x==null||!isFinite(x)?'–':(s&&x>0?'+':'')+(x<0?'−':'')+'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const num=(x,d=2)=>x==null||!isFinite(x)?'–':(+x).toFixed(d), pct=x=>x==null||!isFinite(x)?'–':(x*100).toFixed(1)+'%'
+const sign=x=>x>0?'green':x<0?'red':'', time=t=>t?new Date(t).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour12:false})+' ET':'–'
+let state=null, curve=[]
+function table(el,head,rows){el.innerHTML='<tr>'+head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')+'</tr>'+(rows.length?rows.join(''):`<tr><td colspan=${head.length}><small>None</small></td></tr>`)}
+function render(){
+  if(!state){$('meta').textContent='Waiting for state/latest.json (run a backtest or paper session)';return}
+  const sel=$('book'), names=state.books.map(b=>b.name)
+  if(sel.options.length!==names.length||[...sel.options].some((o,i)=>o.value!==names[i])){const keep=sel.value;sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');if(names.includes(keep))sel.value=keep}
+  const b=state.books.find(x=>x.name===sel.value)||state.books[0]
+  $('banners').innerHTML=(state.warnings||[]).map(w=>`<div class=banner>⚠ ${esc(w)}</div>`).join('')+(b.risk.killed?`<div class=banner>⛔ Kill switch: ${esc(b.risk.killed)}</div>`:'')+(b.risk.dayHalt?`<div class=banner>⏸ Entries halted today: ${esc(b.risk.dayHalt)}</div>`:'')
+  $('meta').textContent=`${state.runMode} · ${state.source} · role: ${b.role} · strategies: ${b.strategies.join(', ')||'none'} · updated ${new Date(state.generatedAt).toLocaleTimeString()}`
+  const m=b.metrics, pnl=b.equity-b.startingCash
+  $('metrics').innerHTML=[['Equity',usd(b.equity),`${usd(pnl,true)} since start`],['Realized P&L',`<span class=${sign(b.realized)}>${usd(b.realized,true)}</span>`,'net of fees'],['Unrealized',`<span class=${sign(b.unrealized)}>${usd(b.unrealized,true)}</span>`,'marked at bid/ask'],
+   ['Win rate',pct(m.winRate),`${m.trades} trades`],['Profit factor',num(m.profitFactor)],['Sharpe',num(m.sharpe),m.sharpeBasis],['Max drawdown',pct(m.maxDrawdown)],['Net expectancy',usd(m.expectancy,true),'per trade'],
+   ['Regime',esc(b.regime?.regime||'–'),b.regime?.volRatio?`vol ×${num(b.regime.volRatio)}`:''],['Decision latency p99',b.latency.p99==null?'–':num(b.latency.p99*1000,1)+' µs',`p50 ${num(b.latency.p50*1000,2)} µs · computation only`]]
+   .map(([k,v,s])=>`<div><small>${k}</small><b>${v}</b><small>${s||''}</small></div>`).join('')
+  curve=b.equityCurve||[]; drawChart()
+  table($('positions'),[['Symbol'],['Strategy'],['Side'],['Qty','n'],['Entry','n'],['Mark','n'],['Stop / target','n'],['Unrealized','n']],b.positions.map(p=>`<tr title="${esc(p.why)}"><td>${esc(p.symbol)}</td><td>${esc(p.strategy)}</td><td>${p.side}${p.state!=='open'?` <span class=pill>${p.state}</span>`:''}</td><td class=n>${p.qty}</td><td class=n>${num(p.entry)}</td><td class=n>${num(p.mark)}</td><td class=n>${num(p.stop)} / ${num(p.target)}</td><td class="n ${sign(p.unrealized)}">${usd(p.unrealized,true)}</td></tr>`))
+  const h=b.health, rej=Object.entries(b.risk.rejections||{}).sort((a,c)=>c[1]-a[1])
+  const feedOk=h.feedAgeMs!=null&&h.feedAgeMs<10000
+  $('health').innerHTML=`<p>${b.risk.killed||b.risk.dayHalt?'⛔ <b class=red>Halted</b>':b.risk.degraded?'⚠ <b class=warn>Degraded: '+esc(b.risk.degraded)+'</b>':'● <b class=green>Operational</b>'} · feed ${h.feedAgeMs==null?'n/a':feedOk?'<span class=green>fresh</span>':'<span class=warn>'+num(h.feedAgeMs/1000,0)+' s old</span>'}</p>
+   <table><tr><td>Events processed</td><td class=n>${h.events.toLocaleString()}</td><td>Malformed / out-of-order</td><td class=n>${h.malformed} / ${h.outOfOrder}</td></tr>
+   <tr><td>Candidates</td><td class=n>${h.candidates}</td><td>Accepted</td><td class=n>${h.accepted}</td></tr><tr><td>Gate rejected</td><td class=n>${h.gateRejected}</td><td>Risk rejected</td><td class=n>${h.riskRejected}</td></tr>
+   <tr><td>Latency p95</td><td class=n>${num(b.latency.p95*1000,1)} µs</td><td>Peak equity</td><td class=n>${usd(b.risk.peakEquity)}</td></tr></table>
+   <p style="margin-top:10px">Risk rejections: ${rej.length?rej.slice(0,8).map(([k,v])=>`${esc(k)} <b>${v}</b>`).join(' · '):'none'}</p>`
+  table($('signals'),[['Time'],['Strategy'],['Symbol'],['Side'],['Price','n'],['Conf.','n'],['Regime'],['Decision'],['Why']],(b.signals||[]).map(c=>`<tr><td>${time(c.at)}</td><td>${esc(c.strategy)}</td><td>${esc(c.symbol)}</td><td>${c.side>0?'long':'short'}</td><td class=n>${num(c.price)}</td><td class=n>${num(c.confidence)}</td><td>${esc(c.regime)}</td><td class=${c.accepted?'green':'warn'}>${c.accepted?'✓ accepted'+(c.qty?' ×'+c.qty:''):'✗ '+esc(c.decision)}</td><td><small>${esc(c.why)}</small></td></tr>`))
+  table($('strategies'),[['Strategy'],['Trades','n'],['Net P&L','n'],['Expectancy','n'],['Win','n'],['PF','n']],Object.entries(b.byStrategy).map(([k,s])=>`<tr><td>${esc(k)}</td><td class=n>${s.trades}</td><td class="n ${sign(s.net)}">${usd(s.net,true)}</td><td class=n>${usd(s.expectancy,true)}</td><td class=n>${pct(s.winRate)}</td><td class=n>${num(s.profitFactor)}</td></tr>`))
+  table($('trades'),[['Opened'],['Strategy'],['Symbol'],['Side'],['Qty','n'],['Entry','n'],['Exit','n'],['Fees','n'],['Net','n'],['R','n'],['Exit'],['Explanation']],(b.trades||[]).map(t=>`<tr><td>${time(t.openedAt)}</td><td>${esc(t.strategy)}</td><td>${esc(t.symbol)}</td><td>${t.side}</td><td class=n>${t.qty}${t.qty<t.requestedQty?` <span class=pill title="partial fill">of ${t.requestedQty}</span>`:''}</td><td class=n>${num(t.entry)}</td><td class=n>${num(t.exit)}</td><td class=n>${usd(t.fees)}</td><td class="n ${sign(t.pnl)}">${usd(t.pnl,true)}</td><td class=n>${num(t.r)}</td><td>${esc(t.reason)}</td><td><small>${esc(t.why)}; regime ${esc(t.regime)}; slippage vs signal ${num(t.slippageVsSignalBps,1)} bps</small></td></tr>`))
+}
+function drawChart(){
+  const c=$('chart'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr
+  const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,r.width,r.height)
+  if(curve.length<2){g.fillStyle='#a3bacb';g.fillText('Equity curve appears after the session opens',12,24);$('chartNote').textContent='';return}
+  const xs=curve.map(p=>p[0]),ys=curve.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*0.08||1,L=70,R=12,T=10,B=24
+  const X=t=>L+(t-xs[0])/(xs.at(-1)-xs[0]||1)*(r.width-L-R),Y=v=>T+(hi+pad-v)/(hi-lo+2*pad)*(r.height-T-B)
+  g.strokeStyle='#233e51';g.lineWidth=1;g.fillStyle='#a3bacb';g.font='12px system-ui'
+  for(let i=0;i<=4;i++){const v=lo-pad+(hi-lo+2*pad)*i/4,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(r.width-R,y);g.stroke();g.fillText('$'+Math.round(v).toLocaleString('en-US'),4,y+4)}
+  const start=state.books.find(x=>x.name===$('book').value)?.startingCash
+  if(start>=lo-pad&&start<=hi+pad){g.setLineDash([4,4]);g.strokeStyle='#5d7890';g.beginPath();g.moveTo(L,Y(start));g.lineTo(r.width-R,Y(start));g.stroke();g.setLineDash([])}
+  g.strokeStyle='#58dac1';g.lineWidth=2;g.lineJoin='round';g.beginPath();curve.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke()
+  $('chartNote').textContent=`Simulated equity, marked to bid (long) / ask (short) after estimated fees. ${new Date(xs[0]).toLocaleDateString()} – ${new Date(xs.at(-1)).toLocaleDateString()}. Dashed line: starting capital.`
+  c.onmousemove=e=>{const x=e.clientX-r.left;let i=0,best=Infinity;for(let k=0;k<curve.length;k++){const d=Math.abs(X(curve[k][0])-x);if(d<best){best=d;i=k}}
+    drawLine(g,X(curve[i][0]),r,T,B);const tip=$('tip');tip.style.display='block';tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+10+'px';tip.textContent=`${new Date(curve[i][0]).toLocaleString('en-US',{timeZone:'America/New_York'})} ET · ${usd(curve[i][1])}`}
+  c.onmouseleave=()=>{$('tip').style.display='none';drawChart()}
+}
+function drawLine(g,x,r,T,B){drawChart.busy||(drawChart.busy=1,drawChart(),drawChart.busy=0);g.strokeStyle='#a3bacb';g.lineWidth=1;g.beginPath();g.moveTo(x,T);g.lineTo(x,r.height-B);g.stroke()}
+async function research(){try{const r=await (await fetch('/research')).json();if(!r)return
+  $('research').innerHTML=`<p>${esc(r.dataset.source)}${r.dataset.edge?' (planted test effect)':''} · ${r.walkForward.oosDays} out-of-sample days · ${esc(r.recommendation)}</p>`+(r.dataset.warning?`<p class=warn>${esc(r.dataset.warning)}</p>`:'')+
+  '<table><tr><th>Strategy</th><th class=n>OOS trades</th><th class=n>Net bps/trade</th><th class=n>95% CI</th><th>Verdict</th></tr>'+Object.entries(r.strategies).map(([k,s])=>`<tr title="${esc(s.verdict.reasons.join('; '))}"><td>${esc(k)}</td><td class=n>${s.oos.trades}</td><td class="n ${sign(s.oos.meanNetBps)}">${num(s.oos.meanNetBps,1)}</td><td class=n>[${num(s.oos.ci95NetBps[0],1)}, ${num(s.oos.ci95NetBps[1],1)}]</td><td><b>${esc(s.verdict.status)}</b></td></tr>`).join('')+'</table>'}catch{}}
+$('book').onchange=render;addEventListener('resize',drawChart)
+fetch('/state').then(r=>r.json()).then(s=>{state=s;render()}).catch(()=>{})
+new EventSource('/events').onmessage=e=>{try{state=JSON.parse(e.data);render()}catch{}}
+research();setInterval(research,30000)
+</script>

@@ -1,5 +1,8 @@
 // Deterministic, quote-driven PAPER simulator. No brokerage order API exists here.
 import { performance } from 'node:perf_hooks'
+import { CostModel } from './src/costs.mjs'
+
+const regulatory = new CostModel({ commissionPerShare: 0, minimumCommission: 0 })
 
 export const DEFAULTS = Object.freeze({
   startingCash: 10_000, riskPerTrade: 10, dailyLossLimit: 50,
@@ -84,6 +87,8 @@ export class PaperEngine {
 
   get flattenAt() { return this.session.close - this.cfg.flattenMinutes * 60_000 }
   fee(qty) { return feeUp(Math.max(this.cfg.minimumCommission, qty*this.cfg.commissionPerShare) + qty*this.cfg.extraFeePerShare) }
+  // Fix (audit): sales also pay SEC Section 31 and FINRA TAF fees, previously omitted.
+  sellFee(qty, price) { return feeUp(this.fee(qty) + regulatory.fees('sell', qty, price, this.now)) }
   buyPrice(ask) { return priceUp(ask * (1 + this.cfg.slippageBps / 10_000)) }
   sellPrice(bid) { return Math.max(0, priceDown(bid * (1 - this.cfg.slippageBps / 10_000))) }
 
@@ -104,7 +109,7 @@ export class PaperEngine {
     for (const [symbol,p] of this.positions) {
       const q=this.states.get(symbol).quote
       if (!fresh(q,this.now,this.cfg.quoteAgeMs)) stale=true
-      value+=q ? this.sellPrice(q.bid)*p.qty-this.fee(p.qty) : 0
+      value+=q ? this.sellPrice(q.bid)*p.qty-this.sellFee(p.qty,this.sellPrice(q.bid)) : 0
     }
     return {equity:money(this.cash+value), stale}
   }
@@ -178,7 +183,7 @@ export class PaperEngine {
     // Re-size at actual simulated execution price, including estimated entry and stop-exit fees.
     let qty=Math.min(Math.floor(this.cfg.maxPositionValue/price),Math.floor(this.spendable/price),
       Math.floor(this.cfg.riskPerTrade/riskPerShare),Math.floor(q.askSize))
-    while (qty>0 && (qty*riskPerShare+2*this.fee(qty)>this.cfg.riskPerTrade || qty*price+this.fee(qty)>this.spendable)) qty--
+    while (qty>0 && (qty*riskPerShare+this.fee(qty)+this.sellFee(qty,o.stop)>this.cfg.riskPerTrade || qty*price+this.fee(qty)>this.spendable)) qty--
     if (qty<1) { this.log('entry-rejected',{symbol:q.symbol,reason:'budget-or-liquidity'}); return true }
     const fee=this.fee(qty), cost=money(price*qty+fee)
     this.cash=money(this.cash-cost); this.spendable=money(this.spendable-cost)
@@ -229,11 +234,12 @@ export class PaperEngine {
   }
 
   exit(q,p,reason) {
-    // US quote sizes in normalized events are shares or conservative lower bounds.
-    // If displayed liquidity is insufficient, do not pretend that a full fill occurred.
-    // Partial-fill modeling is deliberately deferred; report the open exposure instead.
+    // US quote sizes are in shares (Alpaca changelog: CTA/UTP sizes in shares from 2025-11-03; earlier
+    // data was in round lots, for which the raw count is a conservative lower bound).
+    // If displayed liquidity is insufficient, do not pretend that a full fill occurred. This v1 engine
+    // halts instead; partial fills are modelled in src/execution.mjs (v2 runtime).
     if (q.bidSize<p.qty) { this.halt('insufficient-exit-liquidity'); return false }
-    const price=this.sellPrice(q.bid), fee=this.fee(p.qty)
+    const price=this.sellPrice(q.bid), fee=this.sellFee(p.qty,price)
     const proceeds=money(price*p.qty-fee), pnl=money(proceeds-p.entryCost)
     this.cash=money(this.cash+proceeds); this.realized=money(this.realized+pnl)
     this.positions.delete(q.symbol)
