@@ -28,6 +28,18 @@ createServer(async(req,res)=>{
  if(req.headers.host!=='127.0.0.1:8768'||req.method!=='GET')return res.writeHead(403).end()
  const send=v=>{res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(v))}
  if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync('index.html'))}
+ // Explicit static routes only; no arbitrary file reads or external animation scripts.
+ const assets={'/workspace.css':['workspace.css','text/css; charset=utf-8'],'/workspace.js':['workspace.js','text/javascript; charset=utf-8'],'/assets/motion.js':['node_modules/motion/dist/motion.js','text/javascript; charset=utf-8']}
+ if(Object.hasOwn(assets,req.url)){
+  const [file,type]=assets[req.url]
+  let content
+  try{content=fs.readFileSync(file)}catch(error){
+   if(req.url==='/assets/motion.js'&&error.code==='ENOENT')content='/* Motion is optional: run npm install to enable it. Native transitions remain available. */'
+   else return res.writeHead(error.code==='ENOENT'?404:500).end()
+  }
+  res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+  return res.end(content)
+ }
  if(req.url==='/data')return send({list,cache})
  if(req.url.startsWith('/history/')){const key=req.url.slice(9);if(list.some(d=>d.key===key))return send(await history(key)||null)}
  const k=req.url.slice(1)
