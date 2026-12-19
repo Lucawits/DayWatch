@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#102b4f">
 <title>DayWatch — Market workspace</title>
 <link rel="stylesheet" href="/workspace.css">
 <script defer src="/assets/motion.js"></script>
 <script defer src="/workspace.js"></script>
 </head>
 <body>
-<header class="topbar">
- <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>daywatch<span>.</span></strong></div>
- <div class="top-divider" aria-hidden="true"></div>
- <span class="market-label">US equities <span class="separator">/</span> USD</span>
+<header class="topbar" id="market">
+ <a class="brand" href="#market"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>DayWatch<span>.</span></strong></a>
+ <nav class="main-nav" aria-label="Workspace navigation">
+  <a href="#market">Markets</a><a href="#instrument">Chart</a><a href="#paper">Practice account</a><a href="#methodology" id="methodologyLink">Methodology</a>
+ </nav>
  <div class="top-status"><span class="status-dot" aria-hidden="true"></span><span>Saved market data</span><span class="paper-badge">Paper only</span></div>
 </header>
 <main>
  <div class="workspace-heading">
-  <div><h1>Market workspace</h1><p>Explore US listings and replay recorded market sessions.</p></div>
-  <div class="workspace-meta"><span class="meta-label">Market timezone</span><strong>New York · ET</strong></div>
+  <div><p class="market-label">United States <span class="separator">/</span> USD</p><h1>Market workspace</h1></div>
+  <div class="workspace-meta" aria-label="Market data coverage">
+   <div><span class="meta-label">Listed securities</span><strong id="listingCount">—</strong></div>
+   <div><span class="meta-label">Price histories</span><strong id="feedCount">—</strong></div>
+   <div><span class="meta-label">Latest saved session</span><strong id="latestSession">—</strong></div>
+  </div>
  </div>
  <div class="grid">
   <aside class="panel scanner" aria-label="Market scanner">
-   <div class="panel-heading"><h2>Market scanner</h2><span class="subtle-icon" aria-hidden="true">⌁</span></div>
+   <div class="panel-heading"><h2>Market scanner</h2><span class="timezone">New York · ET</span></div>
    <label class="search-field"><span aria-hidden="true"></span><input id="query" type="search" placeholder="Search symbols or companies" aria-label="Search"></label>
    <div class="filters"><select id="ex" aria-label="Exchange"><option value="">All exchanges</option><option>NASDAQ</option><option>NYSE</option><option>NYSE American</option><option>Other US</option></select><select id="sector" aria-label="Sector"><option value="">All sectors</option></select></div>
    <div id="rail" role="group" aria-label="Scanner mode"></div>
@@ -36,14 +42,14 @@
    <div class="pagination"><button id="prev" disabled aria-label="Previous page">←</button><span id="page">—</span><button id="next" disabled aria-label="Next page">→</button></div>
   </aside>
   <div class="detail-column">
-   <section class="panel instrument" aria-label="Instrument detail">
+   <section class="panel instrument" id="instrument" aria-label="Instrument detail">
     <div class="instrument-heading">
      <div class="instrument-identity"><span class="symbol-mark" id="symbolMark" aria-hidden="true">—</span><div><div class="ticker-line"><h2 id="ticker">—</h2><span class="exchange-tag" id="exchangeTag"></span></div><p id="company">Select an instrument</p></div></div>
      <div class="instrument-actions"><button id="star" disabled aria-label="Add or remove selected symbol from watchlist">☆ Watch</button><a id="source" target="_blank" rel="noopener" class="external-link">Yahoo Finance ↗</a></div>
     </div>
     <div class="chart-summary"><div id="metrics" class="metrics"></div><div class="data-status"><small id="status" role="status">Waiting for saved data…</small></div></div>
     <div class="chart-toolbar"><nav id="ranges" aria-label="Chart range"></nav><div class="session-controls"><select id="session" disabled aria-label="Session date"></select><button id="refresh" disabled title="Refresh selected symbol" aria-label="Refresh selected symbol">↻</button></div></div>
-    <div class="chart-area"><div class="chart-legend"><span><i class="legend-price"></i>Price</span><span id="vwapLegend"><i class="legend-vwap"></i>Est. VWAP</span><span><i class="legend-volume"></i>Volume</span></div><div class="canvas-wrap"><canvas id="chart" aria-label="Selected price history and volume" role="img"></canvas><div id="chartEmpty" class="chart-empty" hidden>No recorded prices for this view</div></div></div>
+    <div class="chart-area"><div class="chart-heading"><h3>Price history</h3><div class="chart-legend"><span><i class="legend-price"></i>Price</span><span id="vwapLegend"><i class="legend-vwap"></i>Est. VWAP</span><span><i class="legend-volume"></i>Volume</span></div></div><div class="canvas-wrap"><canvas id="chart" aria-label="Selected price history and volume" role="img"></canvas><div id="chartEmpty" class="chart-empty" hidden>No recorded prices for this view</div></div></div>
     <div class="chart-footer"><p id="info"></p><strong id="signal"></strong></div>
    </section>
    <section hidden id="plans" class="panel plans"></section>
@@ -56,7 +62,7 @@
    </section>
   </div>
  </div>
- <details><summary>Data coverage, signals and simulation rules</summary>
+ <details id="methodology"><summary>Data coverage, signals and simulation rules</summary>
 <p>US listings from the <a href="https://www.nasdaqtrader.com/trader.aspx?id=symboldirdefs">Nasdaq Trader symbol directory</a>. Test issues and funds are excluded. Only USD Yahoo matches are charted. Listings and prices are saved snapshots. Each watchlist stays in this browser.</p>
 <p>The selected ticker refreshes every minute outside replay. Click a symbol for its latest available bars. Rankings and penny filters use loaded data only, which can span different dates. Change is measured from the first recorded open. No fabricated bars. Gaps can mean missing data or no trades. Times are New York time. One hour covers the last hour of the selected session. One week uses up to five saved sessions. Longer views end at the latest available daily price. All time begins at the first Yahoo record. The gold line in the daily intraday view estimates VWAP from typical bar prices weighted by volume.</p>
 <p>After 10 a.m., a close above the first 30 recorded minutes’ high and above estimated VWAP flags an upside breakout. The opposite flags a downside break. The signal requires a complete series and above-average recent volume. Descriptive only. No live bid, ask, halt or fill confirmation.</p>

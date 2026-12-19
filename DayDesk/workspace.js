@@ -22,7 +22,16 @@ let lastScannerView='',lastInstrumentView='',lastPaperValue='',lastLog=''
 function setMetricColors(){const change=$('metrics').children[1]?.querySelector('b');if(change){const v=parseFloat(change.textContent);change.textContent=(v>0?'+':'')+change.textContent;change.className=v>0?'green':v<0?'red':''}}
 const fmtChange=n=>(n>0?'+':'')+n.toFixed(2)+'%'
 function setEmptyChart(empty){$('chartEmpty').hidden=!empty}
-function chartColors(){return {grid:'#25332d',label:'#9cafa2',green:'#79d8a6',red:'#f39188',vwap:'#edbd6e'}}
+function chartColors(){
+ return {grid:'#e3eaf2',label:'#52677f',up:'#2265a8',down:'#bd5054',vwap:'#b6892f',crosshair:'#839cb7',volume:'#749fc9'}
+}
+function updateMarketCoverage(){
+ const feeds=Object.values(cache).filter(item=>item?.bars?.length)
+ const latest=feeds.reduce((ts,item)=>Math.max(ts,item.bars.at(-1)[0]),0)
+ $('listingCount').textContent=fmt(list.length)
+ $('feedCount').textContent=fmt(feeds.length)
+ $('latestSession').textContent=latest?new Date(latest*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'}):'—'
+}
 function tickLabel(minutes){return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')}
 function readBars(k,day){
  let b=cache[k]?.bars||[],d=day||date(b.at(-1)?.[0]||0)
@@ -150,6 +159,7 @@ $('discover').onclick=async()=>{
 }
 const belowTen=p=>Number.isFinite(p)&&p>0&&p<10
 function scan(){
+ updateMarketCoverage()
  $('cheapTools').hidden=mode!=='Buy ideas'||!ideaUnderTen
  $('ideaFilters').hidden=mode!=='Buy ideas'
  $('anyPrice').ariaPressed=String(!ideaUnderTen)
@@ -226,17 +236,20 @@ function rangePlot(){
  for(let j=0;j<ticks;j++){
  const idx=Math.round(j*(b.length-1)/Math.max(ticks-1,1)),t=b[idx][0]
  const label=range===0?time(t):range===5?date(t).slice(0,4):date(t).slice(5)
+ ctx.fillStyle=colors.grid;ctx.fillRect(X(idx),12,1,h-36)
+ ctx.fillStyle=colors.label
  ctx.fillText(label,Math.max(1,X(idx)-14),h-6)
  }
  const dx=Math.max(1,(w-86)/b.length*.65),candles=b.length<(w-86)/3
  ctx.beginPath()
  b.forEach(([t,o,hi,lo,p,v],j)=>{
- const u=X(j);ctx.fillStyle=p>=o?colors.green:colors.red
- ctx.globalAlpha=.36;ctx.fillRect(u-dx/2,h-24,dx,-v/(maxV||1)*39);ctx.globalAlpha=1
+ const u=X(j);ctx.fillStyle=p>=o?colors.volume:colors.down
+ ctx.globalAlpha=.42;ctx.fillRect(u-dx/2,h-24,dx,-v/(maxV||1)*39);ctx.globalAlpha=1
+ ctx.fillStyle=p>=o?colors.up:colors.down
  if(candles){ctx.fillRect(u,Y(hi),1,Math.max(1,Y(lo)-Y(hi)));ctx.fillRect(u-dx/2,Y(Math.max(o,p)),dx,Math.max(1,Math.abs(Y(o)-Y(p))))}
  else ctx.lineTo(u,Y(p))
  })
- if(!candles){ctx.strokeStyle=colors.green;ctx.lineWidth=1.6;ctx.stroke()}
+ if(!candles){ctx.strokeStyle=colors.up;ctx.lineWidth=1.8;ctx.stroke()}
 }
 function showBar(r){
  $('info').textContent=r?date(r[0])+(range<3?' '+time(r[0])+' ET':'')+' · Open '+fmt(r[1])+'   High '+fmt(r[2])+'   Low '+fmt(r[3])+'   Close '+fmt(r[4]):''
@@ -254,7 +267,7 @@ $('chart').onpointermove=e=>{
   bar=points[j];x=8+(j+.5)*(w-86)/Math.max(1,points.length)
  }
  if(!bar||x<0||x>w-60)return
- const ctx=c.getContext('2d');ctx.save();ctx.strokeStyle='#738f7d';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,3);ctx.lineTo(x,h-23);ctx.stroke();ctx.restore();showBar(bar)
+ const ctx=c.getContext('2d');ctx.save();ctx.strokeStyle=chartColors().crosshair;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,3);ctx.lineTo(x,h-23);ctx.stroke();ctx.restore();showBar(bar)
 }
 $('chart').onpointerleave=()=>{draw();showBar(range===1?shown.at(-1):points.at(-1))}
 function paintRange(){
@@ -279,12 +292,16 @@ function draw(){
  const lo=Math.min(...b.map(j=>j[3])),hi=Math.max(...b.map(j=>j[2])),v=Math.max(...b.map(j=>j[5])),y=p=>12+(hi-p)/(hi-lo||1)*(h-95),dx=(w-72)/78
  const slot=t=>{const [hh,mm]=time(t).split(':').map(Number);return (hh*60+mm-570)/5}
  x.font='11px Segoe UI';for(let j=0;j<=4;j++){let p=lo+(hi-lo)*j/4;x.fillStyle=colors.grid;x.fillRect(4,y(p),w-68,1);x.fillStyle=colors.label;x.fillText(fmt(p),w-59,y(p)+3)}
- for(let j=0;j<78;j+=w<550?24:12)x.fillText(tickLabel(570+j*5),5+j*dx,h-7)
+ for(let j=0;j<78;j+=w<550?24:12){
+  x.fillStyle=colors.grid;x.fillRect(5+j*dx,12,1,h-35)
+  x.fillStyle=colors.label;x.fillText(tickLabel(570+j*5),5+j*dx,h-7)
+ }
  let tot=0,vol=0,weighted=0,last=-2
  x.beginPath()
  for(let [t,o,a,l,p,n] of b){
- const k=slot(t),u=6+(k+.5)*dx; x.fillStyle=p>=o?colors.green:colors.red
+ const k=slot(t),u=6+(k+.5)*dx; x.fillStyle=p>=o?colors.up:colors.down
  x.fillRect(u,y(a),1,Math.max(1,y(l)-y(a)));x.fillRect(u-dx*.32,y(Math.max(o,p)),dx*.68,Math.max(1,Math.abs(y(o)-y(p))))
+ x.fillStyle=p>=o?colors.volume:colors.down
  x.globalAlpha=.5;x.fillRect(u-dx*.32,h-22-n/(v||1)*45,dx*.68,n/(v||1)*45);x.globalAlpha=1
  tot+=(a+l+p)*n/3;vol+=n;weighted=vol?tot/vol:0
  x[k===last+1?'lineTo':'moveTo'](u,y(weighted));last=k
@@ -295,7 +312,7 @@ function render(){
  shown=playing?bars.slice(0,i):bars
  plans();const b=shown,l=b.at(-1),p=l?.[4],d=list.find(z=>z.key===key),vw=draw()
  $('ticker').textContent=key;$('symbolMark').textContent=key.slice(0,2);$('company').textContent=d?[d.name,d.sector].filter(Boolean).join(' · '):'Unknown symbol';$('exchangeTag').textContent=d?.ex||''
- $('source').href='https://ca.finance.yahoo.com/quote/'+key+'/'
+ $('source').href='https://finance.yahoo.com/quote/'+key+'/'
  $('star').disabled=false;$('star').textContent=stars.has(key)?'★ Saved':'☆ Watch';$('star').setAttribute('aria-pressed',String(stars.has(key)))
  $('status').textContent=playing&&l?'REPLAY · '+date(l[0])+' · '+time(l[0])+' ET':l?'Last bar starts '+date(l[0])+' · '+time(l[0])+' ET · 5 min · '+(loading?'Checking…':'Saved data'):loading?'Requesting Yahoo Finance…':'No matching intraday data available'
  $('metrics').innerHTML=l?[['Last close','$'+fmt(p)],['From open',((p/b[0][1]-1)*100).toFixed(2)+'%'],['Volume',fmt(b.reduce((s,j)=>s+j[5],0))],['Est. VWAP',Number.isFinite(vw)?'$'+fmt(vw):'—']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join(''):''
@@ -361,6 +378,7 @@ $('next').onclick=()=>{page++;scan();$('rows').scrollTop=0};$('prev').onclick=()
 for(const k of ['ex','sector','query'])$(k).oninput=()=>{page=0;scan();$('rows').scrollTop=0}
 $('session').onchange=()=>selectDay($('session').value)
 $('refresh').onclick=()=>load(key)
+$('methodologyLink').onclick=()=>{$('methodology').open=true}
 const resizeChart=new ResizeObserver(()=>{if(list.length)draw()})
 resizeChart.observe($('chart'))
 reveal(document.querySelector('.workspace-heading'),{distance:6})
