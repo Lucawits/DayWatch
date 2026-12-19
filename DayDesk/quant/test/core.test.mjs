@@ -196,3 +196,22 @@ test('context: built only from completed sessions and split-adjusted', () => {
   const after = cb.contextFor(['AAA']).AAA
   assert.equal(after.prevClose, 100); assert.equal(after.adv, 780_000)
 })
+
+test('expired entries never fill on activation or quote updates',()=>{
+ const book=new Book({costs:new CostModel(),startingCash:10000,verify:'research-shadow'})
+ const st={symbol:'AAA',halted:false,quote:{ts:20000,receivedAt:20000,bid:100,ask:100,bidSize:100,askSize:100}}
+ const market=new Map([['AAA',st]])
+ const p=book.submitEntry({symbol:'AAA',side:1,strategy:'orb',qty:1,price:100,stop:99,target:102,holdMin:5},null,0)
+ book.activate(20000,market);book.onQuote(st,20000)
+ assert.equal(p.qty,0);book.onClock(20000);assert.equal(book.positions.size,0)
+})
+test('stale quotes cannot fill entries or exits, fresh quotes resume fills',()=>{
+ const book=new Book({costs:new CostModel(),startingCash:10000,verify:'research-shadow',exec:{orderTimeoutMs:60000,maxQuoteAgeMs:1000}})
+ const st={symbol:'AAA',halted:false,quote:{ts:0,receivedAt:0,bid:100,ask:100,bidSize:100,askSize:100}}
+ const market=new Map([['AAA',st]])
+ const p=book.submitEntry({symbol:'AAA',side:1,strategy:'orb',qty:1,price:100,stop:99,target:102,holdMin:5},null,0)
+ book.activate(2000,market);book.onQuote(st,2000);assert.equal(p.qty,0)
+ st.quote={...st.quote,ts:2001,receivedAt:2001};book.onQuote(st,2001);assert.equal(p.qty,1)
+ book.requestExit(p,'test',2002);book.activate(4000,market);book.onQuote(st,4000);assert.equal(p.qty,1)
+ st.quote={...st.quote,ts:4001,receivedAt:4001};book.onQuote(st,4001);assert.equal(book.positions.size,0)
+})

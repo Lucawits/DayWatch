@@ -32,7 +32,7 @@ export class Runtime {
     this.gate = gate instanceof Gate || gate instanceof ScheduledGate ? gate : new Gate(gate)
     this.risk = risk instanceof RiskManager ? risk : new RiskManager(risk)
     this.costs = costs instanceof CostModel ? costs : new CostModel(costs)
-    this.book = new Book({ costs: this.costs, exec, startingCash, verify: this.risk.verify, mode, name: 'paper' })
+    this.book = new Book({ costs: this.costs, exec: { ...exec, maxQuoteAgeMs: this.risk.cfg.maxQuoteAgeMs }, startingCash, verify: this.risk.verify, mode, name: 'paper' })
     this.trackCandidates = trackCandidates
     this.shadowNotional = shadowNotional
     this.keepCandidates = keepCandidates
@@ -91,11 +91,16 @@ export class Runtime {
 
   #advance(now) {
     this.now = now
-    this.book.activate(now, this.market); this.book.onClock(now)
-    if (this.shadow) { this.shadow.activate(now, this.market); this.shadow.onClock(now) }
+    this.book.onClock(now)
+    if (this.shadow) this.shadow.onClock(now)
     const action = this.risk.monitor(now, { book: this.book, market: this.market, lastFeedAt: this.lastFeedAt })
     if (action.flatten) { if (this.flattening !== action.flatten) this.book.note('flatten', { at: now, reason: action.flatten }); this.flattening = action.flatten; this.book.exitAll(action.flatten, now) }
     if (this.shadow && now >= this.session.close - this.risk.cfg.flattenMinutes * MINUTE) this.shadow.exitAll('end-of-session', now)
+    if (this.risk.blocked) for (const p of [...this.book.positions.values()]) {
+      if (p.entryOrder) this.book.requestExit(p, this.risk.blocked, now)
+    }
+    this.book.activate(now, this.market)
+    if (this.shadow) this.shadow.activate(now, this.market)
     const minute = Math.floor(now / MINUTE)
     if (minute !== this.lastCurveMinute && now >= this.session.open) {
       this.lastCurveMinute = minute

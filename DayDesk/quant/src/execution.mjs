@@ -14,7 +14,7 @@
 import { MINUTE, money } from './util.mjs'
 
 export const EXEC_DEFAULTS = Object.freeze({
-  orderLatencyMs: 150, // decision -> simulated venue arrival (network + broker), not computation
+  maxQuoteAgeMs: 15_000, orderLatencyMs: 150, // decision -> simulated venue arrival (network + broker), not computation
   orderTimeoutMs: 10_000, participation: 1, barParticipation: 0.02, barHalfSpreadBps: 3,
   maxChaseBps: 10, closePenaltyBps: 25, exitRetryMs: 2_000
 })
@@ -102,16 +102,17 @@ export class Book {
   // Orders reaching the venue trade against the quote prevailing at arrival (quote mode).
   activate(now, market) {
     for (const o of this.orders.values()) {
-      if (o.active || o.activeAt > now) continue
+      if (o.active || o.activeAt > now || now >= o.expiresAt) continue
       o.active = true
       if (this.mode === 'quotes') { const st = market.get(o.symbol); if (st?.quote) this.#match(o, st, now) }
     }
   }
 
   #match(o, st, now) {
-    if (st.halted || !o.active) return
+    if (st.halted || !o.active || now >= o.expiresAt) return
     const q = st.quote
-    if (!q) return
+    if (!q || !Number.isSafeInteger(q.ts) || !Number.isSafeInteger(q.receivedAt) ||
+        q.ts > now || q.receivedAt > now || now-q.ts > this.x.maxQuoteAgeMs || now-q.receivedAt > this.x.maxQuoteAgeMs) return
     const buy = o.side === 'buy'
     const touch = buy ? q.ask : q.bid
     if (o.limit !== null && (buy ? touch > o.limit : touch < o.limit)) return
