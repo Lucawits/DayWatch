@@ -1,0 +1,4 @@
+recordings/
+*.ndjson
+.env
+.env.*
