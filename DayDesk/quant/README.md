@@ -54,7 +54,7 @@ researched is the code that runs. Files:
 | `src/execution.mjs` | simulated execution (quote mode and bar mode) |
 | `src/risk.mjs` | independent risk manager and kill switch |
 | `src/costs.mjs` | commissions, SEC/FINRA fees, slippage, borrow |
-| `src/calendar.mjs` | NYSE calendar 2024–2026 incl. early closes |
+| `src/calendar.mjs` | NYSE calendar 2024–2027 incl. early closes |
 | `src/data/` | synthetic market, recording datasets, point-in-time context, corporate actions |
 | `src/backtest.mjs` | chronological multi-day driver |
 | `src/research/` | walk-forward, lockbox, bootstrap, Monte Carlo, deflated Sharpe, reports |

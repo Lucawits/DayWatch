@@ -7,18 +7,20 @@
 <meta name="theme-color" content="#102b4f">
 <title>DayWatch — Market workspace</title>
 <link rel="stylesheet" href="/workspace.css">
+<link rel="stylesheet" href="/automation.css">
 <script defer src="/assets/motion.js"></script>
 <script defer src="/workspace.js"></script>
+<script defer src="/automation-ui.js"></script>
 </head>
 <body>
 <header class="topbar" id="market">
  <a class="brand" href="#market"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>DayWatch<span>.</span></strong></a>
  <nav class="main-nav" aria-label="Workspace navigation">
-  <a href="#market">Markets</a><a href="#instrument">Chart</a><a href="#paper">Practice account</a><a href="#methodology" id="methodologyLink">Methodology</a>
+  <a href="#market" id="marketsNav" aria-current="page">Markets</a><a href="#instrument">Chart</a><a href="#paper">Practice account</a><a href="#automation" id="automationNav">Automation</a><a href="#methodology" id="methodologyLink">Methodology</a>
  </nav>
  <div class="top-status"><span class="status-dot" aria-hidden="true"></span><span>Saved market data</span><span class="paper-badge">Paper only</span></div>
 </header>
-<main>
+<main id="marketWorkspace">
  <div class="workspace-heading">
   <div><p class="market-label">United States <span class="separator">/</span> USD</p><h1>Market workspace</h1></div>
   <div class="workspace-meta" aria-label="Market data coverage">
@@ -67,6 +69,72 @@
 <p>The selected ticker refreshes every minute outside replay. Click a symbol for its latest available bars. Rankings and penny filters use loaded data only, which can span different dates. Change is measured from the first recorded open. No fabricated bars. Gaps can mean missing data or no trades. Times are New York time. One hour covers the last hour of the selected session. One week uses up to five saved sessions. Longer views end at the latest available daily price. All time begins at the first Yahoo record. The gold line in the daily intraday view estimates VWAP from typical bar prices weighted by volume.</p>
 <p>After 10 a.m., a close above the first 30 recorded minutes’ high and above estimated VWAP flags an upside breakout. The opposite flags a downside break. The signal requires a complete series and above-average recent volume. Descriptive only. No live bid, ask, halt or fill confirmation.</p>
 <p>Buy ideas uses the latest crossing of the high of the first six recorded bars (starting 9:30 or 9:35 ET) on at least 1.25× the preceding six bars’ average volume, above estimated VWAP, with at least US$250,000 turnover and a price of US$1 or more. Stop at the lower of the last three bars’ low or 0.5% below the signal close. Target twice the price risk. Skips risks over 3%. Size assumes a US$100 loss budget, subject to rounding, fees and execution. Historical tracking assumes the next open and counts a stop first if both exits occur in one bar. No automatic orders. A bar older than two minutes after completion is marked Review.</p><p>Practice starts with US$10,000 each replay. The first six bars are revealed. Use Buy, Sell all or Next bar to advance. Only one long position at a time. Entry size cannot exceed 1% of the last bar’s volume. The final recorded bar closes open positions at its close. This may be a partial session. Historical practice allows prior inspection of the chart and is not a blinded performance test. No broker connection, taxes, leverage or actual orders.</p></details>
+</main>
+<main id="automationWorkspace" hidden>
+ <div class="automation-heading">
+  <div><p class="market-label">United States / USD</p><h1>Automation</h1><p>Run a trading strategy on real market bars with a local paper account.</p></div>
+  <div class="automation-source"><span class="status-dot"></span><div><strong id="autoSource">Market data</strong><small id="autoBroker">Local paper broker</small></div><span class="paper-badge">Paper only</span></div>
+ </div>
+ <div class="automation-kpis" aria-label="Automation account summary">
+  <div class="panel"><small>Paper equity</small><strong id="autoEquity">—</strong><span id="autoStarting">Allocated capital</span></div>
+  <div class="panel"><small>Cash available to trade</small><strong id="autoCash">—</strong><span>Unspent capital less open buy orders</span></div>
+  <div class="panel"><small>Session profit / loss</small><strong id="autoPnl">—</strong><span id="autoRealized">Realized —</span></div>
+  <div class="panel"><small>Open positions</small><strong id="autoPositionCount">—</strong><span id="autoTradeCount">Completed trades —</span></div>
+ </div>
+ <div class="automation-grid">
+  <section class="panel automation-config" aria-label="Automation settings">
+   <div class="panel-heading"><h2>Trading settings</h2><span class="paper-badge">Simulation</span></div>
+   <form id="autoForm">
+    <label class="auto-field">Session mode<select id="autoMode"><option value="forward">Forward paper · new market bars</option><option value="replay">Historical replay · saved market bars</option></select></label>
+    <label class="auto-field" id="autoDateField" hidden>Recorded session<select id="autoDate"></select></label>
+    <label class="auto-field">Strategy<select id="autoStrategy"></select><small>Experimental strategy for paper evaluation.</small></label>
+    <label class="auto-field">Symbols<textarea id="autoSymbols" rows="3" aria-label="Symbols" placeholder="AAPL, MSFT, NVDA" spellcheck="false" required></textarea></label>
+    <div class="symbol-tools"><button type="button" id="autoWatchlist">Use watchlist</button><button type="button" id="autoLoaded">Use saved symbols</button><small id="autoSymbolCount"></small></div>
+    <div class="auto-form-section"><h3>Capital &amp; risk</h3><div class="auto-fields">
+     <label class="auto-field">Allocated capital ($)<input id="autoCapital" type="number" min="1" step="1" required></label>
+     <label class="auto-field">Max per position ($)<input id="autoPositionMax" type="number" min="1" step="1" required></label>
+     <label class="auto-field">Risk per trade ($)<input id="autoRisk" type="number" min="1" step="1" required></label>
+     <label class="auto-field">Daily loss limit ($)<input id="autoDailyLoss" type="number" min="1" step="1" required></label>
+     <label class="auto-field">Max positions<input id="autoMaxPositions" type="number" min="1" max="50" step="1" required></label>
+     <label class="auto-field">Max trades<input id="autoMaxTrades" type="number" min="1" max="500" step="1" required></label>
+     <label class="auto-field">Min share price ($)<input id="autoMinPrice" type="number" min=".01" step=".01" required></label>
+     <label class="auto-field">Price below ($)<input id="autoMaxPrice" type="number" min=".02" step=".01" required></label>
+     <label class="auto-field">Maximum hold (min)<input id="autoHold" type="number" min="1" max="390" step="1" required></label>
+     <label class="auto-field">Direction<input value="Long / cash only" disabled></label>
+    </div></div>
+    <div class="auto-actions"><button type="submit" class="primary" id="autoStart" disabled>Start paper session</button><button type="button" id="autoPause" disabled>Pause entries</button><button type="button" id="autoStop" class="danger-button" disabled>Stop &amp; close</button></div>
+    <p class="auto-message" id="autoFormMessage" role="status"></p>
+   </form>
+   <div class="auto-rule"><strong>Automatic exits</strong><p>Protective stop, profit target (2× price risk), maximum hold, loss cutoff and the final 30 minutes of the session. Fills require observed market bars. Gaps can exceed modeled loss limits.</p></div>
+  </section>
+  <div class="automation-monitor">
+   <section class="panel auto-session">
+    <div class="panel-heading"><h2>Session monitor</h2><span class="auto-state" id="autoState">Ready</span></div>
+    <p id="autoStatus" role="status">Configure a session to begin.</p>
+    <div class="auto-session-data"><div><small>Market session</small><strong id="autoSession">—</strong></div><div><small>Latest observed bar</small><strong id="autoLastBar">—</strong></div><div><small id="autoClockLabel">Next data check</small><strong id="autoClock">—</strong></div><div><small>Processed bars</small><strong id="autoBars">—</strong></div></div>
+    <div class="auto-progress" id="autoProgressWrap" hidden><progress id="autoProgress" max="1" value="0"></progress><small id="autoProgressText"></small></div>
+    <div class="auto-session-note" id="autoFeedNote">The existing price feed may be delayed. Forward orders are simulated only on eligible later bars.</div>
+   </section>
+   <section class="panel auto-table-panel">
+    <div class="panel-heading"><h2>Open positions</h2><span class="auto-table-count" id="autoOpenLabel">0</span></div>
+    <div class="auto-table-scroll"><table><thead><tr><th>Symbol</th><th>Shares</th><th>Entry</th><th>Last</th><th>Mark time</th><th>Stop</th><th>Target</th><th>P/L</th></tr></thead><tbody id="autoPositions"></tbody></table></div>
+   </section>
+   <section class="panel auto-table-panel">
+    <div class="panel-heading"><h2>Order activity</h2><span class="auto-table-count" id="autoOrdersLabel">0</span></div>
+    <div class="auto-table-scroll"><table><thead><tr><th>Market time / decision</th><th>Symbol</th><th>Side</th><th>Shares</th><th>Fill price</th><th>Status</th><th>Reason</th></tr></thead><tbody id="autoOrders"></tbody></table></div>
+   </section>
+   <section class="panel auto-table-panel">
+    <div class="panel-heading"><h2>Completed trades</h2><button id="autoExport" class="auto-export" disabled>Export CSV</button></div>
+    <div class="auto-table-scroll"><table><thead><tr><th>Symbol</th><th>Shares</th><th>Entry</th><th>Exit</th><th>Net P/L</th><th>Exit reason</th></tr></thead><tbody id="autoTrades"></tbody></table></div>
+   </section>
+   <section class="panel auto-table-panel">
+    <div class="panel-heading"><h2>Strategy decisions</h2><span class="auto-table-count" id="autoSignalsLabel">0</span></div>
+    <div class="auto-table-scroll"><table><thead><tr><th>Decision time</th><th>Symbol</th><th>Signal price</th><th>Reason</th><th>Result</th></tr></thead><tbody id="autoSignals"></tbody></table></div>
+    <div class="auto-events" id="autoEvents" aria-label="Session events"></div>
+   </section>
+  </div>
+ </div>
+ <details><summary>Market data and broker connection</summary><p>Automation reads completed, five-minute USD price and volume bars through DayWatch’s market-data provider interface. The local paper broker simulates cash, orders, fills and positions using observed bars, estimated costs and adverse slippage. The engine and order interface can be adapted to another market-data or broker API. Historical replay uses the recorded market clock. Forward decisions use actual receipt time and wait for a later eligible market interval. All paper results are saved locally. No brokerage credentials are required.</p></details>
 </main>
 </body>
 </html>
