@@ -1,0 +1,15 @@
+{
+  "name": "daywatch-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node desk.mjs",
+    "test": "node --test workspace.test.cjs"
+  },
+  "dependencies": {
+    "motion": "11.11.13"
+  }
+}
