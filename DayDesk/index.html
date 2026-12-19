@@ -5,7 +5,7 @@
 <header><strong><i class=green>▰</i> DayDesk</strong> CANADA &nbsp; / &nbsp; CAD <span>Paper trading only · Yahoo may be delayed</span></header>
 <main><div class=grid><aside><h2>Market scanner</h2><input id=query type=search placeholder="Company name or symbol" aria-label=Search>
 <nav><select id=ex aria-label=Exchange><option value="">All exchanges</option><option>TSX</option><option>TSXV</option><option>CSE</option></select><select id=sector aria-label=Sector><option value="">All sectors</option></select></nav>
-<div id=rail></div><div id=ideaFilters hidden role=group aria-label="Buy idea prices"><button id=anyPrice>All ideas</button><button id=underTen title="Latest saved 5-minute close below C$10">Under C$10</button></div><button hidden id=updateIdeas>Refresh saved symbols</button><p id=count></p><div id=rows></div><div class=line><button id=prev>Previous</button><span id=page></span><button id=next>Next</button></div></aside>
+<div id=rail></div><div id=ideaFilters hidden role=group aria-label="Buy idea prices"><button id=anyPrice>All ideas</button><button id=underTen title="Latest saved 5-minute close below C$10">Under C$10</button></div><div hidden id=cheapTools><button id=discover>Scan 100 more stocks</button> <button id=strictOnly aria-pressed="false">Setups only</button><p id=progress></p><small>Setups first, then watch candidates by estimated dollars traded. Latest saved session · C$500k traded, 1% range and 30 active intervals minimum for candidates.</small></div><button hidden id=updateIdeas>Refresh saved symbols</button><p id=count></p><div id=rows></div><div class=line><button id=prev>Previous</button><span id=page></span><button id=next>Next</button></div></aside>
 <div><section>
 <div class=line><h1 id=ticker></h1><select id=session aria-label="Session date"></select><button id=refresh>Refresh</button></div>
 <p id=company></p><small id=status></small><nav id=ranges style="margin:12px 0;gap:5px"></nav><div class=metrics id=metrics></div>
@@ -29,7 +29,12 @@ let list=[],cache={},key='RY.TO',mode='Directory',page=0,stars=new Set(JSON.pars
 const modes=['Directory','Buy ideas','Active','Gainers','Under $1','Watchlist']
 function readBars(k,day){
  let b=cache[k]?.bars||[],d=day||date(b.at(-1)?.[0]||0)
- return b.filter(x=>date(x[0])===d)
+ if(day)return b.filter(x=>date(x[0])===d)
+ if(!b.length)return []
+ const midnight=Math.floor(b.at(-1)[0]/86400)*86400
+ let i=b.length
+ while(i&&b[i-1][0]>=midnight)i--
+ return b.slice(i)
 }
 const setupCache=new WeakMap()
 function idea(b){
@@ -83,6 +88,13 @@ function plans(){
  if(box.hidden)return
  const r=idea(shown)
  box.innerHTML='<h2>Buy ideas · Paper only</h2><p>Latest qualifying breakout per loaded symbol. Review means historical only. Check the date and the next open before considering an entry. Stale setups are for review only.</p>'
+ if(!r&&ideaUnderTen&&!strictOnly&&shown.length){
+ const v=shown.reduce((s,x)=>s+x[4]*x[5],0)
+ if(candidate(shown,v,shown.at(-1)[4])){
+ box.innerHTML='<h2>Watch only · No entry signal</h2><p>'+date(shown[0][0])+' · About C$'+(v/1e6).toFixed(2)+'M traded across '+shown.length+' five-minute intervals. The session high and low were at least 1% apart relative to the last price. No qualifying breakout in this session.</p>'
+ return
+ }
+ }
  if(!r){box.innerHTML+='<b>No qualifying entry for this session.</b>';return}
  const state=label(r)
  box.innerHTML+='<b class="green">'+key+' · '+date(r.t)+' · '+time(r.t+300)+' ET · '+state+'</b><p>'+r.ratio.toFixed(1)+'× recent volume, above the recorded range starting at '+time(shown[0][0])+' ET and estimated volume-weighted price.</p><div class="metrics">'+[['Buy limit',cash(r.limit)],['Stop exit',cash(r.stop)],['Take profit',cash(r.target)],['Exit by',r.cutoff+' ET']].map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div><p>'+(state==='Watch'?'Consider only the next five-minute open.':'No new entry from this signal.')+' Skip if the open is above the limit or at or below the stop. Once in, exit on the first stop, target or time cutoff. Exit earlier on shortened sessions.</p><small>Example size up to '+r.qty+' shares on C$10,000. Estimated loss at the stop '+cash(19.9+r.qty*(r.limit-r.stop+.001*(r.stop+r.limit)))+' including costs. Gaps and slippage can increase losses.</small>'
@@ -101,9 +113,47 @@ async function refreshIdeas(){
 }
 $('updateIdeas').onclick=refreshIdeas
 
-let ideaUnderTen=false
+let ideaUnderTen=false,strictOnly=false
+const attempted=new Set()
+function candidate(b,v,p){
+ if(!belowTen(p)||v<500000||b.length<30)return false
+ return (Math.max(...b.map(x=>x[2]))-Math.min(...b.map(x=>x[3])))/p>=.01
+}
+$('strictOnly').onclick=()=>{
+ strictOnly=!strictOnly
+ $('strictOnly').ariaPressed=String(strictOnly)
+ $('strictOnly').textContent=strictOnly?'Show candidates':'Setups only'
+ page=0;scan();$('rows').scrollTop=0
+ const first=$('rows').querySelector('button')
+ if(first&&!playing)load(first.dataset.key);else render()
+}
+$('discover').onclick=async()=>{
+ if(playing||$('updateIdeas').disabled)return
+ const q=list.filter(d=>!cache[d.key]&&!attempted.has(d.key)&&!['ETP','CDR','Closed-End Funds'].includes(d.sector)&&(!$('ex').value||$('ex').value===d.ex)&&(!$('sector').value||$('sector').value===d.sector)&&
+ (d.name+' '+d.key).toLowerCase().includes($('query').value.trim().toLowerCase()))
+ .sort((a,b)=>Number(b.size>0&&b.size<3500000000)-Number(a.size>0&&a.size<3500000000)).slice(0,100)
+ let done=0,added=0,miss=0
+ $('discover').disabled=$('updateIdeas').disabled=true
+ try{
+ while(done<q.length&&miss<10&&!playing&&ideaUnderTen&&mode==='Buy ideas'){
+ await Promise.all(q.slice(done,done+2).map(async d=>{
+ try{
+ const a=await(await fetch('/'+d.key)).json()
+ if(a?.bars?.length){cache[d.key]=a;added++;miss=0}
+ else {miss++;attempted.add(d.key)}
+ }catch{miss++}
+ done++
+ }))
+ $('progress').textContent=done+' checked · '+added+' feeds added'
+ if(done%10===0)scan()
+ await new Promise(resolve=>setTimeout(resolve,550))
+ }
+ $('progress').textContent=!q.length?'No more unscanned stocks for these filters.':done+' checked · '+added+' feeds added'+(miss>=10?' · Data unavailable, retry later.':'')
+ }finally{$('discover').disabled=$('updateIdeas').disabled=false;scan()}
+}
 const belowTen=p=>Number.isFinite(p)&&p>0&&p<10
 function scan(){
+ $('cheapTools').hidden=mode!=='Buy ideas'||!ideaUnderTen
  $('ideaFilters').hidden=mode!=='Buy ideas'
  $('anyPrice').ariaPressed=String(!ideaUnderTen)
  $('underTen').ariaPressed=String(ideaUnderTen)
@@ -111,15 +161,19 @@ function scan(){
  $('rail').innerHTML=modes.map(m=>'<button class="'+(m===mode?'on':'')+'">'+m+'</button>').join('')
  let rows=list.filter(d=>(!$('ex').value||d.ex===$('ex').value)&&(!$('sector').value||d.sector===$('sector').value)&&(d.name+' '+d.key).toLowerCase().includes($('query').value.trim().toLowerCase())).map(d=>{
  const b=readBars(d.key),p=b.at(-1)?.[4],r=(p/b[0]?.[1]-1)*100,v=b.reduce((s,x)=>s+x[4]*x[5],0)
- return {d,p,r,v,plan:mode==='Buy ideas'?idea(b):null,dt:b.length?date(b[0][0]).slice(5):''}
- }).filter(x=>mode==='Buy ideas'?x.plan&&(!ideaUnderTen||belowTen(x.p)):mode==='Directory'||(mode==='Watchlist'?stars.has(x.d.key):mode==='Under $1'?x.p<1:mode==='Gainers'?x.r>0:x.v>0))
- if(mode==='Buy ideas')rows.sort((x,y)=>y.plan.t-x.plan.t||y.plan.ratio-x.plan.ratio)
+ return {d,p,r,v,watch:mode==='Buy ideas'&&ideaUnderTen&&!strictOnly&&candidate(b,v,p),plan:mode==='Buy ideas'?idea(b):null,dt:b.length?date(b[0][0]).slice(5):''}
+ }).filter(x=>mode==='Buy ideas'?(ideaUnderTen?belowTen(x.p)&&(x.plan||x.watch):x.plan):mode==='Directory'||(mode==='Watchlist'?stars.has(x.d.key):mode==='Under $1'?x.p<1:mode==='Gainers'?x.r>0:x.v>0))
+ if(mode==='Buy ideas')rows.sort((x,y)=>(y.plan?.t||0)-(x.plan?.t||0)||(y.plan?.ratio||0)-(x.plan?.ratio||0)||y.v-x.v)
  if(mode==='Active'||mode==='Under $1')rows.sort((a,b)=>b.v-a.v)
  if(mode==='Gainers')rows.sort((a,b)=>b.r-a.r)
  const pages=Math.max(1,Math.ceil(rows.length/40));page=Math.min(page,pages-1)
  $('count').textContent=rows.length+(rows.length===1?' match · ':' matches · ')+Object.keys(cache).length+' feeds saved'
+ if(mode==='Buy ideas'&&ideaUnderTen){
+ const setups=rows.filter(x=>x.plan).length
+ $('count').textContent=setups+' setups · '+(rows.length-setups)+' watch only · '+Object.keys(cache).length+' feeds saved'
+ }
  $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=!page;$('next').disabled=page>=pages-1
- $('rows').innerHTML=rows.slice(page*40,page*40+40).map(({d,p,r,dt,plan})=>'<button data-key="'+d.key+'" class="row '+(d.key===key?'on':'')+'"><span><b>'+d.key+'</b>'+(plan?'<small>'+label(plan)+' · '+time(plan.t+300)+'</small>':'')+'<small>'+esc(d.name)+'</small></span><span>'+(p?'$'+fmt(p)+'<small class="'+(r<0?'red':'green')+'">'+dt+' · '+r.toFixed(2)+'%</small>':'Load ↗')+'</span></button>').join('')||'No matches'
+ $('rows').innerHTML=rows.slice(page*40,page*40+40).map(({d,p,r,dt,plan,v,watch})=>'<button data-key="'+d.key+'" class="row '+(d.key===key?'on':'')+'"><span><b>'+d.key+'</b>'+(plan?'<small>'+label(plan)+' · '+time(plan.t+300)+'</small>':watch?'<small>Watch only · C$'+(v/1e6).toFixed(1)+'M traded (est.)</small>':'')+'<small>'+esc(d.name)+'</small></span><span>'+(p?'$'+fmt(p)+'<small class="'+(r<0?'red':'green')+'">'+dt+' · '+r.toFixed(2)+'%</small>':'Load ↗')+'</span></button>').join('')||'No matches'
 }
 let range=1,archive=null,requested='',waiting=false,points=[]
 const ranges=['1 hour','1 day','1 week','1 month','1 year','All time']
