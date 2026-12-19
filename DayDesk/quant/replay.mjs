@@ -1,10 +1,13 @@
-import { createReadStream } from 'node:fs'
+import { open } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import { PaperEngine, validateSession, validateUniverse } from './engine.mjs'
 
 // NDJSON: one session header then normalized events in receipt-time order.
 export async function replayFile(path, config) {
-  const lines=createInterface({input:createReadStream(path,{encoding:'utf8'}),crlfDelay:Infinity})
+  const handle=await open(path,'r')
+  const input=handle.createReadStream({encoding:'utf8'})
+  const lines=createInterface({input,crlfDelay:Infinity})
+  input.on('error',error=>lines.emit('error',error))
   let engine,previous=-Infinity,lineNumber=0
   try {
     for await (const line of lines) {
@@ -25,7 +28,7 @@ export async function replayFile(path, config) {
       else if (row.kind==='halt') { engine.clock(row.receivedAt); engine.halt(row.reason||'recorded-halt') }
       else throw new Error(`Unknown record type at line ${lineNumber}`)
     }
-  } finally { lines.close() }
+  } finally { lines.close(); input.destroy() }
   if (!engine) throw new Error('Replay is empty')
   // An unfinished recording is not evidence of a flat session. Never invent closing fills.
   if (engine.now<engine.session.close) engine.halt('recording-ended')

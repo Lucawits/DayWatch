@@ -115,3 +115,15 @@ test('replay reproduces deterministic trade ledger, rejects out-of-order events'
     await assert.rejects(replayFile(p),/out-of-order/)
   } finally {await unlink(p).catch(e=>{if(e.code!=='ENOENT') throw e});await rmdir(dir)}
 })
+
+test('entry respects minimum price at execution',()=>{
+ const e=setup({minPrice:100.3})
+ // A pending order originating from an earlier eligible price must still recheck execution.
+ e.pending.set('AAA',{signalAt,createdAt:signalAt,expires:signalAt+5000,stop:99.9,maxEntry:100.4,breakout:100.1})
+ e.ingest(quote(signalAt+1),signalAt+1)
+ assert.equal(e.positions.size,0)
+ assert.equal(e.pending.size,0)
+})
+test('missing replay file rejects without an unhandled stream error',async()=>{
+ await assert.rejects(replayFile(join(tmpdir(),'daywatch-missing-'+Date.now()+'.ndjson')),/ENOENT/)
+})

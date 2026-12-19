@@ -170,7 +170,7 @@ export class PaperEngine {
     // Consume signal on its first fresh, causal quote. A rejected fill is not a trade.
     this.pending.delete(q.symbol)
     const price=this.buyPrice(q.ask)
-    if (q.bid<=o.breakout || price>o.maxEntry || price<=o.stop || (price-o.stop)/price>this.cfg.maxStopFraction || !this.narrow(q)) {
+    if (price<this.cfg.minPrice || q.bid<=o.breakout || price>o.maxEntry || price<=o.stop || (price-o.stop)/price>this.cfg.maxStopFraction || !this.narrow(q)) {
       this.log('entry-rejected',{symbol:q.symbol,reason:'price-or-spread'}); return true
     }
     if (this.entered>=this.cfg.maxTrades || this.positions.size>=this.cfg.maxPositions) return true
