@@ -12,14 +12,14 @@ export async function download(key){
  if([429,403].includes(r.status))blocked=Date.now()+900000
  if(!r.ok)return
  const a=(await r.json()).chart.result[0],q=a.indicators.quote[0]
- if(a.meta.symbol!==key||a.meta.currency!=='CAD')return
+ if(a.meta.symbol!==key||a.meta.currency!=='USD')return
  const bars=a.timestamp.map((t,i)=>[t,...['open','high','low','close','volume'].map(k=>q[k][i])]).filter(b=>b[0]+300<=Date.now()/1000&&b[5]>0&&b.slice(1).every(x=>x>0)&&b[2]>=Math.max(b[1],b[4])&&b[3]<=Math.min(b[1],b[4])).map(b=>b.map(n=>+n.toFixed(5)))
  if(bars.length)return {key,bars,checked:Date.now()}
  }catch{}
 }
 const cache=JSON.parse(fs.existsSync('bars.json')?fs.readFileSync('bars.json'):'{}')
 if(process.argv.includes('--seed')){
- const q=[...new Set([...list.filter(x=>!['ETP','CDR','Closed-End Funds'].includes(x.sector)).slice(0,55).map(x=>x.key),...list.filter(x=>x.ex==='TSXV').slice(0,14).map(x=>x.key),...list.filter(x=>x.ex==='CSE').slice(0,10).map(x=>x.key),...list.filter(x=>x.size<80000000&&x.size>20000000).slice(0,18).map(x=>x.key)])]
+ const q=list.slice(0,200).map(x=>x.key)
  async function run(){while(q.length&&!blocked){let k=q.shift(),a=await download(k);if(a)cache[k]=a;await new Promise(r=>setTimeout(r,400))}}
  await Promise.all([run(),run(),run()]);fs.writeFileSync('bars.json',JSON.stringify(cache));console.log(Object.keys(cache).length)
 }else{

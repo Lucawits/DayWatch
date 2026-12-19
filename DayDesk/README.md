@@ -1,22 +1,7 @@
-# DayDesk
-
-Canadian stock scanner and paper-trading replay. No brokerage account or API key required. No orders are submitted.
-
-## Run locally
-
-1. Install Node.js 22 or newer from https://nodejs.org/.
-2. Extract the entire ZIP. On Windows, open the folder containing desk.mjs and double-click Start-DayDesk.cmd. Keep the server window open.
-3. On macOS or Linux, open a terminal in the folder containing desk.mjs and run `node desk.mjs`, then open http://127.0.0.1:8768/ on that computer.
-
-The address works only on the computer running DayDesk. Each person runs their own copy.
-
-## Explore
-
-Open Buy ideas → Under C$10. Setups only hides watch candidates. Scan 100 more stocks requests additional symbols online. Saved prices work offline. Check the date on every signal. Data from Yahoo Finance can be delayed, missing or stale. The directory and saved prices are snapshots. See the app for listing sources.
-
-Watchlists stay in the local browser. Price downloads update bars.json and history locally. To check the price filter, run `node check-prices.cjs` inside DayDesk.
-
-
-## US equities: DayWatch Quant (experimental)
-
-The separate [Quant paper trader](quant/README.md) adds an autonomous, USD-denominated opening-range strategy, a real-time US market-data adapter, recorded-session replay and independent risk limits. The Canadian scanner remains unchanged. Quant cannot place real or brokerage orders; all positions and P&L are simulated locally. The strategy is unproven.
+# DayWatch US
+US equities dashboard with Buy Ideas, Under US$10, chart ranges and paper replay.
+Install Node.js 22 or newer. Run `node desk.mjs` in DayDesk and open http://127.0.0.1:8768/. On Windows use Start-DayDesk.cmd. Stop any earlier server on port 8768 first.
+Listings come from Nasdaq Trader symbol directories. ETFs and test issues are excluded. Prices are USD Yahoo Finance data. Saved data works offline. Online updates can be delayed or unavailable.
+Buy Ideas uses saved five-minute bars. Under US$10 includes qualifying setups and watch candidates, with a Setups only filter. Scan 100 more stocks expands coverage. Review the date of every result. No profitability has been established.
+Practice costs remain an illustrative US$9.95 plus 0.10% each way. USD cash accounting does not model CAD conversion or taxes. Browser session cutoffs are heuristic and require checking early closes against an exchange calendar.
+The quant folder contains the separately configured US paper trading CLI.

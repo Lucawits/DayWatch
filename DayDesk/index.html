@@ -1,11 +1,11 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DayDesk Canada</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DayWatch US</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#08141f;color:#edf5fa;font:14px/1.5 Segoe UI,system-ui;font-variant-numeric:tabular-nums}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 4%;border-bottom:1px solid #294157;background:#102232}header strong{font-size:22px}header span{margin-left:auto;color:#ffc879}main{width:94%;max-width:1500px;margin:22px auto}.grid{display:grid;grid-template-columns:minmax(300px,31%) 1fr;gap:16px}section,aside,details{background:#102232;border:1px solid #233e51;border-radius:13px;padding:18px;min-width:0}button,input,select{border:1px solid #345068;border-radius:7px;padding:9px 12px;font:inherit;background:#162f43;color:#e2eef8;min-width:0;max-width:100%}button,select,summary{cursor:pointer}button:hover,.on{background:#224858}button:disabled{opacity:.42;cursor:default}.green,a,summary{color:#58dac1}.red{color:#ff9389}h1,h2,p{margin:0 0 10px}h1{font-size:24px;letter-spacing:-.7px}h2{font-size:17px}small,p,label{color:#a3bacb;font-size:13px}#rows{height:575px;overflow:auto;margin-top:10px}.row{display:grid;width:100%;grid-template-columns:1fr auto;text-align:left;background:transparent;border:none;border-bottom:1px solid #233e51;border-radius:0;padding:11px 6px}.row.on,.row:hover{background:#1c3a4c}.row span{min-width:0}.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row span+span{text-align:right;padding-left:8px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}.metrics div{background:#0a1b29;padding:12px;border-radius:9px}.metrics b{display:block;font-size:19px}canvas{width:100%;height:287px}nav{margin-bottom:14px}input[type=search]{width:100%;margin-bottom:9px}select{flex:1}#session{flex:0 0 auto;margin-left:auto}.primary{background:#60dfc1;color:#092834;font-weight:700}#paper{margin-top:16px}#paper input{width:84px}#log{max-height:180px;overflow:auto}details{margin-top:16px}details p{margin-top:10px}#status{color:#ffd18b}#rail{display:flex;gap:6px;flex-wrap:wrap}#rail button{font-size:13px;padding:7px}#info{min-height:30px}button:focus-visible{outline:2px solid #ffc879}@media(max-width:850px){.grid{display:flex;flex-direction:column}#rows{height:190px}.metrics{grid-template-columns:1fr 1fr}aside,section{padding:12px}header span{margin:0}#session{margin:0}canvas{height:245px}}
 #ranges button{font-size:13px;padding:7px 12px}#ranges button[aria-pressed=true]{background:#60dfc1;color:#092834;font-weight:650}canvas{cursor:crosshair}#ideaFilters:not([hidden]){display:flex;gap:6px;margin:8px 0}#ideaFilters button{flex:1}#ideaFilters button[aria-pressed=true]{background:#89efd0;color:#102420}</style>
-<header><strong><i class=green>▰</i> DayDesk</strong> CANADA &nbsp; / &nbsp; CAD <span>Paper trading only · Yahoo may be delayed</span></header>
+<header><strong><i class=green>▰</i> DayWatch</strong> UNITED STATES &nbsp; / &nbsp; USD <span>Paper trading only · Yahoo may be delayed</span></header>
 <main><div class=grid><aside><h2>Market scanner</h2><input id=query type=search placeholder="Company name or symbol" aria-label=Search>
-<nav><select id=ex aria-label=Exchange><option value="">All exchanges</option><option>TSX</option><option>TSXV</option><option>CSE</option></select><select id=sector aria-label=Sector><option value="">All sectors</option></select></nav>
-<div id=rail></div><div id=ideaFilters hidden role=group aria-label="Buy idea prices"><button id=anyPrice>All ideas</button><button id=underTen title="Latest saved 5-minute close below C$10">Under C$10</button></div><div hidden id=cheapTools><button id=discover>Scan 100 more stocks</button> <button id=strictOnly aria-pressed="false">Setups only</button><p id=progress></p><small>Setups first, then watch candidates by estimated dollars traded. Latest saved session · C$500k traded, 1% range and 30 active intervals minimum for candidates.</small></div><button hidden id=updateIdeas>Refresh saved symbols</button><p id=count></p><div id=rows></div><div class=line><button id=prev>Previous</button><span id=page></span><button id=next>Next</button></div></aside>
+<nav><select id=ex aria-label=Exchange><option value="">All exchanges</option><option>NASDAQ</option><option>NYSE</option><option>NYSE American</option><option>Other US</option></select><select id=sector aria-label=Sector><option value="">All sectors</option></select></nav>
+<div id=rail></div><div id=ideaFilters hidden role=group aria-label="Buy idea prices"><button id=anyPrice>All ideas</button><button id=underTen title="Latest saved 5-minute close below US$10">Under US$10</button></div><div hidden id=cheapTools><button id=discover>Scan 100 more stocks</button> <button id=strictOnly aria-pressed="false">Setups only</button><p id=progress></p><small>Setups first, then watch candidates by estimated dollars traded. Latest saved session · US$500k traded, 1% range and 30 active intervals minimum for candidates.</small></div><button hidden id=updateIdeas>Refresh saved symbols</button><p id=count></p><div id=rows></div><div class=line><button id=prev>Previous</button><span id=page></span><button id=next>Next</button></div></aside>
 <div><section>
 <div class=line><h1 id=ticker></h1><select id=session aria-label="Session date"></select><button id=refresh>Refresh</button></div>
 <p id=company></p><small id=status></small><nav id=ranges style="margin:12px 0;gap:5px"></nav><div class=metrics id=metrics></div>
@@ -13,19 +13,19 @@
 <p id=info></p><div class=line><b id=signal></b><a id=source target=_blank rel=noopener>Yahoo Finance ↗</a><button id=star></button></div>
 </section>
 <section hidden id=plans style="margin-top:16px;border-color:#428578"></section><section id=paper><div class=line><h2>Practice account</h2><strong id=value class=green></strong></div>
-<p>Replay recorded five-minute bars. Orders use the next available bar’s open. Cash only. Estimated C$9.95 plus 0.10% each way.</p>
+<p>Replay recorded five-minute bars. Orders use the next available bar’s open. Cash only. Estimated US$9.95 plus 0.10% each way.</p>
 <div class=line><button id=start>Start replay</button><button id=step>Next bar →</button><label>Shares <input id=qty type=number min=1 step=1 value=10></label><button id=buy class=primary>Buy</button><button id=sell>Sell all</button></div>
 <p id=position></p><div id=log></div>
 </section></div></div>
 <details><summary>Data coverage, signals and simulation rules</summary>
-<p>Local directory from the <a href="https://www.tsx.com/en/resource/571">November 2026 TMX file</a> and <a href="https://stockanalysis.com/list/canadian-securities-exchange/">500 CSE listings</a>. Includes listed products. Some companies, share classes and renamed symbols may be missing. Only Canadian-dollar Yahoo matches are charted. Each visitor’s watchlist stays in this browser.</p>
-<p>The selected ticker refreshes every minute outside replay. Click a symbol for its latest available bars. Rankings and penny filters use loaded data only, which can span different dates. Change is measured from the first recorded open. No fabricated bars. Gaps can mean missing data or no trades. Times are Toronto time. One hour covers the last hour of the selected session. One week uses up to five saved sessions. Longer views end at the latest available daily price. All time begins at the first Yahoo record. The gold line in the daily intraday view estimates VWAP from typical bar prices weighted by volume.</p>
+<p>US listings from the <a href="https://www.nasdaqtrader.com/trader.aspx?id=symboldirdefs">Nasdaq Trader symbol directory</a>. Test issues and funds are excluded. Only USD Yahoo matches are charted. Listings and prices are saved snapshots. Each watchlist stays in this browser.</p>
+<p>The selected ticker refreshes every minute outside replay. Click a symbol for its latest available bars. Rankings and penny filters use loaded data only, which can span different dates. Change is measured from the first recorded open. No fabricated bars. Gaps can mean missing data or no trades. Times are New York time. One hour covers the last hour of the selected session. One week uses up to five saved sessions. Longer views end at the latest available daily price. All time begins at the first Yahoo record. The gold line in the daily intraday view estimates VWAP from typical bar prices weighted by volume.</p>
 <p>After 10 a.m., a close above the first 30 recorded minutes’ high and above estimated VWAP flags an upside breakout. The opposite flags a downside break. The signal requires a complete series and above-average recent volume. Descriptive only. No live bid, ask, halt or fill confirmation.</p>
-<p>Buy ideas uses the latest crossing of the high of the first six recorded bars (starting 9:30 or 9:35 ET) on at least 1.25× the preceding six bars’ average volume, above estimated VWAP, with at least C$250,000 turnover and a price of C$1 or more. Stop at the lower of the last three bars’ low or 0.5% below the signal close. Target twice the price risk. Skips risks over 3%. Size assumes a C$100 loss budget, subject to rounding, fees and execution. Historical tracking assumes the next open and counts a stop first if both exits occur in one bar. No automatic orders. A bar older than two minutes after completion is marked Review.</p><p>Practice starts with C$10,000 each replay. The first six bars are revealed. Use Buy, Sell all or Next bar to advance. Only one long position at a time. Entry size cannot exceed 1% of the last bar’s volume. The final recorded bar closes open positions at its close. This may be a partial session. Historical practice allows prior inspection of the chart and is not a blinded performance test. No broker connection, taxes, leverage or actual orders.</p></details></main>
+<p>Buy ideas uses the latest crossing of the high of the first six recorded bars (starting 9:30 or 9:35 ET) on at least 1.25× the preceding six bars’ average volume, above estimated VWAP, with at least US$250,000 turnover and a price of US$1 or more. Stop at the lower of the last three bars’ low or 0.5% below the signal close. Target twice the price risk. Skips risks over 3%. Size assumes a US$100 loss budget, subject to rounding, fees and execution. Historical tracking assumes the next open and counts a stop first if both exits occur in one bar. No automatic orders. A bar older than two minutes after completion is marked Review.</p><p>Practice starts with US$10,000 each replay. The first six bars are revealed. Use Buy, Sell all or Next bar to advance. Only one long position at a time. Entry size cannot exceed 1% of the last bar’s volume. The final recorded bar closes open positions at its close. This may be a partial session. Historical practice allows prior inspection of the chart and is not a blinded performance test. No broker connection, taxes, leverage or actual orders.</p></details></main>
 <script>
-const $=k=>document.getElementById(k),fmt=n=>n.toLocaleString('en-CA',{maximumFractionDigits:3}),cash=n=>'C$'+n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const time=t=>new Date(t*1000).toLocaleTimeString('en-GB',{timeZone:'America/Toronto',hour:'2-digit',minute:'2-digit'}),date=t=>new Date(t*1000).toISOString().slice(0,10)
-let list=[],cache={},key='RY.TO',mode='Directory',page=0,stars=new Set(JSON.parse(localStorage.dayStars||'[]')),bars=[],shown=[],playing=false,i=0,bank=10000,held=0,entry=0,log=[],loading=false
+const $=k=>document.getElementById(k),fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3}),cash=n=>'US$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const time=t=>new Date(t*1000).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}),date=t=>new Date(t*1000).toISOString().slice(0,10)
+let list=[],cache={},key='AAPL',mode='Directory',page=0,stars=new Set(JSON.parse(localStorage.dayWatchUSStars||'[]')),bars=[],shown=[],playing=false,i=0,bank=10000,held=0,entry=0,log=[],loading=false
 const modes=['Directory','Buy ideas','Active','Gainers','Under $1','Watchlist']
 function readBars(k,day){
  let b=cache[k]?.bars||[],d=day||date(b.at(-1)?.[0]||0)
@@ -40,7 +40,7 @@ const setupCache=new WeakMap()
 function idea(b){
  if(!b.length||b.length<7)return null
  if(setupCache.has(b[0])&&setupCache.get(b[0]).length===b.length)return setupCache.get(b[0]).result
- const cutoff=date(b[0][0]).endsWith('-12-24')?'12:45':'15:45'
+ const cutoff=(date(b[0][0]).endsWith('-12-24')||(()=>{const d=new Date(b[0][0]*1000);return d.getUTCMonth()===10&&d.getUTCDay()===5&&d.getUTCDate()>=23&&d.getUTCDate()<=29})())?'12:45':'15:45'
  let result=null,turn=0,vol=0
  const ceiling=Math.max(...b.slice(0,6).map(x=>x[2]))
  if(!['09:30','09:35'].includes(time(b[0][0])))return null
@@ -91,13 +91,13 @@ function plans(){
  if(!r&&ideaUnderTen&&!strictOnly&&shown.length){
  const v=shown.reduce((s,x)=>s+x[4]*x[5],0)
  if(candidate(shown,v,shown.at(-1)[4])){
- box.innerHTML='<h2>Watch only · No entry signal</h2><p>'+date(shown[0][0])+' · About C$'+(v/1e6).toFixed(2)+'M traded across '+shown.length+' five-minute intervals. The session high and low were at least 1% apart relative to the last price. No qualifying breakout in this session.</p>'
+ box.innerHTML='<h2>Watch only · No entry signal</h2><p>'+date(shown[0][0])+' · About US$'+(v/1e6).toFixed(2)+'M traded across '+shown.length+' five-minute intervals. The session high and low were at least 1% apart relative to the last price. No qualifying breakout in this session.</p>'
  return
  }
  }
  if(!r){box.innerHTML+='<b>No qualifying entry for this session.</b>';return}
  const state=label(r)
- box.innerHTML+='<b class="green">'+key+' · '+date(r.t)+' · '+time(r.t+300)+' ET · '+state+'</b><p>'+r.ratio.toFixed(1)+'× recent volume, above the recorded range starting at '+time(shown[0][0])+' ET and estimated volume-weighted price.</p><div class="metrics">'+[['Buy limit',cash(r.limit)],['Stop exit',cash(r.stop)],['Take profit',cash(r.target)],['Exit by',r.cutoff+' ET']].map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div><p>'+(state==='Watch'?'Consider only the next five-minute open.':'No new entry from this signal.')+' Skip if the open is above the limit or at or below the stop. Once in, exit on the first stop, target or time cutoff. Exit earlier on shortened sessions.</p><small>Example size up to '+r.qty+' shares on C$10,000. Estimated loss at the stop '+cash(19.9+r.qty*(r.limit-r.stop+.001*(r.stop+r.limit)))+' including costs. Gaps and slippage can increase losses.</small>'
+ box.innerHTML+='<b class="green">'+key+' · '+date(r.t)+' · '+time(r.t+300)+' ET · '+state+'</b><p>'+r.ratio.toFixed(1)+'× recent volume, above the recorded range starting at '+time(shown[0][0])+' ET and estimated volume-weighted price.</p><div class="metrics">'+[['Buy limit',cash(r.limit)],['Stop exit',cash(r.stop)],['Take profit',cash(r.target)],['Exit by',r.cutoff+' ET']].map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join('')+'</div><p>'+(state==='Watch'?'Consider only the next five-minute open.':'No new entry from this signal.')+' Skip if the open is above the limit or at or below the stop. Once in, exit on the first stop, target or time cutoff. Exit earlier on shortened sessions.</p><small>Example size up to '+r.qty+' shares on US$10,000. Estimated loss at the stop '+cash(19.9+r.qty*(r.limit-r.stop+.001*(r.stop+r.limit)))+' including costs. Gaps and slippage can increase losses.</small>'
 }
 async function refreshIdeas(){
  if(playing||mode!=='Buy ideas'||$('updateIdeas').disabled)return
@@ -131,7 +131,7 @@ $('discover').onclick=async()=>{
  if(playing||$('updateIdeas').disabled)return
  const q=list.filter(d=>!cache[d.key]&&!attempted.has(d.key)&&!['ETP','CDR','Closed-End Funds'].includes(d.sector)&&(!$('ex').value||$('ex').value===d.ex)&&(!$('sector').value||$('sector').value===d.sector)&&
  (d.name+' '+d.key).toLowerCase().includes($('query').value.trim().toLowerCase()))
- .sort((a,b)=>Number(b.size>0&&b.size<3500000000)-Number(a.size>0&&a.size<3500000000)).slice(0,100)
+ .slice(0,100)
  let done=0,added=0,miss=0
  $('discover').disabled=$('updateIdeas').disabled=true
  try{
@@ -173,7 +173,7 @@ function scan(){
  $('count').textContent=setups+' setups · '+(rows.length-setups)+' watch only · '+Object.keys(cache).length+' feeds saved'
  }
  $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=!page;$('next').disabled=page>=pages-1
- $('rows').innerHTML=rows.slice(page*40,page*40+40).map(({d,p,r,dt,plan,v,watch})=>'<button data-key="'+d.key+'" class="row '+(d.key===key?'on':'')+'"><span><b>'+d.key+'</b>'+(plan?'<small>'+label(plan)+' · '+time(plan.t+300)+'</small>':watch?'<small>Watch only · C$'+(v/1e6).toFixed(1)+'M traded (est.)</small>':'')+'<small>'+esc(d.name)+'</small></span><span>'+(p?'$'+fmt(p)+'<small class="'+(r<0?'red':'green')+'">'+dt+' · '+r.toFixed(2)+'%</small>':'Load ↗')+'</span></button>').join('')||'No matches'
+ $('rows').innerHTML=rows.slice(page*40,page*40+40).map(({d,p,r,dt,plan,v,watch})=>'<button data-key="'+d.key+'" class="row '+(d.key===key?'on':'')+'"><span><b>'+d.key+'</b>'+(plan?'<small>'+label(plan)+' · '+time(plan.t+300)+'</small>':watch?'<small>Watch only · US$'+(v/1e6).toFixed(1)+'M traded (est.)</small>':'')+'<small>'+esc(d.name)+'</small></span><span>'+(p?'$'+fmt(p)+'<small class="'+(r<0?'red':'green')+'">'+dt+' · '+r.toFixed(2)+'%</small>':'Load ↗')+'</span></button>').join('')||'No matches'
 }
 let range=1,archive=null,requested='',waiting=false,points=[]
 const ranges=['1 hour','1 day','1 week','1 month','1 year','All time']
@@ -320,7 +320,7 @@ function advance(action){
 }
 $('start').onclick=()=>{playing=!playing;range=1;i=6;bank=10000;log=[];render()}
 for(let k of ['step','buy','sell'])$(k).onclick=()=>advance(k)
-$('star').onclick=()=>{stars.has(key)?stars.delete(key):stars.add(key);localStorage.dayStars=JSON.stringify([...stars]);scan();render()}
+$('star').onclick=()=>{stars.has(key)?stars.delete(key):stars.add(key);localStorage.dayWatchUSStars=JSON.stringify([...stars]);scan();render()}
 $('ideaFilters').onclick=e=>{
  if(e.target.tagName!=='BUTTON')return
  ideaUnderTen=e.target.id==='underTen'
