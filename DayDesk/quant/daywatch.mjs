@@ -17,6 +17,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const HELP = `DayWatch Quant v2 — PAPER ONLY (no brokerage order endpoints exist)
 
   node daywatch.mjs research  (--synthetic [--edge orb] [--seed N] [--from D --to D] | --recordings DIR) [--final-holdout] [--no-sensitivity]
+                              [--warmup-days 10] [--train-days 60] [--test-days 20]
+  node daywatch.mjs fetch-yahoo [--symbols AAPL,MSFT,...] [--dir recordings/yahoo]   (≈30 days of 1-min bars; low fidelity)
   node daywatch.mjs backtest  (--synthetic ... | --recordings DIR) [--strategies a,b] [--from D --to D]
   node daywatch.mjs bench     [--symbols N] [--days N]
   node daywatch.mjs dashboard [--port 8770]
@@ -56,7 +58,7 @@ async function main() {
     const ledgerPath = join(HERE, 'reports', 'lockbox-ledger.json')
     let lockboxLedger = { entries: [] }
     try { lockboxLedger = JSON.parse(await readFile(ledgerPath, 'utf8')) } catch (e) { if (e.code !== 'ENOENT') throw e }
-    const r = await research({ dataset: ds, finalHoldout: !!o['final-holdout'], lockboxLedger, allowLockboxReuse: !!o['allow-lockbox-reuse'], sensitivity: !o['no-sensitivity'], trainDays: Number(o['train-days'] ?? 60), testDays: Number(o['test-days'] ?? 20),
+    const r = await research({ dataset: ds, finalHoldout: !!o['final-holdout'], lockboxLedger, allowLockboxReuse: !!o['allow-lockbox-reuse'], sensitivity: !o['no-sensitivity'], trainDays: Number(o['train-days'] ?? 60), testDays: Number(o['test-days'] ?? 20), warmupDays: Number(o['warmup-days'] ?? 10),
       log: m => console.error(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`) })
     await mkdir(join(HERE, 'reports'), { recursive: true })
     const base = join(HERE, 'reports', `research-${ds.meta.source}${ds.meta.edge ? '-planted-' + ds.meta.edge.type : ''}-${stamp()}`)
@@ -89,6 +91,13 @@ async function main() {
     const r = await runPaperSession({ key, secret, feed, symbols, dir: HERE })
     console.log(JSON.stringify(r, null, 2))
     if (r.status === 'FAILED') process.exitCode = 1
+  } else if (cmd === 'fetch-yahoo') {
+    const { writeYahooRecordings, YAHOO_SAMPLE_SECTORS: SECT } = await import('./src/data/yahoo.mjs')
+    const symbols = o.symbols ? String(o.symbols).split(',').map(s => s.trim().toUpperCase()) : Object.keys(SECT)
+    const sectors = Object.fromEntries(symbols.filter(s => SECT[s]).map(s => [s, SECT[s]]))
+    const all = [...new Set([...symbols, 'SPY', ...Object.values(sectors)])]
+    const w = await writeYahooRecordings({ symbols: all, sectors, dir: o.dir ?? join(HERE, 'recordings', 'yahoo'), log: m => console.error(m) })
+    console.log(`Wrote ${w.length} session recordings. Node's fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY=1.`)
   } else if (cmd === 'registry') {
     console.log(JSON.stringify(await loadRegistry(join(HERE, 'registry.json')), null, 2))
   } else if (cmd === 'approve') {

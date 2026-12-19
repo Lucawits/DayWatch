@@ -206,3 +206,41 @@ test('dashboard is read-only and localhost-only', async () => {
     assert.equal((await fetch(base + '/../secrets')).status, 404)
   } finally { server.close(); await rm(dir, { recursive: true }) }
 })
+
+test('bar mode: orders and feed-silence limits outlive the 60 s bar interval', () => {
+  const rt = new Runtime({ symbols: ['AAA'], mode: 'bars' })
+  assert.ok(rt.book.x.orderTimeoutMs > 60_000, 'entry orders must survive until the next bar')
+  assert.ok(rt.risk.cfg.feedSilenceMs > 60_000, 'feed must not read silent between bars')
+  const q = new Runtime({ symbols: ['AAA'], mode: 'quotes' })
+  assert.equal(q.book.x.orderTimeoutMs, 10_000)
+  const o = new Runtime({ symbols: ['AAA'], mode: 'bars', exec: { orderTimeoutMs: 5_000 } })
+  assert.equal(o.book.x.orderTimeoutMs, 5_000, 'explicit settings win')
+})
+
+test('yahoo: minute bars become causal bar-fidelity session recordings', async () => {
+  const { writeYahooRecordings } = await import('../src/data/yahoo.mjs')
+  const { sessionFor } = await import('../src/calendar.mjs')
+  const s = { d: '2026-12-14' }, sess = sessionFor(s.d)
+  const fetchImpl = async (url) => {
+    const symbol = decodeURIComponent(url.pathname.split('/').pop())
+    const p1 = +url.searchParams.get('period1') * 1000, p2 = +url.searchParams.get('period2') * 1000
+    const ts = [], o = []
+    for (let t = sess.open; t < sess.close; t += 60_000) if (t >= p1 && t < p2) { ts.push(t / 1000); o.push(100 + (t - sess.open) / 3.6e6) }
+    ts.push(sess.open / 1000 + 30) ; o.push(1) // misaligned timestamp: must be dropped
+    return { ok: true, json: async () => ({ chart: { result: [{ meta: { symbol, currency: 'USD' }, timestamp: ts,
+      indicators: { quote: [{ open: o, high: o.map(x => x + 0.1), low: o.map(x => x - 0.1), close: o, volume: o.map(() => 1000) }] } }] } }) }
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'dw-yahoo-'))
+  try {
+    const written = await writeYahooRecordings({ symbols: ['AAA', 'SPY'], dir, fetchImpl, now: sess.close + 3600_000 })
+    assert.deepEqual(written, [s.d])
+    const ds = await recordingDataset(dir)
+    assert.equal(ds.meta.fidelity, 'bars')
+    let n = 0, last = -Infinity
+    for await (const day of ds.days()) for (const [ev, at] of day.events) {
+      n++; assert.ok(at >= ev.ts + 60_000, 'a bar is only known after its minute closes')
+      assert.ok(at >= last); last = at; assert.ok(ev.open > 50)
+    }
+    assert.equal(n, 2 * 390)
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})

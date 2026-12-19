@@ -20,6 +20,10 @@ export class Runtime {
     startingCash = 100_000, mode = 'quotes', trackCandidates = false, shadowNotional = 10_000, keepCandidates = 500 } = {}) {
     if (!['quotes', 'bars'].includes(mode)) throw new Error('mode must be quotes or bars')
     this.mode = mode
+    // Bar mode: 1-minute bars arrive every 60 s, so quote-mode timeouts (10 s order life, 10 s feed silence)
+    // would expire every order and flag the feed silent between bars. Explicit settings still win.
+    if (mode === 'bars' && !(risk instanceof RiskManager)) risk = { feedSilenceMs: 90_000, feedDeadMs: 300_000, ...(risk || {}) }
+    if (mode === 'bars') exec = { orderTimeoutMs: 120_000, ...(exec || {}) }
     this.benchmark = benchmark
     this.sectors = sectors                 // symbol -> sector ETF symbol
     this.nonTradable = new Set([benchmark, ...Object.values(sectors), ...Object.keys(sectorEtfs)])

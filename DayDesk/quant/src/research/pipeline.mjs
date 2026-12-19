@@ -196,7 +196,9 @@ export async function research({ dataset, holdoutFrac = 0.2, warmupDays = 10, tr
     r.sensitivity = sens[s] || []
     r.dsr = r.oos.trades > 10 ? deflatedSharpe(pd, Math.max(2, report.trials)) : null
     r.monteCarlo = r.oos.trades > 10 ? monteCarlo(pd, { startEquity: notional * 10 }) : null
-    r.verdict = verdict(r)
+    r.verdict = STRATEGIES[s].requiresQuotes && dataset.meta.fidelity === 'bars'
+      ? { status: 'NOT TESTED', reasons: ['needs quotes and trades; this dataset has bars only'] }
+      : verdict(r)
   }
   report.srVarianceAcrossTrials = srVar // reported only; see deflatedSharpe()
 
@@ -250,14 +252,18 @@ function verdict(r) {
   if (r.benchmark) return { status: 'BENCHMARK', reasons: ['Null benchmark: expected to lose the round-trip cost'] }
   if (o.trades < c.minOosTrades) reasons.push(`only ${o.trades} out-of-sample trades (< ${c.minOosTrades})`)
   if (!(o.meanNetBps > 0)) reasons.push(`net expectancy ${fmt(o.meanNetBps)} bps ≤ 0 after costs`)
-  if (!(o.ci95NetBps[0] > 0)) reasons.push(`95% CI [${fmt(o.ci95NetBps[0])}, ${fmt(o.ci95NetBps[1])}] bps includes or is below 0`)
-  if (!(r.dsr >= c.minDsr)) reasons.push(`deflated Sharpe probability ${fmt(r.dsr, 3)} < ${c.minDsr}`)
+  if (o.ci95NetBps[0] === null) reasons.push('no confidence interval: fewer than 5 out-of-sample days with trades')
+  else if (!(o.ci95NetBps[0] > 0)) reasons.push(`95% CI [${fmt(o.ci95NetBps[0])}, ${fmt(o.ci95NetBps[1])}] bps includes or is below 0`)
+  if (r.dsr === null) reasons.push('deflated Sharpe not computable (too few trades or days)')
+  else if (!(r.dsr >= c.minDsr)) reasons.push(`deflated Sharpe probability ${fmt(r.dsr, 3)} < ${c.minDsr}`)
   const sp = r.sensitivity.filter(x => x.trades >= 20)
   const pass = sp.length ? sp.filter(x => x.meanNetBps > 0).length / sp.length : 0
   if (pass < c.minSensitivityPass) reasons.push(`only ${Math.round(pass * 100)}% of parameter perturbations profitable`)
   const posRegimes = Object.values(r.regimes).filter(x => x.trades >= c.minRegimeTrades && x.meanNetBps > 0).length
   if (posRegimes < c.minRegimesPositive) reasons.push(`positive in ${posRegimes} regime(s) with ≥ ${c.minRegimeTrades} trades`)
-  const fatal = !(o.meanNetBps > 0) || (o.ci95NetBps[1] !== null && o.ci95NetBps[1] < 0)
+  // "NO EDGE" is a claim, so it needs evidence: a CI wholly below zero, or a full-size sample that loses.
+  // Small negative samples stay INCONCLUSIVE.
+  const fatal = (o.ci95NetBps[1] !== null && o.ci95NetBps[1] < 0) || (o.trades >= c.minOosTrades && !(o.meanNetBps > 0))
   return { status: reasons.length === 0 ? 'CANDIDATE' : fatal ? 'NO EDGE' : 'INCONCLUSIVE', reasons }
 }
 

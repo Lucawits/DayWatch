@@ -153,8 +153,8 @@ Full reports: [docs/research/null-world.md](docs/research/null-world.md) and
 (252 days: 10 warm-up, 194 development, 48 lockbox), 16 stocks + SPY + 7 sector ETFs, quotes, trades and
 bars (~20 M events per pass), seed 7. Reproduce with `npm run research:null` / `npm run research:planted`.
 
-**These are experiments on synthetic data. They test whether the research machinery tells the truth;
-they say nothing about real markets.**
+**Sections 1–2 are experiments on synthetic data. They test whether the research machinery tells the
+truth; they say nothing about real markets. Section 3 is a small real-data check.**
 
 ### 1. Null world (no exploitable effect exists)
 
@@ -194,6 +194,43 @@ What the positive control also revealed: of the 60 bps planted per event, the OR
 only ~11 bps net on aligned entries, because its 1.5-ATR stop and 2R target truncate the drift and its
 volume filter fires on later, non-planted crosses. Exit design, not entry signals, dominated outcomes.
 
+### 3. Real-market sanity check (Yahoo 1-minute bars, 18 sessions)
+
+Report: [docs/research/yahoo-real-sample.md](docs/research/yahoo-real-sample.md). Data: Yahoo Finance
+consolidated 1-minute bars, 2026-11-23 → 2026-12-18 (18 complete sessions; the 2026-11-27 half day was
+skipped), 23 large caps + SPY + 8 sector ETFs. 5 warm-up days, 11 development days, 3 walk-forward folds
+(6 out-of-sample days), and a 2-day lockbox. Reproduce with:
+
+```bash
+NODE_USE_ENV_PROXY=1 node daywatch.mjs fetch-yahoo
+```
+
+```bash
+node daywatch.mjs research --recordings recordings/yahoo --warmup-days 5 --train-days 5 --test-days 2 --final-holdout
+```
+
+| Strategy | OOS trades | Net bps/trade | 95% CI | Verdict |
+|---|---:|---:|---|---|
+| orb | 53 | −5.9 | [−9.7, −2.0] | NO EDGE |
+| momentum | 181 | −12.8 | [−15.0, −10.3] | NO EDGE |
+| vwapPullback | 114 | −11.0 | [−13.3, −8.9] | NO EDGE |
+| vwapReversion | 379 | −15.8 | n/a (< 5 days with trades) | NO EDGE |
+| meanReversion | 61 | −13.2 | [−18.0, −8.5] | NO EDGE |
+| relativeStrength | 7 | −19.7 | n/a | INCONCLUSIVE |
+| rvolAnomaly | 1 | −37.2 | n/a | INCONCLUSIVE |
+| orderFlow | — | — | — | NOT TESTED (needs quotes) |
+| randomEntry (benchmark) | 108 | −17.0 | [−20.1, −14.0] | BENCHMARK |
+
+No candidate, so the lockbox was not spent. The ungated walk-forward portfolio lost $703 on $100k over
+6 days (Monte Carlo P(loss) 91%). No confidence gate or model made trades profitable; the best per-trade
+gate (GBDT, −12.4 bps) is still deeply negative.
+
+How much this tells you: little, in either direction. It is one month, bars only (fills use a modelled
+3 bp half-spread plus 1 bp slippage, not real quotes), and the universe is today's large caps (survivorship).
+It does agree with the synthetic results: the simple intraday signals here do not clear ~10–15 bps of
+round-trip cost, and most do worse than their cost. Yahoo data is unofficial and for personal research
+under Yahoo's terms. Recordings are gitignored and not committed.
+
 ### ML verdict
 
 Compared out-of-sample against simpler baselines after costs, on both worlds:
@@ -221,7 +258,8 @@ under either version. This change was made after seeing results; reviewers shoul
 
 ### Bottom line
 
-- **No real-market edge has been demonstrated, and none can be claimed from this work.**
+- **No real-market edge has been demonstrated, and none can be claimed from this work.** The one real
+  sample (18 sessions of Yahoo bars) shows every tested strategy losing after costs.
 - The pipeline does not manufacture edges from noise (null world), finds a real one when it exists
   (planted world), and confirms it on an untouched holdout.
 - The paper system ships inactive; to change that, collect real data (`daywatch.mjs paper` records
@@ -229,7 +267,8 @@ under either version. This change was made after seeing results; reviewers shoul
 
 ## Limitations and what would change the conclusion
 
-- No real historical quote/trade data was reachable from the build environment (Alpaca and Yahoo hosts were blocked; IEX HIST files require signed URLs). **Every result here is synthetic.** The pipeline is ready for real data: record sessions with `paper`, or convert licensed historical data to the NDJSON format, then run `research --recordings`.
+- No real historical **quote/trade** data was available (no Alpaca keys in the build environment; IEX HIST files require signed URLs). The only real data is ~1 month of Yahoo 1-minute bars, which cannot test quote-driven strategies and models fills from bars. For a real verdict, record months of sessions with `paper` (quotes + trades) or convert licensed historical data to the NDJSON format, then run `research --recordings`.
+- In bar mode, entries fill on the next bar at max(open, typical price) plus the modelled half-spread, and stops fill at the stop or a worse open. Orders live 120 s and the feed counts as silent after 90 s, because bars arrive every 60 s.
 - IEX is one venue; its BBO is often wider than the NBBO and it sees a small share of volume.
 - No queue position, hidden liquidity, auctions, SSR, hard-to-borrow constraints, or broker-specific routing. Corporate actions must be supplied for recording datasets.
 - The synthetic generator is a stylised model; passing on it is necessary, not sufficient.

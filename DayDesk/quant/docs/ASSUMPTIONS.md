@@ -15,7 +15,7 @@ specific broker. Re-verify dated items before relying on them.
 
 ## Execution (`src/execution.mjs`)
 
-- Decision → venue arrival latency 150 ms (network + broker); orders expire after 10 s.
+- Decision → venue arrival latency 150 ms (network + broker); orders expire after 10 s in quote mode and 120 s in bar mode (bars arrive every 60 s; feed-silence limits are 90 s / 300 s there).
 - Quote mode: buys pay the ask, sells receive the bid, ≤ 100% of displayed size per quote update; no queue position, no hidden liquidity, no price improvement. Entry limit = signal price + 10 bps.
 - Bar mode (no quotes): fill inside the next bar at the worse of open and typical price ± an assumed 3 bp half spread, ≤ 2% of bar volume; stops fill at the worse of stop and open; stop is assumed to trade before target within the same bar.
 - Positions never carry overnight. Anything unresolved at the close is liquidated at the last touch minus a 25 bp penalty and **flagged** (`unresolved-at-close`).
@@ -25,6 +25,7 @@ specific broker. Re-verify dated items before relying on them.
 
 - **Synthetic data** (default for research here) validates the machinery only. It has no information about real-market profitability. Mid prices are martingales unless an effect is explicitly planted.
 - IEX feed: one exchange (~2–3% of consolidated volume). IEX BBO is often wider than the NBBO, so IEX-based simulations overstate spread costs; IEX trade prints are a small subset of all trades. Trading statuses (halts) are not streamed on IEX.
+- Yahoo 1-minute bars (`fetch-yahoo`): unofficial, ~30 days of history, consolidated volume, may be revised; personal research only under Yahoo's terms. Bars only, so quote-driven strategies are NOT TESTED on it.
 - Recording datasets: universe chosen at recording time ⇒ **survivorship and selection bias are not controlled**; reports print this.
 - Corporate actions: splits/dividends must be supplied for recording datasets (`corporateActions`); the live context uses Alpaca's split-adjusted bars.
 - Calendar: NYSE holidays/early closes for 2024–2026 are tabulated in `src/calendar.mjs` from NYSE schedules and must be re-verified; other years throw instead of guessing. Live sessions use the broker calendar endpoint.
