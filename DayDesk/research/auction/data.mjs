@@ -26,8 +26,8 @@ export function rowsOf(x,{minPx=5,minDv=2e7}={}){
   return out
 }
 
-export function loadRows(){
-  const meta=JSON.parse(fs.readFileSync(new URL('rows.json',OUT))),buf=fs.readFileSync(new URL('rows.bin',OUT))
+export function loadRows(dir=OUT,name='rows'){
+  const meta=JSON.parse(fs.readFileSync(new URL(name+'.json',dir))),buf=fs.readFileSync(new URL(name+'.bin',dir))
   const n=meta.n,f32=new Float32Array(buf.buffer,buf.byteOffset,n*(F.length))
   const col=j=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=f32[i*F.length+j];return a}
   const cols=Object.fromEntries(F.map((k,j)=>[k,col(j)]))
