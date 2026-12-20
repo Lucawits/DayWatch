@@ -98,10 +98,10 @@ async function prints(){
     const ids=picksLive(R,start,d,rule,L)
     for(const i of ids){const k=R.syms[R.sym[i]],key=date+'|'+k;if(key in out)continue
       const o=openUtc(date);let best=null
-      for(const [a,b] of [[o,o+60e3],[o+60e3,o+300e3]]){let token=''
+      for(const [a,b] of [[o,o+5e3],[o+5e3,o+300e3]]){let token=''
         do{const j=await get(`https://data.alpaca.markets/v2/stocks/trades?symbols=${k}&start=${iso(a)}&end=${iso(b)}&feed=sip&limit=10000`+(token?'&page_token='+token:''));req++
           const p=auctionPrint(j.trades?.[k]??[]);if(p&&(!best||p.s>best.s))best=p;token=j.next_page_token}while(token)
-        if(best&&best.s>=100)break}
+        if(best&&best.s>=1000)break}
       out[key]=best?[best.p,best.s,best.x,best.t]:null;n++}
     if(n>=200){save(name,out);console.log(date,Object.keys(out).length,'prints',req,'requests');n=0}}
   save(name,out);console.log('done',Object.keys(out).length)

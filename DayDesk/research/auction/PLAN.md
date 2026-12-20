@@ -42,7 +42,9 @@ and frozen in `results/dev.json`. Rule 201 cannot be checked here (no daily lows
 
 - Names under Rule 201 (prior day traded ≥10% below the close before it) are removed before ranking.
 - Entry: the real opening-auction print, i.e. the largest print with condition O or Q between 09:30:00 and 09:35:00
-  (09:30–09:31 first; widened if none of ≥100 shares). If none is found, daily open less 5 bp (counted).
+  (09:30:00–09:30:05 first; widened if none of ≥1,000 shares). If none is found, daily open less 5 bp (counted).
+  (Changed from 09:30–09:31 / ≥100 shares for download speed after the development run, before any validation or
+  holdout print or return was read.)
 - Pass (all): validation net > 0 at base costs; holdout net > 0 at base costs; holdout net > 0 under stress;
   day-clustered bootstrap 95% CI of holdout net above 0; at least 3 of the 4 holdout years positive; worst
   drawdown < 25% of the book. Also reported: positive days and weeks, the net without the best 1% of shorts.
@@ -52,3 +54,9 @@ and frozen in `results/dev.json`. Rule 201 cannot be checked here (no daily lows
 Historical borrow availability and locate fees for each name cannot be checked; a short that could not be
 located would have been skipped. Auction size: $10,000 is small against a $20M-a-day stock. Commission-free
 brokers would cut costs; the $0.005/share assumption is kept. No order is placed by any of this.
+
+## Development result (2016–2020, in sample)
+
+All 32 rules were positive after costs. Chosen: **v2-x0-vr-n10-p5** (prior-day volume ≥ 2× its 20-day mean, prior
+day up, price ≥ $5, the 10 highest volume ratios): +$143,972 over five years, daily Sharpe 1.13, worst drawdown
+18%. This is a selection on the data it is measured on; only the validation and holdout below count.
