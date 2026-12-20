@@ -141,3 +141,33 @@ Checks on data other than test-period returns:
   - against the auction-to-auction return: within 1 bp 75% of the time; mean −0.6 bp; mean absolute 8.4 bp.
 - **Test-B universe:** at least 556 names with prior close ≥ $10 on every day of 2000–2015, so the 500-name
   universe is never truncated.
+
+## Result as pre-registered (run once, 2026-12-20): FAIL in both tests
+
+`att-n25-u500`, $100,000 a side, Alpaca's costs ([results/test.json](results/test.json)):
+
+| | Test A: SIP 2021–2026, auction prints | Test B: Yahoo 2000–2015, never used |
+|---|---|---|
+| Net at base costs | **−$57,425** | **−$24,011** |
+| Day-clustered 95% CI | −$150,946 to +$34,283 | −$123,271 to +$77,744 |
+| Stress (3 bp worse per fill) | −$233,238 | −$499,925 |
+| At $0.005/share commission | −$211,637 | −$445,185 |
+| Years positive | 3 of 6 (2026 −$48,721) | 9 of 16 |
+| Worst drawdown | 70% | 69% |
+| Daily Sharpe / weeks positive | −0.49 / 47% | −0.12 / 52% |
+| Short leg alone / long leg alone | +$18,731 / −$76,155 | −$28,507 / +$4,497 |
+| Net without the best 1% of positions | −$482,131 | −$843,824 |
+
+Every pass condition failed in both tests. Test A used auction prints for all but 80 of 74,742 positions. Two
+positions were checked by hand against the auction prints and fee schedule (GTM long and ADSK short on
+2024-03-04; agreement within 2 cents).
+
+What this says:
+- The rule's development Sharpe of 1.89 did not carry over. Development profits leaned on 2020.
+- Out of sample, the gross edge is about zero: base costs are under 1 bp a day on the book, and the result still
+  lost.
+- Cutting costs to Alpaca's levels removes the cost problem. It does not create an edge where there is none.
+- The 3 bp stress (6 bp a round trip on $200,000 gross every day) shows the margin is far too thin for any
+  execution slippage.
+
+No paper bot was built for this rule, as the plan required a pass first.

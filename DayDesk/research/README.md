@@ -141,7 +141,8 @@ node research/forward/forward.mjs run
 Every round below was pre-registered and judged once on data its selection never used. None has shown a
 reliable edge after costs. One published day-trading signal (ORB on Stocks in Play) is real before costs out of
 sample, but its margin is smaller than any retail execution cost. Round 4 made money in its holdout but lost in
-validation, and its profit sits in stocks a retail broker will not lend.
+validation, and its profit sits in stocks a retail broker will not lend. Round 5 cut costs to Alpaca's real
+levels (auction fills, no commission, no borrow fee on easy-to-borrow shorts) and still lost out of sample.
 
 | Study | Data | Result |
 |---|---|---|
@@ -155,7 +156,8 @@ validation, and its profit sits in stocks a retail broker will not lend.
 | [Intraday momentum](intraday-momentum/PLAN.md) (Gao et al. 2018) | SPY, QQQ, IWM 2016–2026 | FAIL: SPY −$10,518, 0 of 11 years positive; the effect is absent before costs. |
 | [5-minute ORB on Stocks in Play](orb/PLAN.md) (Zarattini, Barbon & Aziz 2024) | SIP 2023 check, 2024–2026 out of sample, trade prints for ambiguous entry minutes | FAIL after costs: **+$127,046 gross** (every year positive) but −$237,601 at base costs; break-even is 2.7 bp a side. The pre-registered worst-case entry-minute rule (v1) showed a gross loss; resolving those minutes from SIP prints (amendment 1, post hoc) reversed it. |
 | [Round 4: short attention stocks in the auctions](auction/PLAN.md) (Berkman et al. 2012) | SIP 2016–2020 dev, 2021–2022 validation, 2023–2026 holdout, measured auction prints | FAIL: validation −$7,014; holdout +$252,526 (CI above zero, +$138,747 stressed). Post hoc: the holdout profit is all in stocks Alpaca marks not shortable today (+$240,097); easy-to-borrow shorts lost −$15,637. Not tradeable as tested. |
+| [Round 5: market-neutral long/short, auction to auction](longshort/PLAN.md) (Lou et al. 2019; Berkman et al. 2012) | 500 largest stocks; SIP 2016–2020 dev, SIP 2021–2026 test A with measured auction prints, Yahoo 2000–2015 test B (never used); Alpaca's real costs (no commission, no ETB borrow fee) | FAIL in both tests: A −$57,425, B −$24,011; neither CI excludes zero; 70% drawdowns. All 16 rules were positive in development (chosen Sharpe 1.89). Near-zero costs did not rescue a signal with no out-of-sample edge. |
 
-All SIP history (2016–2026) is now used. Further evidence can only come from the live paper tests in
+All SIP history (2016–2026) and Yahoo daily history for 2000–2015 (stocks still listed in 2016) are now used. Further evidence can only come from the live paper tests in
 [paper/](paper/): [fade-15-60](paper/PLAN.md) and [gapfade-40](paper/GAP-PLAN.md), 20 sessions each from
 2026-12-21, reconciled after every close.
