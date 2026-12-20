@@ -12,8 +12,8 @@ function until(ms){
 export function speech(s){
   const t=s.today,m=s.market
   if(!s.keys.saved)return ['sleeping','Hi, I’m Penny! Connect your practice account below and I’ll trade fake money for you.']
-  if(s.running&&t.open.length)return ['holding',`Holding ${t.open.length} short${t.open.length>1?'s':''}: ${t.open.map(p=>p.k).join(', ')}. I’ll cover each one 60 minutes after it started.`]
-  if(s.running)return ['hunting',t.signals?`Still hunting. ${t.signals} spike${t.signals>1?'s':''} spotted today.`:'Watching about 1,500 penny stocks for a 15% spike…']
+  if(s.running&&t.open.length)return ['holding',`Holding ${t.open.length} position${t.open.length>1?'s':''}: ${t.open.map(p=>`${p.k} (${p.rule??'fade'})`).join(', ')}. Every one has an exit planned.`]
+  if(s.running)return ['hunting',t.signals?`Still hunting. ${t.signals} setup${t.signals>1?'s':''} spotted today.`:'Watching small caps for gappers that pull back and break out, and for 15% spikes to fade…']
   if(m.phase==='open')return ['hunting','The market is open. Wake me up and I’ll start watching.']
   if(m.phase==='before')return ['sleeping',`Market opens in ${until(m.opensAt-Date.now())}. Wake me up any time before then.`]
   if(t.closed.length)return [t.realistic>=0?'happy':'sad',`Done for today: ${t.closed.length} trade${t.closed.length>1?'s':''}, ${usd(t.realistic)} after costs.`]
@@ -35,6 +35,8 @@ function render(s){
   const r=s.test,n=r?.sessions??0
   $('levelFill').style.width=Math.min(100,n/20*100)+'%'
   $('levelSub').textContent=`Day ${n} of 20 · ${r?.decision??'IN PROGRESS'}`
+  const mo=s.momentum
+  $('momSub').textContent=mo?`Momentum: day ${mo.sessions} of 20 · ${mo.liveTrades} trades · ${usd(mo.liveNet)} after costs · ${mo.decision}`:'Momentum: not started'
   const labels={signals:'40+ trades checked',shortable:'Half or more could be shorted',entryGap:'Fills close to the model',realistic:'Profit after all costs',noHalt:'Never hit the 5% loss stop'}
   $('checks').replaceChildren(...Object.entries(labels).map(([k,label])=>{
     const ok=r?.criteria?.[k],state=n<20&&k!=='noHalt'?'wait':ok?'pass':'fail'

@@ -83,13 +83,44 @@ The rules are in [rules.mjs](rules.mjs). The same code runs the replay and the p
   - Also: a no-news variant, to see what the news filter does.
   - Ambiguous bars: how many were resolved and how many fell back to the worst case.
 
+### Change made before the replay was run: news history starts 2026-04-29
+
+While the data was being downloaded (2026-12-20), Alpaca's news API returned no items for any date before
+2026-04-29. The oldest item in the whole archive is dated 2026-04-29 02:31 UTC; the source is now fiscal.ai,
+where it used to be Benzinga. "A missing headline drops the trade" would therefore drop every trade before May
+2026 for lack of data, not for lack of news. The replay is reported in two parts instead:
+
+- **2024-01-02 to 2026-12-18, without the news filter:** every other rule unchanged.
+- **2026-05-01 to 2026-12-18, the full rules (with news) and the same rules without news,** on the same days.
+
+No replay result had been seen when this was decided. The paper bot keeps the news filter; live news works.
+
 ## Paper bot
 
 [momentum-paper.mjs](momentum-paper.mjs) runs the same rules on the Alpaca paper account each morning.
-- Candidates: IEX snapshots of the small-cap pool and Yahoo's small-cap gainers.
-- Bars: Yahoo 1-minute charts.
-- Average volume: Alpaca SIP daily bars from earlier days. News: Alpaca's news API.
-- Orders: a stop-limit buy with a bracket (take-profit limit, stop-loss stop), replaced each minute while the
-  setup holds. The stop is moved to breakeven at +1R. Positions are closed at 11:30.
-- After the close, `reconcile` replays the same day on SIP bars and compares it with the paper fills.
+- **Pool,** before the open: listed common stocks whose prior close is at most $18.18 (the highest price that
+  can be up 10% and still be at most $20). Prior close and 20-day average volume come from SIP daily bars of
+  earlier days, in today's shares.
+- **Watch list,** refreshed each minute: Alpaca IEX snapshots of the pool; anything ≥ 8% above its prior close
+  and within 5% of the $2–$20 band, the 20 biggest gainers. This is a loose pre-filter; the exact scanner runs
+  on Yahoo's consolidated 1-minute bars. Change from the plan: Yahoo's small-cap gainers list is not used, because
+  the snapshots already cover every stock in the pool.
+- **Each minute** after a bar closes (plus 2 seconds), the rules run on that bar. A symbol whose newest bar Yahoo
+  has not published yet is skipped for that minute. News: Alpaca's news API, last 24 hours.
+- **Orders,** checked against Alpaca's order documentation on 2026-12-20:
+  - Entry: a day stop-limit buy at the trigger, limit +0.5%, for one bar. Unfilled, it is cancelled and re-armed
+    if the setup still holds. If Alpaca rejects the stop because the price is already above it, a marketable
+    limit buy at the same cap is sent, as the replay fills at the open in that case.
+  - Exit: on a fill, an OCO sell (take-profit limit at 2R, stop at the pullback low) for the shares filled. A
+    bracket is not used because its exit legs only go live once the entry has filled completely; a partial fill
+    would be left without a stop. The position is unprotected for the seconds between the fill and the OCO.
+  - At +1R the stop leg is replaced (PATCH) with a stop at the entry price. At 11:30 the OCO is cancelled and
+    whatever is still held is sold at market.
+  - Size: the replay's formula at the limit price (the worst fill), on a $25,000 book.
+  - Daily limits as in the rules. New entries stop if the paper result falls $2,500 below its peak.
+- **Journal:** `.automation/momentum-paper/DATE.ndjson` (git-ignored). After the close, `reconcile` replays the
+  same day on SIP bars for the same pool and writes `results/live/DATE.json`.
+- **Scorecard after 20 sessions** (`report`): PASS (paper only) if the paper result after costs is positive, the
+  SIP replay of the same days is positive, the bot took at least 60% of the replay's trades (with at least 10),
+  and the result never fell $2,500 below its peak. Otherwise FAIL. A pass does not unlock real money.
 - It never sends an order to a non-paper host.

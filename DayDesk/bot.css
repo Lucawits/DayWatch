@@ -80,7 +80,7 @@ details { margin-top: 10px; font-size: 14px; } table { border-collapse: collapse
 .stamp { text-align: center; border-radius: 10px; padding: 4px 0; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; transform: rotate(-3deg); }
 .stamp.failed { color: var(--rose); border: 2px solid var(--rose); }
 .stamp.passed { color: var(--mint); border: 2px solid var(--mint); }
-.stamp.testing { color: var(--sky); border: 2px solid var(--sky); }
+.stamp.testing, .stamp.replay { color: var(--sky); border: 2px solid var(--sky); }
 .rounds b { display: block; } .rounds span { color: var(--muted); font-size: 14px; }
 
 .brokers { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

@@ -37,8 +37,11 @@ async function symbols(){
   save('symbols.json.gz',list);console.log(list.length,'symbols')
 }
 
-export const etDate=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(t))
-export const etClock=t=>new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t))
+// Formatters are built once: a new Intl.DateTimeFormat per call holds memory outside the JS heap.
+const ET_DATE=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'})
+const ET_CLOCK=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+export const etDate=t=>ET_DATE.format(new Date(t))
+export const etClock=t=>ET_CLOCK.format(new Date(t))
 export function openUtc(date){for(const h of [13,14]){const t=Date.parse(`${date}T${h}:30:00Z`);if(etClock(t)==='09:30')return t}throw Error('no open '+date)}
 
 async function pages(base,fetchImpl){

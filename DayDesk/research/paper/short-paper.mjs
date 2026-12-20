@@ -83,7 +83,9 @@ export function paper(fetchImpl=fetch,base='https://'+PAPER_HOST){
     account:()=>call('/v2/account'),clock:()=>call('/v2/clock'),asset:k=>call('/v2/assets/'+encodeURIComponent(k)),
     positions:()=>call('/v2/positions'),order:id=>call('/v2/orders/'+id),
     orderByClientId:cid=>call('/v2/orders:by_client_order_id?client_order_id='+encodeURIComponent(cid)),
-    submit:o=>call('/v2/orders',{method:'POST',body:{type:'market',time_in_force:'day',...o}})
+    submit:o=>call('/v2/orders',{method:'POST',body:{type:'market',time_in_force:'day',...o}}),
+    cancel:id=>call('/v2/orders/'+id,{method:'DELETE'}),
+    replace:(id,body)=>call('/v2/orders/'+id,{method:'PATCH',body})
   }
 }
 // Alpaca 5-minute bars for many symbols. Returns {SYMBOL: [[sec,o,h,l,c,v],...]}.

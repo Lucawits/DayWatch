@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {PAPER_HOST,report} from '../research/paper/short-paper.mjs'
+import {report as momentumReport} from '../research/momentum/momentum-paper.mjs'
 import {sessionFor} from '../quant/src/calendar.mjs'
 
 const root=new URL('../',import.meta.url)
@@ -58,9 +59,11 @@ export class BotService{
     const minutes=Math.ceil((m.closesAt-this.now())/60e3)+5
     const env={...process.env,DAYWATCH_DATA_KEY:k.key,DAYWATCH_DATA_SECRET:k.secret}
     const keep=d=>{this.log.push(...String(d).split('\n').filter(Boolean));this.log=this.log.slice(-50)}
-    // fade-15-60 watches all day; gapfade-40 acts once just after 09:31 and covers market-on-close
-    this.children=[['short-paper.mjs','run',String(minutes)],...(this.now()<m.opensAt+20*60e3?[['gap-paper.mjs','run']]:[])].map(([f,...args])=>{
-      const c=this.spawnImpl(process.execPath,[fileURLToPath(at('research/paper/'+f)),...args],{cwd:fileURLToPath(root),env,stdio:['ignore','pipe','pipe']})
+    // fade-15-60 watches all day; gapfade-40 acts once just after 09:31 and covers market-on-close;
+    // momentum buys pullback breakouts until 11:00 and is flat by 11:30
+    const early=this.now()<m.opensAt+20*60e3,morning=this.now()<m.opensAt+89*60e3
+    this.children=[['paper/short-paper.mjs','run',String(minutes)],...(early?[['paper/gap-paper.mjs','run']]:[]),...(morning?[['momentum/momentum-paper.mjs','run']]:[])].map(([f,...args])=>{
+      const c=this.spawnImpl(process.execPath,[fileURLToPath(at('research/'+f)),...args],{cwd:fileURLToPath(root),env,stdio:['ignore','pipe','pipe']})
       c.stdout?.on('data',keep);c.stderr?.on('data',keep);return c
     })
     return {ok:true}
@@ -73,11 +76,12 @@ export class BotService{
   }
   today(){
     const read=dir=>{const f=at(`.automation/${dir}/${etDate(this.now())}.ndjson`);return fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[]}
-    const fade=read('paper-short'),gap=read('gap-paper'),open=new Map()
+    const fade=read('paper-short'),gap=read('gap-paper'),mom=read('momentum-paper'),open=new Map()
     for(const r of fade){if(r.type==='entry-filled')open.set(r.k,{k:r.k,qty:r.qty,price:r.price,rule:'fade-15-60'});if(r.type==='cover-filled')open.delete(r.k)}
     if(this.market().phase!=='after')for(const r of gap)if(r.type==='entry-filled')open.set(r.k,{k:r.k,qty:-r.qty,price:r.price,rule:'gapfade-40'})
-    const closed=fade.filter(r=>r.type==='cover-filled')
-    return {signals:fade.filter(r=>r.type==='signal').length+gap.filter(r=>r.type==='signal').length,
+    for(const r of mom){if(r.type==='entry-filled')open.set('m:'+r.k,{k:r.k,qty:r.qty,price:r.price,rule:'momentum'});if(r.type==='exit')open.delete('m:'+r.k)}
+    const closed=[...fade.filter(r=>r.type==='cover-filled'),...mom.filter(r=>r.type==='exit').map(r=>({k:r.k,qty:r.exits.reduce((s,e)=>s+e.qty,0),price:r.exits.at(-1)?.price,realistic:r.net}))]
+    return {signals:fade.filter(r=>r.type==='signal').length+gap.filter(r=>r.type==='signal').length+mom.filter(r=>r.type==='armed').length,
       lastSweep:fade.filter(r=>r.type==='sweep').at(-1)?.j??null,open:[...open.values()],
       closed:closed.map(r=>({k:r.k,qty:r.qty,price:r.price,realistic:r.realistic})),
       gapEntries:gap.filter(r=>r.type==='entry-filled').length,
@@ -98,14 +102,18 @@ export class BotService{
     if(sel)rounds.push({name:'Round 3: open-to-close day trades',years:'2016–2026',
       verdict:hold?(hold.checks.all?'passed':'failed'):sel.chosen?'testing':'failed',
       detail:hold?`${hold.rule}: ${hold.base.net>=0?'+':'−'}$${Math.abs(hold.base.net).toLocaleString('en-US')} over ${hold.base.n} trades in 2023–2026 at base costs, ${hold.stress.net>=0?'+':'−'}$${Math.abs(hold.stress.net).toLocaleString('en-US')} with doubled slippage; worst drawdown ${Math.round(hold.base.dd*100)}%.`:sel.chosen?`${sel.chosen} chosen; holdout pending.`:'No rule qualified on 2016–2022.'})
+    const mr=readJson('research/momentum/results/replay.json')
+    const usd=x=>`${x>=0?'+':'−'}$${Math.abs(x).toLocaleString('en-US')}`
+    if(mr?.full)rounds.push({name:'Momentum (gap and go) replay',years:'2024–2026',verdict:'replay',
+      detail:`Without the news filter: ${usd(mr.full.base.net)} over ${mr.full.base.trades} trades at base costs, ${usd(mr.full.stress.net)} at stress costs. With news (May–Dec 2026 only): ${usd(mr.newsPeriod.withNews.base.net)} over ${mr.newsPeriod.withNews.base.trades} trades. A replay on data used before, not proof; the paper test decides.`})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){
     const k=this.keys(),acct=k?await this.alpaca('/v2/account'):null
-    let rep=null;try{rep=report()}catch{}
+    let rep=null,mom=null;try{rep=report()}catch{};try{mom=momentumReport()}catch{}
     return {market:this.market(),running:this.running(),log:this.log.slice(-8),
       keys:k?{saved:true,ends:k.key.slice(-4)}:{saved:false},
       account:acct?.ok?{equity:+acct.data.equity,lastEquity:+acct.data.last_equity,shorting:acct.data.shorting_enabled}:null,
-      today:this.today(),history:this.history(),test:rep,lab:this.lab(),brokers:BROKERS}
+      today:this.today(),history:this.history(),test:rep,momentum:mom,lab:this.lab(),brokers:BROKERS}
   }
 }
