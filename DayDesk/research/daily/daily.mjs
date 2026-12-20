@@ -79,8 +79,16 @@ export function candidates(){
 // ---- one trade --------------------------------------------------------------------------------
 const cost=new CostModel({borrowFeeAnnual:1})
 // bars: [[minuteFromOpen,o,h,l,c,v],...] raw; close: official raw close.
-export function trade(rule,bars,close,date,{stress=1}={}){
-  const e=bars?.find(b=>b[0]>=0&&b[0]<=5);if(!e)return null
+// Amendment 1: a symbol-day whose minute bars contradict its daily open or close by >20% is bad data.
+export function consistent(bars,open,close){
+  const first=bars?.find(b=>b[0]>=0),last=bars?.at(-1)
+  if(!first)return false
+  if(open!=null&&Math.abs(first[1]/open-1)>.2)return false
+  return Math.abs(close/last[4]-1)<=.2
+}
+export function trade(rule,bars,close,date,{stress=1,open}={}){
+  if(!consistent(bars,open,close))return null
+  const e=bars.find(b=>b[0]>=0&&b[0]<=5);if(!e)return null
   const base=e[4],qty=Math.floor(SIZE/base);if(qty<1)return null
   const sgn=rule.side==='short'?-1:1,slipE=Math.max(.005,.0075*base)*stress
   const entry=base+sgn*slipE
@@ -113,7 +121,7 @@ export function run(rules,period,opts={}){
   const out=new Map(rules.map(r=>[r.id,[]]))
   for(const [d,rows,minute] of sessions(PERIODS[period]))
     for(const r of rules)for(const x of triggers(r,rows,d)){
-      const t=trade(r,minute[x[0]],x[5],d,opts);if(t)out.get(r.id).push({d,k:x[0],...t})
+      const t=trade(r,minute[x[0]],x[5],d,{...opts,open:x[1]});if(t)out.get(r.id).push({d,k:x[0],...t})
     }
   return out
 }

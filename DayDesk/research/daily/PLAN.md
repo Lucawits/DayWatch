@@ -88,3 +88,19 @@ broker API, a live borrow check and the user's explicit approval at that time.
 Historical borrow availability is unknown (assumed available at the stated cost), Alpaca's
 inactive list may miss some delistings, opening-print liquidity is approximated by the 09:30
 one-minute bar, and survivorship of the symbol list before Alpaca's records began is unknown.
+
+## Amendment 1 (2026-12-20, after selection v1 was read)
+
+Selection v1 (`results/selection-v1.json`, no qualifier) was dominated by one corrupt daily close: AQB
+2017-01-11, entered at $0.315 with a recorded close of $26.36, a single ±$84,000 trade. This amendment
+was written **after seeing development and validation results**, so it is disclosed as post hoc. It is a
+data-integrity check only and applies identically to every rule and benchmark:
+
+- skip a symbol-day (no trade) when the first one-minute bar's open differs from the daily raw open by
+  more than 20%, or the last one-minute bar's close differs from the daily raw close by more than 20%.
+
+Nothing else changes: rules, thresholds, costs, periods, criteria and the tie-break stay as written.
+Selection is rerun once into `results/selection.json`. The 2023–2026 holdout has not been evaluated by
+any round-3 code and remains the one-shot test. Because the amendment was chosen after seeing that it
+moves the 40% gap rules, a selection under it carries less weight than the plan intended; only the
+holdout counts as evidence.

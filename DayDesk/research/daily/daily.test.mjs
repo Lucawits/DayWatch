@@ -39,19 +39,23 @@ test('triggers take the five largest signals, deterministic random sample',()=>{
 })
 
 test('trade enters at the 09:30 bar close, never the open print, and honours stops',()=>{
-  const bars=[[0,2,2.2,1.9,2,1e4],[1,2,2.1,1.9,2,1e4],[30,2,2.6,2,2.5,1e4]]
+  const bars=[[0,2,2.2,1.9,2,1e4],[1,2,2.1,1.9,2,1e4],[30,2,2.6,2,2.5,1e4],[389,1.6,1.6,1.6,1.6,1e4]]
   const t=trade(rule('gapfade-10'),bars,1.6,'2017-03-15')
   assert.equal(t.qty,500);assert.equal(t.entry,1.985);assert.equal(t.how,'close');assert.equal(t.exit,1.608)
   // 500*(1.985-1.608)=188.5 minus commission, SEC/TAF, borrow and locate
   assert.ok(t.net<188.5&&t.net>188.5-20,String(t.net))
   const s=trade(rule('gapfade-10-s'),bars,1.6,'2017-03-15')
   assert.equal(s.how,'stop');assert.equal(s.exit,2.5125,'stop at +25% = 2.50 plus slippage')
-  const gapped=trade(rule('gapfade-10-s'),[[0,2,2,2,2,1],[5,3,3,3,3,1]],1.6,'2017-03-15')
+  const gapped=trade(rule('gapfade-10-s'),[[0,2,2,2,2,1],[5,3,3,3,3,1],[389,1.6,1.6,1.6,1.6,1]],1.6,'2017-03-15')
   assert.equal(gapped.exit,3.015,'a bar opening beyond the stop fills at its open')
-  const l=trade(rule('gapgo-10-s'),[[0,2,2,2,2,1],[3,1.8,1.8,1.6,1.7,1]],3,'2017-03-15')
+  const l=trade(rule('gapgo-10-s'),[[0,2,2,2,2,1],[3,1.8,1.8,1.6,1.7,1],[389,3,3,3,3,1]],3,'2017-03-15')
   assert.equal(l.how,'stop');assert.equal(l.exit,1.6915)
   assert.equal(trade(rule('gapgo-10'),[[6,2,2,2,2,1]],3,'2017-03-15'),null,'no trade after 09:35')
   assert.ok(trade(rule('gapfade-10'),bars,1.6,'2017-03-15',{stress:2}).net<t.net)
+  // Amendment 1: minute bars that contradict the daily bar are bad data, not trades
+  assert.equal(trade(rule('gapgo-10'),[[0,.3,.32,.3,.315,1],[389,.3,.3,.3,.3,1]],26.36,'2017-01-11'),null,'AQB-style corrupt close')
+  assert.equal(trade(rule('gapgo-10'),bars,1.6,'2017-03-15',{open:3}),null,'daily open far from the first minute bar')
+  assert.ok(trade(rule('gapgo-10'),bars,1.6,'2017-03-15',{open:2.1}))
 })
 
 test('open time follows US daylight saving',()=>{
