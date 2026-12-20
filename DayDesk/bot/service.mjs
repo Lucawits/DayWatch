@@ -103,9 +103,9 @@ export class BotService{
       verdict:hold?(hold.checks.all?'passed':'failed'):sel.chosen?'testing':'failed',
       detail:hold?`${hold.rule}: ${hold.base.net>=0?'+':'−'}$${Math.abs(hold.base.net).toLocaleString('en-US')} over ${hold.base.n} trades in 2023–2026 at base costs, ${hold.stress.net>=0?'+':'−'}$${Math.abs(hold.stress.net).toLocaleString('en-US')} with doubled slippage; worst drawdown ${Math.round(hold.base.dd*100)}%.`:sel.chosen?`${sel.chosen} chosen; holdout pending.`:'No rule qualified on 2016–2022.'})
     const mr=readJson('research/momentum/results/replay.json')
-    const usd=x=>`${x>=0?'+':'−'}$${Math.abs(x).toLocaleString('en-US')}`
+    const usd=x=>`${x>=0?'+':'−'}$${Math.round(Math.abs(x)).toLocaleString('en-US')}`
     if(mr?.full)rounds.push({name:'Momentum (gap and go) replay',years:'2024–2026',verdict:'replay',
-      detail:`Without the news filter: ${usd(mr.full.base.net)} over ${mr.full.base.trades} trades at base costs, ${usd(mr.full.stress.net)} at stress costs. With news (May–Dec 2026 only): ${usd(mr.newsPeriod.withNews.base.net)} over ${mr.newsPeriod.withNews.base.trades} trades. A replay on data used before, not proof; the paper test decides.`})
+      detail:`Without the news filter: ${usd(mr.full.base.net)} over ${mr.full.base.trades.toLocaleString('en-US')} trades at base costs, ${usd(mr.full.stress.net)} at stress costs. With news (May–Dec 2026 only): ${usd(mr.newsPeriod.withNews.base.net)} over ${mr.newsPeriod.withNews.base.trades} trades. A replay on data used before, not proof; the paper test decides.`})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){

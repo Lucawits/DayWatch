@@ -124,3 +124,54 @@ No replay result had been seen when this was decided. The paper bot keeps the ne
   SIP replay of the same days is positive, the bot took at least 60% of the replay's trades (with at least 10),
   and the result never fell $2,500 below its peak. Otherwise FAIL. A pass does not unlock real money.
 - It never sends an order to a non-paper host.
+
+## Replay result (run once, 2026-12-20)
+
+A replay on data that earlier rounds read, so it is not evidence either way. It says what this playbook would
+have done with these exact rules. Numbers are from [results/replay.json](results/replay.json): $25,000 book, no
+compounding, 54,684 candidate symbol-days.
+
+**Without the news filter, 2024-01-02 to 2026-12-18** (1,409 trades on 736 days):
+
+| Case | Net | 95% CI (day bootstrap) | Win rate | Avg win / loss | Avg R | Days up | Weeks up | Worst drawdown |
+|---|---|---|---|---|---|---|---|---|
+| Base | **−$7,607** | −$25,975 to +$10,514 | 29.8% | +$324 / −$145 | −0.02 | 38.6% | 47.1% | 51% of book + peak |
+| Stress | −$32,414 | −$50,361 to −$14,956 | 28.5% | +$312 / −$157 | −0.13 | 36.7% | 38.7% | more than the book |
+| Optimistic | +$785 | −$17,897 to +$19,057 | 30.3% | +$328 / −$142 | +0.02 | 39.1% | 49.0% | 37% |
+| IBKR | −$15,689 | −$34,056 to +$2,273 | 29.7% | +$320 / −$151 | −0.02 | 38.3% | 43.2% | 72% |
+
+- **By year at base costs:** 2024 +$8,940, 2025 −$890, 2026 −$15,657. It worked in 2024 and stopped working.
+- **Exits at base costs:** 816 stops, 285 targets, 205 time exits at 11:30, 48 stops through a gap, 21 stops in
+  the entry minute, 20 targets through a gap, 7 targets in the entry minute, and 7 at the end of the data.
+- **Ambiguous minutes:** 41. All 41 were resolved from SIP trade prints.
+
+**May to December 2026, the only months with news history:**
+
+| Case | With the news filter | Without it, same days |
+|---|---|---|
+| Base | −$4,809 (200 trades, CI −$10,473 to +$1,285) | −$13,415 (288 trades) |
+| Stress | −$8,728 | −$18,252 |
+| Optimistic | −$3,492 | −$11,821 |
+| IBKR | −$5,913 | −$15,087 |
+
+- **The news filter helps, but the rule still loses.** With news: win rate 27.5%, average R −0.14, 31% of days up.
+
+**Spot check:** three trades were recomputed by hand from the 1-minute bars (NTRP 2024-01-03, AIFF 2025-06-20,
+IMSR 2026-01-06). Trigger, stop, fill, size, breakeven move and exit all matched.
+
+**Reading:**
+- The textbook playbook (scanner, pullback break above VWAP, 2:1 bracket, daily limits) loses after realistic
+  costs in this replay.
+  - The average trade is close to zero R before slippage.
+  - Even at the 0.05% slippage case it only breaks even over three years.
+  - It is down in 2025 and 2026 at every cost level but the optimistic one in 2025.
+- This matches round 1, round 3 and the ORB study: momentum entries on small caps move about enough to pay the
+  spread, not more.
+- Days up are 31–39%. A trader running this would have had far more losing days than winning ones.
+
+**What happens next:**
+- The paper bot runs these rules from 2026-12-21. Its scorecard after 20 sessions is the only new evidence it can
+  produce.
+- Given this replay, a pass is unlikely. If it fails, it will be reported as a fail.
+- Real money stays locked either way.
+
