@@ -1,0 +1,316 @@
+{
+ "none": {
+  "rules": [
+   "2017:flat",
+   "2018:flat",
+   "2019:runnerfade-60",
+   "2020:runnerfade-60",
+   "2021:runnerfade-100",
+   "2022:runnerfade-100",
+   "2023:gapfade-40",
+   "2024:gapfade-40",
+   "2025:gapfade-40",
+   "2026:flat"
+  ],
+  "base": {
+   "n": 958,
+   "net": 5782.53,
+   "perTrade": 6.04,
+   "years": {
+    "2019": 2839.17,
+    "2020": -3431.95,
+    "2021": 1662.32,
+    "2022": -1338.13,
+    "2023": 190.56,
+    "2024": 4230.18,
+    "2025": 1630.38
+   },
+   "dd": 0.5233,
+   "stops": 0,
+   "withoutTop5": 2082.27,
+   "ci95": [
+    -14204.45,
+    24776.89
+   ]
+  },
+  "stress": {
+   "net": -15440.08,
+   "dd": 1.5057
+  },
+  "shape": {
+   "tradingDays": 654,
+   "positiveDayShare": 0.583,
+   "longestLosingDays": 9
+  },
+  "profitable": false
+ },
+ "A": {
+  "rules": [
+   "2017:flat",
+   "2018:flat",
+   "2019:runnerfade-60",
+   "2020:runnerfade-60",
+   "2021:gapfade-40",
+   "2022:gapfade-40",
+   "2023:gapfade-40",
+   "2024:gapfade-40",
+   "2025:gapfade-40",
+   "2026:flat"
+  ],
+  "base": {
+   "n": 1063,
+   "net": 4794.38,
+   "perTrade": 4.51,
+   "years": {
+    "2019": 568.92,
+    "2020": -1974.44,
+    "2021": 4405.46,
+    "2022": 516.28,
+    "2023": 309.36,
+    "2024": 128.1,
+    "2025": 840.7
+   },
+   "dd": 0.3596,
+   "stops": 0,
+   "withoutTop5": 2671.7,
+   "ci95": [
+    -6186.77,
+    15406.21
+   ]
+  },
+  "stress": {
+   "net": -5051,
+   "dd": 0.5451
+  },
+  "shape": {
+   "tradingDays": 719,
+   "positiveDayShare": 0.615,
+   "longestLosingDays": 9
+  },
+  "profitable": false
+ },
+ "B": {
+  "rules": [
+   "2017:flat",
+   "2018:flat",
+   "2019:runnerfade-60",
+   "2020:runnerfade-60",
+   "2021:runnerfade-100",
+   "2022:runnerfade-100",
+   "2023:runnerfade-100",
+   "2024:runnerfade-100",
+   "2025:gapfade-40-s",
+   "2026:flat"
+  ],
+  "base": {
+   "n": 758,
+   "net": -13816.59,
+   "perTrade": -18.23,
+   "years": {
+    "2019": 2839.17,
+    "2020": -2698.85,
+    "2021": 1662.32,
+    "2022": -1402.94,
+    "2023": 980.54,
+    "2024": -11494.53,
+    "2025": -3702.3
+   },
+   "dd": 1.2294,
+   "stops": 72,
+   "withoutTop5": -17161.81,
+   "ci95": [
+    -50186.73,
+    10697.37
+   ]
+  },
+  "stress": {
+   "net": -30142.45,
+   "dd": 2.6368
+  },
+  "shape": {
+   "tradingDays": 544,
+   "positiveDayShare": 0.539,
+   "longestLosingDays": 12
+  },
+  "profitable": false
+ },
+ "C": {
+  "rules": [
+   "2017:flat",
+   "2018:flat",
+   "2019:flat",
+   "2020:stretchfade-100",
+   "2021:runnerfade-60",
+   "2022:runnerfade-60",
+   "2023:gapfade-40",
+   "2024:gapfade-40",
+   "2025:runnerfade-100",
+   "2026:runnerfade-100"
+  ],
+  "base": {
+   "n": 517,
+   "net": -675.76,
+   "perTrade": -1.31,
+   "years": {
+    "2020": -855.36,
+    "2021": -43.51,
+    "2022": -2449.15,
+    "2023": -1508.77,
+    "2024": 940.76,
+    "2025": 1071.52,
+    "2026": 2168.75
+   },
+   "dd": 0.6384,
+   "stops": 0,
+   "withoutTop5": -3670.41,
+   "ci95": [
+    -11288.7,
+    9924.42
+   ]
+  },
+  "stress": {
+   "net": -12240.82,
+   "dd": 1.3825
+  },
+  "shape": {
+   "tradingDays": 315,
+   "positiveDayShare": 0.505,
+   "longestLosingDays": 6
+  },
+  "profitable": false
+ },
+ "D": {
+  "rules": [
+   "2017:flat",
+   "2018:flat",
+   "2019:runnerfade-60",
+   "2020:runnerfade-60",
+   "2021:stretchfade-200",
+   "2022:stretchfade-200",
+   "2023:stretchfade-200",
+   "2024:stretchfade-200",
+   "2025:gapfade-40",
+   "2026:flat"
+  ],
+  "base": {
+   "n": 829,
+   "net": 978.32,
+   "perTrade": 1.18,
+   "years": {
+    "2019": 2757.91,
+    "2020": -3671.43,
+    "2021": 2640.79,
+    "2022": -1069.57,
+    "2023": 286.44,
+    "2024": -1378.3,
+    "2025": 1412.48
+   },
+   "dd": 0.6107,
+   "stops": 0,
+   "withoutTop5": -2114.63,
+   "ci95": [
+    -16808.81,
+    17447.84
+   ]
+  },
+  "stress": {
+   "net": -17539.44,
+   "dd": 1.6777
+  },
+  "shape": {
+   "tradingDays": 577,
+   "positiveDayShare": 0.56,
+   "longestLosingDays": 9
+  },
+  "profitable": false
+ },
+ "E": {
+  "rules": [
+   "2017:flat",
+   "2018:flat",
+   "2019:runnerfade-60",
+   "2020:runnerfade-60",
+   "2021:gapfade-40",
+   "2022:gapfade-40",
+   "2023:gapfade-40",
+   "2024:gapfade-40",
+   "2025:gapfade-40",
+   "2026:flat"
+  ],
+  "base": {
+   "n": 1063,
+   "net": 5763.6,
+   "perTrade": 5.42,
+   "years": {
+    "2019": 2052.77,
+    "2020": -2540.15,
+    "2021": 4231.9,
+    "2022": 874.78,
+    "2023": -1577.15,
+    "2024": 2862.57,
+    "2025": -141.12
+   },
+   "dd": 0.5473,
+   "stops": 0,
+   "withoutTop5": 4673.98,
+   "ci95": [
+    -14621.84,
+    25218.33
+   ]
+  },
+  "stress": {
+   "net": -15457.63,
+   "dd": 1.4526
+  },
+  "shape": {
+   "tradingDays": 719,
+   "positiveDayShare": 0.65,
+   "longestLosingDays": 8
+  },
+  "profitable": false
+ },
+ "ALL": {
+  "rules": [
+   "2017:flat",
+   "2018:flat",
+   "2019:flat",
+   "2020:flat",
+   "2021:runnerfade-60",
+   "2022:gapfade-20",
+   "2023:gapfade-40",
+   "2024:gapfade-40",
+   "2025:gapfade-40",
+   "2026:runnerfade-100"
+  ],
+  "base": {
+   "n": 360,
+   "net": -4270.43,
+   "perTrade": -11.86,
+   "years": {
+    "2021": -85.69,
+    "2022": -2674.17,
+    "2023": -1029.65,
+    "2024": -50.58,
+    "2025": -51.77,
+    "2026": -378.57
+   },
+   "dd": 0.4554,
+   "stops": 0,
+   "withoutTop5": -5170.24,
+   "ci95": [
+    -10765.68,
+    1278.08
+   ]
+  },
+  "stress": {
+   "net": -7201.11,
+   "dd": 0.7241
+  },
+  "shape": {
+   "tradingDays": 255,
+   "positiveDayShare": 0.557,
+   "longestLosingDays": 7
+  },
+  "profitable": false
+ }
+}

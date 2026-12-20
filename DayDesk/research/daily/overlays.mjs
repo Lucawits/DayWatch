@@ -1,4 +1,5 @@
 // Open-source bot features as overlays on the round-3 rules, judged by walk-forward (OPENSOURCE.md).
+// run with --expose-gc: each month's minute data is collected before the next loads (otherwise memory runs out)
 import fs from 'node:fs'
 import {CostModel} from '../../quant/src/costs.mjs'
 import {RULES,BENCH,universe,triggers,consistent,stats} from './daily.mjs'
@@ -61,7 +62,7 @@ if(process.argv[1]?.endsWith('overlays.mjs')){
     if(!r.random||v==='none')states.push({v,cfg,stress,r,trades:[],last:new Map(),pause:-1,day:[]})
   let month=null,minute={}
   dates.forEach((d,i)=>{
-    if(d.slice(0,7)!==month){month=d.slice(0,7);minute=load(`minute/${month}.json.gz`)}
+    if(d.slice(0,7)!==month){month=d.slice(0,7);minute=load(`minute/${month}.json.gz`);globalThis.gc?.();if(process.env.MEM){console.error(month,Math.round(process.memoryUsage().heapUsed/1e6)+'MB heap',Math.round(process.memoryUsage().external/1e6)+'MB ext',Math.round(process.memoryUsage().rss/1e6)+'MB rss')}}
     const rows=u[d],m=minute[d]??{},lists=new Map(all.map(r=>[r.id,r.random?triggers(r,rows,d):rows.filter(x=>x[r.field]!=null&&r.dir*x[r.field]>=r.x).sort((a,b)=>r.dir*(b[r.field]-a[r.field])||(a[0]<b[0]?-1:1)).slice(0,15)]))
     for(const s of states){
       let net=0

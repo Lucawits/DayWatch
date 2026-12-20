@@ -22,3 +22,19 @@ bootstrap 95% CI above zero, and a worst drawdown under 25% of the $10,000 book.
 
 Seven variants are compared, so one could pass by luck; a pass is reported with that caveat. The data (2016–2026)
 has been used before; the walk-forward keeps the selection out of sample but not the design. Run once.
+
+## Result (run once, 2026-12-20)
+
+| Variant | Base net | Stressed net | Bootstrap 95% CI | Drawdown | Positive trading days | Longest losing run |
+|---|---|---|---|---|---|---|
+| none | +$5,783 | −$15,440 | [−14,204, +24,777] | 52% | 58% | 9 |
+| A vol-size | +$4,794 | −$5,051 | [−6,187, +15,406] | 36% | 62% | 9 |
+| B max-dd | −$13,817 | −$30,142 | [−50,187, +10,697] | 123% | 54% | 12 |
+| C regime | −$676 | −$12,241 | [−11,289, +9,924] | 64% | 51% | 6 |
+| D cooldown | +$978 | −$17,539 | [−16,809, +17,448] | 61% | 56% | 9 |
+| E take-profit | +$5,764 | −$15,458 | [−14,622, +25,218] | 55% | 65% | 8 |
+| ALL | −$4,270 | −$7,201 | [−10,766, +1,278] | 46% | 56% | 7 |
+
+`none` reproduces the walk-forward exactly. **No variant is profitable** by the pre-registered test. Volatility sizing
+cut the stressed loss by two thirds and the drawdown to 36%; the take-profit raised the share of positive days to 65%
+without changing the total. The drawdown pause hurt badly: it sat out the recoveries after losing streaks.
