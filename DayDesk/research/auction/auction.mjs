@@ -77,12 +77,14 @@ const chosenRule=()=>{const id=JSON.parse(fs.readFileSync(new URL('results/dev.j
 const lowKey=(k,d)=>k+'|'+d
 async function lows(R,start,rule){
   if(has('lows.json.gz'))return load('lows.json.gz')
-  const syms=new Set();for(let d=0;d<R.days.length;d++)if(R.days[d]>=PERIODS.val[0])
-    for(let i=start[d];i<start[d+1];i++)if(R.vr[i]>=rule.V&&R.r1[i]>=rule.X&&R.px[i]>=rule.minPx)syms.add(R.syms[R.sym[i]])
-  const list=[...syms].sort(),out={}
+  const need=new Map()   // symbol -> set of dates whose low/close the Rule 201 check reads
+  for(let d=2;d<R.days.length;d++)if(R.days[d]>=PERIODS.val[0])
+    for(let i=start[d];i<start[d+1];i++)if(R.vr[i]>=rule.V&&R.r1[i]>=rule.X&&R.px[i]>=rule.minPx){
+      const k=R.syms[R.sym[i]];if(!need.has(k))need.set(k,new Set());need.get(k).add(R.days[d-1]).add(R.days[d-2])}
+  const list=[...need.keys()].sort(),out={}
   for(let i=0;i<list.length;i+=100){let token=''
     do{const j=await get(`https://data.alpaca.markets/v2/stocks/bars?symbols=${list.slice(i,i+100).join(',')}&timeframe=1Day&start=2020-11-01&end=2026-12-18&adjustment=raw&feed=sip&limit=10000`+(token?'&page_token='+token:''))
-      for(const [k,bars] of Object.entries(j.bars??{}))for(const b of bars)out[lowKey(k,etDate(Date.parse(b.t)))]=[b.l,b.c]
+      for(const [k,bars] of Object.entries(j.bars??{}))for(const b of bars){const d=etDate(Date.parse(b.t));if(need.get(k)?.has(d))out[lowKey(k,d)]=[b.l,b.c]}
       token=j.next_page_token}while(token)
     console.log('lows',Math.min(i+100,list.length),'/',list.length)}
   save('lows.json.gz',out);return out
