@@ -31,3 +31,15 @@ calendar years 2016–2026 positive.
 
 Secondary, reported only: QQQ and IWM with the same rule, and the paper's combined signal (trade only when the
 15:00–15:30 return has the same sign as `r1`). Run once. A failure is reported as a failure.
+
+## Result (run once, 2026-12-20): FAIL
+
+| | Trades | Net (base) | Per trade | Stressed | Bootstrap 95% CI | Years positive |
+|---|---|---|---|---|---|---|
+| **SPY (primary)** | 2,752 | −$10,518 | −$3.82 | −$18,605 | [−13,485, −7,527] | 0 of 11 |
+| SPY combined | 1,410 | −$4,350 | −$3.09 | −$8,492 | [−6,563, −2,088] | 1 of 11 |
+| QQQ | 2,754 | −$8,479 | −$3.08 | −$16,606 | [−12,023, −4,876] | 2 of 11 |
+| IWM | 2,750 | −$11,887 | −$4.32 | −$20,060 | [−15,144, −8,647] | 0 of 11 |
+
+Before costs, SPY's last half hour moved −0.59 bp a day against the signal (2,756 days): the published effect is
+absent in 2016–2026, and costs of about 3 bp a trade turn that into a steady loss.
