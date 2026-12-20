@@ -1,2 +1,8 @@
 DayDesk/history/
 DayDesk/history-us/
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+*.key

@@ -165,6 +165,7 @@
     loadingMetadata=true
     try{
       metadata=await json('/automation/metadata')
+      el('autoResearch').hidden=!metadata.researchAvailable
       el('autoSource').textContent=metadata.source
       el('autoBroker').textContent=metadata.broker+' · '+metadata.barMinutes+' min bars'
       for(const item of metadata.strategies){

@@ -1,0 +1,100 @@
+# DayWatch historical experiments
+
+The report is a local, offline paper study. It never submits an order or changes the running account. Use Node 24.2 or later from DayDesk. The study ends on December 18, 2026. Preserve the original price cache and group manifests for reproducibility. Yahoo's rolling windows change, and fetching years later cannot reproduce this snapshot.
+
+## Included results
+
+Open [the standalone report](snapshot/research.html) offline or select **Automation → View strategy tests on unseen stocks** in DayWatch. The server prefers a report generated locally under `.automation/` when one exists. The [included snapshot](snapshot/) contains historical simulations, summary tables, model files and stock group definitions. The [trade ledgers](snapshot/all-penny/logistic-ledgers.csv) record simulated orders only. No personal sessions or brokerage records are required to view the results.
+
+## Data
+
+The network commands below populate ignored files in .automation. Existing files are reused. The first collection draws from list.json and uses local five-minute research caches to exclude previously observed tickers from the validation and test groups. A clean checkout needs the earlier research universe to reproduce these groups. Saved manifests take precedence. New experiments need fresh reserved tickers and dates.
+
+```sh
+node research/collect.mjs
+node research/collect.mjs --social
+node research/collect.mjs --daily
+node research/attention.mjs
+```
+
+Prices come from Yahoo Finance. The hourly calendar uses the local exchange schedule and skips short days. The daily branch uses SPY sessions as its calendar and prior prices for market conditions. Historical nominal prices and volume are reconstructed from split events. No overnight holdings. Present-day listing selection, ticker changes, revised vendor history, missing bars, splits and survivorship can bias these tests. The social experiments are retrospective comparisons with delayed counts, separate from selection.
+
+Reddit comes from [YoloStocks](https://github.com/youyanggu/yolostocks-data), CC BY 4.0, aggregated across seven 2025 subreddit tables. Annual rankings are selected with hindsight. [NYU StockTwits](https://github.com/Jaxingjili/StockTwits-from-2008-to-2022/blob/main/dataset_access.md) public symbol sentiment partitions 02 and 03 are streamed into daily counts for individual ticker tags. No account information or message text is retained. The sample covers August 2018 through March 2019 and may be incomplete.
+
+## Run locally from the cache
+
+```sh
+node --test research/research.test.mjs
+node research/run.mjs develop
+node research/daily.mjs develop
+node research/run.mjs test
+node research/daily.mjs test
+node research/run.mjs social
+node research/daily.mjs sentiment
+node research/report.mjs
+```
+
+The development commands overwrite selection files, and the test commands rerun the selections on the fixed historical holdouts. Replaying the same tests is a reproducibility check. It provides no new evidence. The generated .automation/research.html is available under Automation while the local server is running.
+
+## Interpretation
+
+Each portfolio starts with US$10,000, sizes positions up to US$1,000 and checks a 5% drawdown limit at day end. Intraday losses may be larger. Fees are assumptions. Bar-based execution can miss halts, spreads, partial fills, queue priority and stop gaps. The top rank in development can still have a negative result. The repeated selection process introduces multiple testing bias. A rule must survive a fresh evaluation before considering it for forward paper trading. No strategy here was enabled for live trading.
+
+## Short comparisons
+
+Run the following from DayDesk after the earlier selections and reports. Public historical prices, group manifests and derived outputs stay under .automation. The two new universes exclude all earlier research lists. Do not treat another run of the same groups as new evidence.
+
+```sh
+node research/collect.mjs --shorts
+node research/collect.mjs --shorts --daily
+node research/shorts.mjs
+node research/shorts.mjs --daily
+node research/report.mjs
+node --test research/shorts.test.mjs
+```
+
+An absent scheduled hourly exit can use a separately cached, positive-volume daily closing record named fallback-TICKER.json in short-hourly, with the same Yahoo daily schema as the other daily files. This snapshot uses that fallback for ASTL on September 29, 2025. A zero-volume price range can trigger a protective order but cannot fill it. Unresolved exits prevent report generation. Historical prices are split-restored and Yahoo hourly volume is treated as the count of shares traded at the time. The earlier hourly study used a different volume convention, so compare shorts with the buying controls rerun here.
+
+The short model uses an adverse execution assumption on entry and cover, reverses the 2.5% stop and retains the session exit. The opening discount entry is a hypothetical fill conditional on the opening print. A simple price restriction screen and assumed loan charges cannot verify historical share availability, applicable broker restrictions, margin, locate fees or the national best bid. No real orders are placed.
+
+## Penny-stock prediction and paper test
+
+Use the original September 25 to December 18, 2026 caches. The collector uses a rolling Yahoo window. Rerunning from a later snapshot requires new data splits and a new test. All research data and selection files are stored under .automation. An existing model and final test file will be overwritten if these commands are repeated.
+
+```sh
+node research/collect.mjs --penny
+node research/collect.mjs --patient
+node research/collect.mjs --forecast
+node research/penny.mjs
+node research/penny.mjs --patient
+node research/forecast.mjs fit
+node research/forecast.mjs validate
+node research/forecast-test.mjs
+node research/report.mjs
+node --test research/*.test.mjs
+```
+
+The first two universes previously supported the small-target simulation. The prediction study uses A and B for fitting, C for model choice, D for validation and E for final evaluation. Each stage uses later dates than the preceding stage. E excludes tickers from the earlier studies. Historical prices of each E ticker supply rolling features without fitting on its labels. A decision is made five minutes before a half-hour interval and scored using the actual opening prices at its start and end.
+
+The model selection metric is the frequency of the top pick rising less the equal-weight rise rate within each simultaneous opportunity set. The validation group provides an estimated gross return for model scores of at least 0.50. That estimate is capped at ±3% per observation before averaging. The guarded strategy requires it to exceed expected costs. The two comparison runs omit this requirement, with and without the score cutoff. No orders are transmitted. These are historical experiments with current-listing selection bias and a small evaluation sample. Rerunning a known test is not independent confirmation.
+
+The time-of-day predictor and reversal baseline adapt [Heston, Korajczyk and Sadka](https://doi.org/10.1111/j.1540-6261.2010.01573.x). The nonlinear classifier uses price trends, volatility and liquidity as motivated by [Gu, Kelly and Xiu](https://academic.oup.com/rfs/article/33/5/2223/5758276). The papers do not validate this particular intraday penny-stock application.
+
+## Market-wide logistic audit and execution experiments
+
+From DayDesk, use the original split-adjusted five-minute and hourly archives and the enabled local market-wide cache. The dates and membership are those of the 2026-12-18 snapshot. Do not refresh the cache to reproduce a historical comparison. The market-wide analysis expects the two Nasdaq Trader symbol files under .automation/all-penny, the original directory and the split manifests. For the exact baseline keep the fit-0 through fit-3 JSON files used in the market-wide study.
+
+```sh
+node research/logistic-audit.mjs
+node research/logistic-paths.mjs
+node research/logistic-refit.mjs
+node research/logistic-timing.mjs validate
+node research/logistic-timing.mjs test
+node research/logistic-long.mjs
+node research/report.mjs
+node --test research/*.test.mjs automation/automation.test.mjs workspace.test.cjs
+```
+
+The audit must match each previous realized balance. The 192 configurations combine 3 logistic objectives, filters for turnover and price range, two score thresholds, and 16 entry/exit pairs. Confirmation delays are not paired with 60-minute holds. The profit and magnitude models fit the wider-limit fills separately by exit. Training uses only earlier dates from other ticker groups. Validation scores penalize drawdown and exclude the best trade. Each group has one preselected rule. The strongest three-group illustration was chosen after looking at results and should be treated as exploratory.
+
+The hourly follow-up excludes the entire five-minute study period, fits earlier dates, and adapts the profit classifier to hourly features. It keeps the holding time at 60 minutes and observes a full one-hour delay. All trading in these studies is simulated. The generated ledgers and configuration tables remain under .automation/all-penny. The localhost report is available at /research#logistic.

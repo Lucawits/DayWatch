@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { AutomationEngine, PaperBroker, DEFAULT_CONFIG, BAR_MS, MAX_FEED_AGE, normalizeBars, validateConfig } from './engine.mjs'
+import { STRATEGIES, AutomationEngine, PaperBroker, DEFAULT_CONFIG, BAR_MS, MAX_FEED_AGE, normalizeBars, validateConfig } from './engine.mjs'
 import { AutomationService, CachedMarketData } from './service.mjs'
 import { sessionFor } from '../quant/src/calendar.mjs'
 
@@ -209,4 +209,17 @@ test('forward automation schedules the next market day after a session ends',asy
     for(const f of readdirSync(dir))unlinkSync(join(dir,f))
     rmdirSync(dir)
   }
+})
+
+test('deep recovery requires a liquid rebound below the session average and contiguous history',()=>{
+  const bars=Array.from({length:7},(_,i)=>({ts:start+i*BAR_MS,open:6,high:6.1,low:5.9,close:6,volume:20000}))
+  Object.assign(bars[5],{open:5,high:5.02,low:4.99,close:5})
+  Object.assign(bars[6],{open:5,high:5.06,low:5,close:5.05})
+  const signal=()=>STRATEGIES.recovery.evaluate(bars,session)
+  assert.equal(signal().stop,4.99)
+  bars[6].volume=100
+  assert.equal(signal(),null)
+  bars[6].volume=20000
+  bars[1].ts+=BAR_MS
+  assert.equal(signal(),null)
 })

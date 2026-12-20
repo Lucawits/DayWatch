@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node desk.mjs",
-    "test": "node --test workspace.test.cjs automation/automation.test.mjs"
+    "test": "node --test workspace.test.cjs automation/automation.test.mjs research/*.test.mjs"
   },
   "dependencies": {
     "motion": "11.11.13"

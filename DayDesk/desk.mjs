@@ -44,6 +44,9 @@ const automation=new AutomationService({
  provider:new CachedMarketData({directory:list,getCache:()=>cache,refreshSymbol,source:'DayWatch market data (Yahoo Finance, may be delayed)'}),
  storageDir:'.automation'
 })
+function researchReport(){
+ return fs.existsSync('.automation/research.html')?'.automation/research.html':'research/snapshot/research.html'
+}
 async function readJson(req){
  let size=0
  const chunks=[]
@@ -66,7 +69,15 @@ createServer(async(req,res)=>{
  }
  if(req.method!=='GET')return res.writeHead(403).end()
  if(req.url==='/automation/state')return send(automation.state())
- if(req.url==='/automation/metadata')return send(automation.metadata)
+ if(req.url==='/automation/metadata')return send({...automation.metadata,researchAvailable:fs.existsSync(researchReport())})
+ if(req.url==='/research'){
+   try{
+     const report=fs.readFileSync(researchReport())
+     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+       'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"})
+     return res.end(report)
+   }catch{return res.writeHead(404).end('Research report unavailable.')}
+ }
  if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync('index.html'))}
  // Explicit static routes only; no arbitrary file reads or external animation scripts.
  const assets={'/workspace.css':['workspace.css','text/css; charset=utf-8'],'/workspace.js':['workspace.js','text/javascript; charset=utf-8'],'/automation.css':['automation.css','text/css; charset=utf-8'],'/automation-ui.js':['automation-ui.js','text/javascript; charset=utf-8'],'/assets/motion.js':['node_modules/motion/dist/motion.js','text/javascript; charset=utf-8']}

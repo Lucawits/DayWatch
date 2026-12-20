@@ -75,7 +75,21 @@ function breakout(bars, session, rolling=false) {
   return { stop, reason: (rolling?'Rolling 30-minute high crossed':'Opening range crossed')+' · '+relativeVolume.toFixed(2)+'× recent volume' }
 }
 
+function recovery(bars, session) {
+  if (bars.length < 7 || bars[0].ts !== session.open ||
+      bars.some((b,i)=>b.ts !== session.open+i*BAR_MS)) return null
+  const last=bars.at(-1), prev=bars.at(-2)
+  if(last.close<3 || last.close<=prev.high || last.close<=last.open || last.volume*last.close<50000) return null
+  const volume=bars.reduce((sum,b)=>sum+b.volume,0)
+  const mean=bars.reduce((sum,b)=>sum+b.volume*(b.high+b.low+b.close)/3,0)/volume
+  if(last.close>mean*.96)return null
+  const stop=priceDown(Math.min(last.close*.993,prev.low,last.low))
+  if(stop<=0 || last.close-stop>last.close*.025)return null
+  return {stop,reason:'Recovery above previous high · '+((1-last.close/mean)*100).toFixed(2)+'% below volume-weighted price'}
+}
+
 export const STRATEGIES = Object.freeze({
+  recovery: { name: 'Deep recovery · signal at $3 or higher · experimental', evaluate: recovery, status: 'Experimental / paper' },
   continuous: { name: 'Continuous breakout (opening + rolling range)', evaluate: (bars,session)=>breakout(bars,session)||breakout(bars,session,true), status: 'Experimental / paper' },
   orb: { name: 'Opening-range breakout', evaluate: (bars,session)=>breakout(bars,session), status: 'Experimental / paper' }
 })
@@ -242,7 +256,8 @@ export class PaperBroker {
 }
 
 export class AutomationEngine {
-  constructor({config,session,mode,broker}) {
+  constructor({config,session,mode,broker,evaluate=STRATEGIES[config.strategy].evaluate}) {
+    this.evaluate=evaluate
     this.config=config
     this.session=session
     this.mode=mode
@@ -321,7 +336,7 @@ export class AutomationEngine {
         bar.ts<this.session.open+30*MINUTE ||
         bar.close<c.minPrice||bar.close>=c.maxPrice ||
         this.broker.positions.has(bar.symbol)||this.broker.pending.has(bar.symbol)) return
-    const signal=STRATEGIES[c.strategy].evaluate(this.bars.get(bar.symbol),this.session)
+    const signal=this.evaluate(this.bars.get(bar.symbol),this.session)
     if (!signal) return
     const record={symbol:bar.symbol,at:receivedAt,barAt:bar.ts,price:bar.close,reason:signal.reason,result:'Rejected'}
     this.signals.unshift(record)
@@ -342,7 +357,7 @@ export class AutomationEngine {
           qty*limitPrice+costs.fees('buy',qty,limitPrice,receivedAt)>this.broker.availableCash)) qty--
     if(qty<1){record.result='Risk: budget, estimated costs or liquidity';return}
     this.broker.submitOrder({symbol:bar.symbol,side:'buy',qty,limitPrice,stop:signal.stop,
-      rewardRisk:2,holdMinutes:c.holdMinutes,strategy:c.strategy,reason:signal.reason,
+      rewardRisk:signal.rewardRisk??2,holdMinutes:c.holdMinutes,strategy:c.strategy,reason:signal.reason,
       minPrice:c.minPrice,expiresAt:Math.min(receivedAt+2*BAR_MS,this.session.close-30*MINUTE)},receivedAt)
     record.result='Paper order submitted'
   }

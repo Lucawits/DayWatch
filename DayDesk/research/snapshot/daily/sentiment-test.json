@@ -1,0 +1,54 @@
+{
+  "info": {
+    "scanned": 6454282,
+    "matched": 328932,
+    "from": "2010-06-02",
+    "to": "2019-04-17"
+  },
+  "sample": {
+    "files": 678,
+    "matched": 206,
+    "days": 166,
+    "first": "2018-08-01",
+    "last": "2019-03-29"
+  },
+  "observations": 3325,
+  "results": [
+    {
+      "rule": "bullish",
+      "trades": 181,
+      "orders": 188,
+      "missing": 0,
+      "days": 94,
+      "symbols": 24,
+      "net": -351.16,
+      "dd": 5.13,
+      "halted": true,
+      "wins": 75,
+      "winPct": 41.44,
+      "years": {
+        "2018": -351.16
+      },
+      "positiveDays": 40,
+      "negativeDays": 54
+    },
+    {
+      "rule": "bearish",
+      "trades": 115,
+      "orders": 116,
+      "missing": 0,
+      "days": 58,
+      "symbols": 38,
+      "net": -430.85,
+      "dd": 5.05,
+      "halted": true,
+      "wins": 43,
+      "winPct": 37.39,
+      "years": {
+        "2018": -430.85
+      },
+      "positiveDays": 20,
+      "negativeDays": 38
+    }
+  ]
+}

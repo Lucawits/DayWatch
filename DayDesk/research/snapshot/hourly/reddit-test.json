@@ -1,0 +1,75 @@
+{
+  "sample": {
+    "files": 74,
+    "matched": 68,
+    "barsRead": 125256,
+    "days": 230,
+    "from": "2025-02-03",
+    "to": "2025-12-31"
+  },
+  "tickers": 139,
+  "results": [
+    {
+      "slot": 0,
+      "rows": 13052,
+      "spikes": 1246,
+      "relative": {
+        "days": 22,
+        "trades": 54,
+        "symbols": 30,
+        "missed": 2,
+        "wins": 18,
+        "winPct": 33.33,
+        "positiveDays": 6,
+        "negativeDays": 13,
+        "net": -319.55,
+        "dd": 5,
+        "reason": "5% drawdown"
+      },
+      "raw": {
+        "days": 26,
+        "trades": 75,
+        "symbols": 12,
+        "missed": 3,
+        "wins": 22,
+        "winPct": 29.33,
+        "positiveDays": 7,
+        "negativeDays": 19,
+        "net": -493.56,
+        "dd": 5.33,
+        "reason": "5% drawdown"
+      }
+    },
+    {
+      "slot": 1,
+      "rows": 13056,
+      "spikes": 1249,
+      "relative": {
+        "days": 81,
+        "trades": 190,
+        "symbols": 51,
+        "missed": 5,
+        "wins": 68,
+        "winPct": 35.79,
+        "positiveDays": 29,
+        "negativeDays": 48,
+        "net": -552.41,
+        "dd": 5.52,
+        "reason": "5% drawdown"
+      },
+      "raw": {
+        "days": 65,
+        "trades": 193,
+        "symbols": 27,
+        "missed": 2,
+        "wins": 68,
+        "winPct": 35.23,
+        "positiveDays": 19,
+        "negativeDays": 46,
+        "net": -461.24,
+        "dd": 5.23,
+        "reason": "5% drawdown"
+      }
+    }
+  ]
+}
