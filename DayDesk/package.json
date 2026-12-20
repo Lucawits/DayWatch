@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node desk.mjs",
-    "test": "node --test workspace.test.cjs automation/automation.test.mjs research/*.test.mjs research/forward/*.test.mjs research/search/*.test.mjs research/paper/*.test.mjs"
+    "test": "node --test workspace.test.cjs automation/automation.test.mjs research/*.test.mjs research/forward/*.test.mjs research/search/*.test.mjs research/paper/*.test.mjs research/daily/*.test.mjs"
   },
   "dependencies": {
     "motion": "11.11.13"
