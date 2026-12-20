@@ -117,3 +117,12 @@ Reading: shorting 40%+ opening gaps in penny stocks had a positive gross edge in
 about the size of plausible execution costs on these names and comes with squeeze drawdowns a $10,000
 book cannot carry. Whether it survives depends on real fill quality at 09:31 and borrow availability,
 which only live paper fills can measure. Per the plan, nothing is tuned after this result.
+
+## Diagnostic after the holdout (does not change the result)
+
+`spreads.mjs` read the SIP NBBO for the first 50 quotes after 09:31 on each of the 915 holdout trades:
+median quoted spread 0.53% (p25 0.35%, p75 0.81%, p90 1.11%), so crossing half the spread costs about
+0.27% against the 0.75% entry slippage assumed and 1.5% stressed. Quotes do not show depth, fading or
+borrow, so this does not show the base case is achievable, and the drawdown (39%) and bootstrap checks
+fail at base costs regardless. All SIP history (2016–2026) has now been used; further evidence on this rule
+can only come from live paper fills.
