@@ -33,3 +33,16 @@ Chosen rules: none in 2017–2018, runnerfade-60 (2019 +$2,839, 2020 −$3,432),
 
 Verdict: no reliable edge. The base-cost total is positive but within noise, depends on optimistic costs, and
 carries drawdowns a small account cannot survive. Past data does not support trading this with real money.
+
+## Addendum: measured costs (pre-registered 2026-12-20, before fetching quotes)
+
+The walk-forward's selections and trades stay exactly as above. Only the cost of each trade is recomputed from
+past market data instead of assumptions:
+
+- Entry: the short sells at the 09:30-bar close minus the **measured half spread** (median of the first 50 SIP
+  NBBO quotes after 09:31 that day) plus 0.10% impact.
+- Exit: market-on-close fills at the official close; no slippage.
+- Commission, SEC/TAF fees and borrow as before; locate $0.02/share, and a second case with $0.05/share.
+
+Reported: walk-forward total, per year, bootstrap CI, drawdown and without the top five, for both locate cases.
+The result stands whichever way it goes.
