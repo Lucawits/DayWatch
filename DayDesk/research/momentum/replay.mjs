@@ -113,13 +113,19 @@ async function ticks(){
   await fetchPrints(want,store)
 }
 // SIP prints for the minutes in want (keys from printKey), kept in prints.json.gz under root.
+// Batched: all symbols that need the same minute of the same day go in one request (up to 100 symbols), which
+// returns exactly what one request per symbol would.
 export async function fetchPrints(want,store,root=STORE){
-  let n=0
-  for(const key of want){if(key in store)continue;const [d,k,i]=key.split('|'),t=openUtc(d)+(+i)*60e3
-    const got=await pages(`https://data.alpaca.markets/v2/stocks/trades?symbols=${k}&start=${iso(t)}&end=${iso(t+60e3)}&feed=sip&limit=10000`)
-    store[key]=(got[k]??[]).filter(x=>!(x.c??[]).some(c=>NO_HL.has(c))).map(x=>x.p)
-    if(++n%500===0){save('prints.json.gz',store,root);console.log(n,'new of',want.size)}}
-  save('prints.json.gz',store,root);console.log('prints',want.size,'minutes,',n,'fetched')
+  const groups=new Map()
+  for(const key of want){if(key in store)continue;const [d,k,i]=key.split('|');const g=d+'|'+i;(groups.get(g)??groups.set(g,[]).get(g)).push(k)}
+  let n=0,keys=0
+  for(const [g,ks] of groups){const [d,i]=g.split('|'),t=openUtc(d)+(+i)*60e3
+    for(let j=0;j<ks.length;j+=100){const b=ks.slice(j,j+100)
+      const got=await pages(`https://data.alpaca.markets/v2/stocks/trades?symbols=${b.join(',')}&start=${iso(t)}&end=${iso(t+60e3)}&feed=sip&limit=10000`)
+      for(const k of b)store[d+'|'+k+'|'+i]=(got[k]??[]).filter(x=>!(x.c??[]).some(c=>NO_HL.has(c))).map(x=>x.p)
+      keys+=b.length}
+    if(++n%500===0){save('prints.json.gz',store,root);console.log(n,'of',groups.size,'minute groups,',keys,'symbol-minutes')}}
+  save('prints.json.gz',store,root);console.log('prints',want.size,'minutes,',keys,'fetched in',groups.size,'groups')
   return store
 }
 

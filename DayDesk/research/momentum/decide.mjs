@@ -108,21 +108,27 @@ async function index(){
   const ds=[STORE,TEST_ROOT].filter(r=>has('candidates.json.gz',r)).flatMap(r=>Object.keys(load('candidates.json.gz',r)))
   await indexBars([...new Set(ds)].sort())
 }
-async function collectTicks(root,{from,to}={},sessions=null){
+async function collectTicks(root,{from,to}={},sessions=null,cases=Object.keys(CASES)){
   const want=new Set();let store=has('prints.json.gz',root)?load('prints.json.gz',root):{}
   for(const day of days(root,{from,to})){store=day.store
     for(const combo of sessions?[...new Set(sessions.map(s=>s.combo))]:COMBOS){const arms=armsOf(day,combo)
-      for(const c of Object.values(CASES)){const onAmbiguous=(k,i)=>want.add(printKey(day.d,k,i))
+      for(const c of cases.map(k=>CASES[k])){const onAmbiguous=(k,i)=>want.add(printKey(day.d,k,i))
         if(sessions)for(const s of sessions.filter(s=>s.combo===combo))runSession(day,combo,arms,{...c,onAmbiguous},s.accept)
         else shadowRows(day,combo,arms,{slip:c.slip,onAmbiguous})}}}
+  save('ticks-want.json.gz',[...want],root)   // the list, so the fetch can be inspected or resumed
+  if(process.env.TICKS_LIST_ONLY)return
   await fetchPrints(want,store,root)
 }
-async function ticks(){await collectTicks(STORE,DEV)}
+async function ticks(){await collectTicks(STORE,DEV,null,['base','stress'])}   // development uses only these two
 
+// DECIDE_DRY_TO=YYYY-MM-DD: a mechanics check on the start of the period, written to DECIDE_DRY_OUT, numbers not printed.
+const DRY=process.env.DECIDE_DRY_TO?{to:process.env.DECIDE_DRY_TO,out:new URL('file://'+process.env.DECIDE_DRY_OUT+'/')}:null
 async function select(){
+  const dev=DRY?{...DEV,to:DRY.to}:DEV,outDir=DRY?DRY.out:RESULTS,t0=Date.now()
   // 1. shadow trades for every combo (every armed setup, played alone)
   const shadow=Object.fromEntries(COMBOS.map(c=>[c.id,[]]))
-  for(const day of days(STORE,DEV))for(const combo of COMBOS)shadow[combo.id].push(...shadowRows(day,combo,armsOf(day,combo)))
+  for(const day of days(STORE,dev))for(const combo of COMBOS)shadow[combo.id].push(...shadowRows(day,combo,armsOf(day,combo)))
+  if(DRY)console.log('shadow rows',Object.fromEntries(Object.entries(shadow).map(([k,v])=>[k,v.length])),Math.round((Date.now()-t0)/1e3),'s')
   // 2. walk-forward models by quarter (trained on earlier quarters only), and the final model on all dev rows
   const qs=[...new Set(Object.values(shadow)[0].map(r=>quarter(r.d)))].sort().filter(q=>quarterStart(q)>=DEV.scored)
   const models={},diag={}
@@ -141,7 +147,7 @@ async function select(){
   // 3. the grid: 12 filtered candidates (+4 unfiltered references) on the scored dev period, base and stress
   const configs=[...COMBOS.map(combo=>({id:combo.id+'-all',combo,keep:null})),...COMBOS.flatMap(combo=>KEEP.map(keep=>({id:`${combo.id}-top${keep*100}`,combo,keep})))]
   const trades=Object.fromEntries(configs.flatMap(c=>['base','stress'].map(k=>[c.id+'|'+k,[]])))
-  for(const day of days(STORE,{from:DEV.scored,to:DEV.to})){const q=quarter(day.d)
+  for(const day of days(STORE,{from:DEV.scored,to:dev.to})){const q=quarter(day.d)
     for(const combo of COMBOS){const mq=models[combo.id][q];if(!mq)continue
       const arms=armsOf(day,combo),score=new Map();for(const [key,a] of arms)score.set(key,scoreLogistic(mq.model,a.x))
       for(const cfg of configs.filter(c=>c.combo===combo))for(const k of ['base','stress'])
@@ -150,14 +156,15 @@ async function select(){
   const eligible=grid.filter(g=>g.keep!=null&&g.base.trades>=MIN_TRADES&&g.stress.net>0).sort((a,b)=>b.base.net-a.base.net)
   const chosen=eligible[0]??null
   const out={note:'Development selection on 2024-2026 data read before; scores are walk-forward (trained on earlier quarters only).',
-    period:[DEV.scored,DEV.to],features:NAMES,fit:FIT,winR:WIN_R,diagnostics:diag,
+    period:[DEV.scored,dev.to],features:NAMES,fit:FIT,winR:WIN_R,diagnostics:diag,
     grid:grid.map(g=>({id:g.id,keep:g.keep,base:{trades:g.base.trades,net:g.base.net,ci95:g.base.ci95,winRate:g.base.winRate,avgR:g.base.avgR,positiveDays:g.base.positiveDays,drawdownDollars:g.base.drawdownDollars,years:g.base.years},
       stress:{trades:g.stress.trades,net:g.stress.net}})),
     chosen:chosen?.id??null,verdict:chosen?'a candidate qualified; frozen for the 2017-2023 test':'NO CANDIDATE: none had >= 300 trades and a positive stress result; no test is run'}
-  fs.mkdirSync(RESULTS,{recursive:true});fs.writeFileSync(new URL('decide-dev.json',RESULTS),JSON.stringify(out,null,1)+'\n')
+  fs.mkdirSync(outDir,{recursive:true});fs.writeFileSync(new URL('decide-dev.json',outDir),JSON.stringify(out,null,1)+'\n')
   if(chosen){const combo=COMBOS.find(c=>c.id===chosen.combo)
-    fs.writeFileSync(new URL('decide-model.json',RESULTS),JSON.stringify({id:chosen.id,combo,keep:chosen.keep,features:NAMES,
+    fs.writeFileSync(new URL('decide-model.json',outDir),JSON.stringify({id:chosen.id,combo,keep:chosen.keep,features:NAMES,
       model:models[combo.id].final.model,cut:models[combo.id].final.cut[chosen.keep]},null,1)+'\n')}
+  if(DRY){console.log('dry run done',Math.round((Date.now()-t0)/1e3),'s; trades per config',out.grid.map(g=>g.base.trades).join(','));return}
   console.log(JSON.stringify({diagnostics:diag,grid:out.grid.map(g=>[g.id,g.base.trades,g.base.net,g.stress.net]),chosen:out.chosen},null,1))
 }
 
