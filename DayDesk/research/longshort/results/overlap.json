@@ -1,0 +1,17 @@
+{
+ "pairs": 43621,
+ "yahooMinusAuctionBp": {
+  "mean": -0.6,
+  "median": 0,
+  "meanAbs": 8.42,
+  "abs90": 22.67,
+  "within1bp": 0.747
+ },
+ "yahooMinusSipDailyBp": {
+  "mean": -0.32,
+  "median": 0,
+  "meanAbs": 3.14,
+  "abs90": 1.11,
+  "within1bp": 0.899
+ }
+}

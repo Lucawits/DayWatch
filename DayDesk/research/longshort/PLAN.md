@@ -120,3 +120,24 @@ alone, and the long leg's own CI and years (for an account that cannot short).
 - Results are on a $100,000 book with $200,000 gross. Alpaca's intraday margin allows this for a margin
   account; a smaller account scales down.
 - No order is placed by any of this.
+
+## Development result (2016-02-03 to 2020-12-31, in sample) and checks before the tests
+
+Measured auction prints were used for 99.9% of development positions (600,672 of 601,271 needed pairs were
+found). All 16 rules were positive at Alpaca's costs ([results/dev.json](results/dev.json)).
+
+**Chosen and frozen: `att-n25-u500`.** Among the 500 largest stocks, short the 25 with the highest prior-day volume
+ratio that rose the day before, and buy the 25 with the lowest volume ratio:
+- Net +$118,760 over five years. Daily Sharpe 1.89; worst drawdown 12%.
+- By year: 2016 −$2,283; 2017 +$25,369; 2018 +$22,669; 2019 −$13,777; 2020 +$86,782.
+- As in round 4, 2020 carries much of it.
+- With daily open and close instead of auction prints: +$116,102 (Sharpe 1.83). The price source barely moves
+  this rule.
+
+Checks on data other than test-period returns:
+- **2016 overlap** ([results/overlap.json](results/overlap.json)), 43,621 picked symbol-days. Yahoo's
+  open-to-close return:
+  - against the SIP daily bars: within 1 bp 90% of the time; mean difference −0.3 bp;
+  - against the auction-to-auction return: within 1 bp 75% of the time; mean −0.6 bp; mean absolute 8.4 bp.
+- **Test-B universe:** at least 556 names with prior close ≥ $10 on every day of 2000–2015, so the 500-name
+  universe is never truncated.
