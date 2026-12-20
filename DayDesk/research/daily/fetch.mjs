@@ -100,5 +100,6 @@ async function minute(){
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const cmd=process.argv[2]
-  await ({symbols,daily,minute}[cmd]??(()=>{throw Error('usage: symbols | daily | minute')}))()
+  // not awaited at top level: minute() imports daily.mjs, which imports this module
+  Promise.resolve().then(()=>({symbols,daily,minute}[cmd]??(()=>{throw Error('usage: symbols | daily | minute')}))()).catch(e=>{console.error(e);process.exit(1)})
 }
