@@ -42,3 +42,16 @@ Interim results are reported as IN PROGRESS and are not a decision. If any crite
 Any code change that alters trades after December 20, 2026 is recorded here with its date and reason.
 
 - None.
+
+## Addendum (December 20, 2026): historical out-of-sample test
+
+Written before downloading any of the data below. The user asked for a result now rather than after 40 forward sessions.
+
+- **Dates:** every NYSE session from 2025-01-02 to 2026-09-24. Configuration 88's models were fit on 2026-09-25 onward and it was selected on later dates, so these dates never entered its fitting or selection. The separate hourly study used Jan–Sep 2026 hourly bars with a different model; it did not choose this rule.
+- **Rule, stocks and code:** the same frozen rule, the same 1,505 stocks, and the same `sessionWindows` → `ranked` → `replaySession` path as the forward test. Each book starts with $10,000, as published.
+- **Prices:** Alpaca historical 5-minute SIP bars, unadjusted, so prices are the nominal prices traded at the time, as in the original study.
+- **Known biases:**
+  - The stocks are today's listings, so delisted stocks are missing (survivorship). That most likely flatters a long-only rule.
+  - The vendor differs from the original (Alpaca, not Yahoo).
+- **Criteria:** the eight forward criteria, pooled over the whole period. For consistency, also: net after fees positive in at least 5 of the 7 calendar quarters (2025 Q1 – 2026 Q3, the last one partial) for the four books combined.
+- **No tuning:** if the rule fails, that is the answer. Any modified rule must be fit on 2025 data only, frozen, and judged on 2026-01-02 to 2026-09-24 data it was not fit on, with these criteria, before anyone sees its 2026 results.
