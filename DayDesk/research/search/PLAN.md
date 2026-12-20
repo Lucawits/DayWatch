@@ -65,3 +65,24 @@ A pass would justify a live **paper** test of a few weeks. Real money comes only
 ## Result (December 20, 2026)
 
 **No rule qualified, so the search stopped and the holdout was not used.** All 23 rules lost money after fees in both development and validation, each on hundreds to thousands of trades. Most lost more per trade than the random-entry benchmark (−$6.91 and −$6.48 per $1,000 trade), which roughly equals the round-trip cost. The one positive development result, `lateday-up` (+$2.41 per trade), reversed in validation (−$3.45). Full table: [selection.json](selection.json). The trade list is kept locally under `.automation/forward/search/`.
+
+## Round 2 (December 20, 2026): short the spike
+
+Written before any short trade was simulated. **This hypothesis was suggested by the 2025 results.** Momentum entries lost more than random ones, which implies spikes tend to fall back. So 2025 can only tune it. The 2026 holdout, untouched by both rounds, is the only test.
+
+- **Signal:** the momentum family's signal (`r30 >= +X`, `rvol >= 3`, the same eligibility and timing), entered **short** at the next bar's open.
+- **Execution:**
+  - Sell at open − slippage, buy back at the exit open + slippage, with the same slippage function.
+  - Commissions both ways, SEC and FINRA fees on the short sale, and borrow at 100% a year pro rata for the hold.
+- **Locate stress:** the same trades with an extra $0.02 per share, standing in for hard-to-borrow locate charges.
+- **Benchmark:** random-entry shorts.
+- **Development (2025, all of it):**
+  - Grid: X ∈ {6%, 10%, 15%} × hold ∈ {30, 60} min.
+  - A configuration qualifies only if all of these hold:
+    - at least 200 trades in 2025
+    - net > 0 in each half of 2025
+    - net > 0 after removing its 5 best trades
+    - net > 0 under locate stress
+  - Choose the highest 2025 mean net per trade. If none qualifies, stop.
+- **Holdout (one run, 2026-01-02 to 2026-09-24):** the portfolio and all criteria from the main plan, plus net > 0 under locate stress and 3× slippage combined.
+- **What a backtest cannot show:** whether shares were actually borrowable at each moment, and the short-sale restriction (Rule 201). If the test passes, a live paper test must confirm that locates exist before any real money is used.
