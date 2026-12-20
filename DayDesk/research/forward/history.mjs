@@ -2,7 +2,8 @@
 // Same rule, stocks and code path as the forward test; only the data source differs (Alpaca 5-minute SIP
 // bars, unadjusted). Paper only.
 //
-//   NODE_USE_ENV_PROXY=1 node research/forward/history.mjs
+//   NODE_USE_ENV_PROXY=1 node research/forward/history.mjs            the pre-registered test
+//   NODE_USE_ENV_PROXY=1 node research/forward/history.mjs --check    Alpaca vs Yahoo on published dates
 //
 // Alpaca credentials: network secrets for data.alpaca.markets (APCA-API-KEY-ID, APCA-API-SECRET-KEY) in the
 // cloud environment, or DAYWATCH_DATA_KEY / DAYWATCH_DATA_SECRET locally. They are never written to disk.
@@ -19,8 +20,9 @@ const out=new URL('history/',import.meta.url)
 const cache=new URL('../../.automation/forward/alpaca/',import.meta.url)
 
 // One calendar month of 5-minute bars for many symbols. Returns {SYMBOL: [[sec,o,h,l,c,v],...]}.
-export async function fetchMonth(symbols,month,{fetchImpl=fetch,headers=authHeaders(),log=()=>{}}={}){
-  const start=month+'-01T00:00:00Z',end=new Date(Date.UTC(+month.slice(0,4),+month.slice(5,7),1)).toISOString()
+export async function fetchMonth(symbols,month,{fetchImpl=fetch,headers=authHeaders(),log=()=>{},now=Date.now()}={}){
+  // The free plan refuses SIP data from the last 15 minutes, so never ask for anything after now - 20 min.
+  const start=month+'-01T00:00:00Z',end=new Date(Math.min(Date.UTC(+month.slice(0,4),+month.slice(5,7),1),now-20*60e3)).toISOString()
   const bars={}
   for(let i=0;i<symbols.length;i+=200){
     const batch=symbols.slice(i,i+200)
@@ -54,7 +56,7 @@ function authHeaders(){
 }
 
 // Runs the frozen books over [from, to], one month at a time. getMonth(month) -> {SYMBOL: bars}.
-export async function runHistory({from=FROM,to=TO,getMonth,log=()=>{}}){
+export async function runHistory({from=FROM,to=TO,tradeFrom=from,getMonth,log=()=>{}}){
   const rule=frozen(),priors={}
   const books=Object.fromEntries(rule.books.map(b=>[b.group,{main:newBook(),stress:newBook()}]))
   const sessions=[],quarters={}
@@ -64,6 +66,7 @@ export async function runHistory({from=FROM,to=TO,getMonth,log=()=>{}}){
     const tapes=Object.fromEntries(Object.entries(raw).map(([k,bars])=>[k,{symbol:k,splits:[],bars}]))
     for(const day of tradingDays(from,to).filter(d=>d.date.startsWith(month))){
       const windows=sessionWindows(rule.universe,day,priors,k=>tapes[k])
+      if(day.date<tradeFrom)continue // history only, as the published test did before its test dates
       const q=day.date.slice(0,4)+'Q'+Math.ceil(+day.date.slice(5,7)/3)
       for(const {group,fold,spec,model} of rule.books){
         const ws=windows.map(w=>({...w,rows:w.rows.filter(r=>r.fold===fold).map(r=>({...r,scores:{profit:probability(model,r)}}))}))
@@ -97,11 +100,15 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     fs.writeFileSync(f,JSON.stringify(bars))
     return bars
   }
-  const r=await runHistory({getMonth,log:(...a)=>console.error(...a)})
-  fs.mkdirSync(out,{recursive:true})
-  fs.writeFileSync(new URL('summary.json',out),JSON.stringify({...r,trades:undefined},null,1)+'\n')
+  // --check re-runs the published dates on Alpaca data to compare vendors; it is not evidence.
+  const check=process.argv.includes('--check')
+  const r=await runHistory({from:check?'2026-09-25':FROM,tradeFrom:check?'2026-11-20':FROM,to:check?'2026-12-18':TO,getMonth,log:(...a)=>console.error(...a)})
+  const dir=check?new URL('history-vendor-check/',import.meta.url):out
+  if(check)r.kind='vendor check: Alpaca data on the published dates (not evidence)'
+  fs.mkdirSync(dir,{recursive:true})
+  fs.writeFileSync(new URL('summary.json',dir),JSON.stringify({...r,trades:undefined},null,1)+'\n')
   const cols=['book','date','symbol','entry','exit','qty','buy','sell','gross','fee','pnl','why']
-  fs.writeFileSync(new URL('ledger.csv',out),[cols.join(','),...r.trades.map(t=>cols.map(c=>t[c]).join(','))].join('\n')+'\n')
+  fs.writeFileSync(new URL('ledger.csv',dir),[cols.join(','),...r.trades.map(t=>cols.map(c=>t[c]).join(','))].join('\n')+'\n')
   console.table(Object.fromEntries(r.books.map(b=>[b.group,{trades:b.stats.n,net:b.stats.net,fees:b.stats.fees,withoutBest:b.stats.withoutBest,stress:b.stress.net,random:b.stats.randomNet,halt:b.stats.halt}])))
   console.log(JSON.stringify({quarters:r.quarters,evaluation:r.evaluation},null,1))
 }
