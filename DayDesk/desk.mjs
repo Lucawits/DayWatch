@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import {createServer} from 'node:http'
 import {fileURLToPath} from 'node:url'
 import {AutomationService,CachedMarketData} from './automation/service.mjs'
+import {BotService} from './bot/service.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 export const list=JSON.parse(fs.readFileSync('list.json'))
 let blocked=0
@@ -44,6 +45,7 @@ const automation=new AutomationService({
  provider:new CachedMarketData({directory:list,getCache:()=>cache,refreshSymbol,source:'DayWatch market data (Yahoo Finance, may be delayed)'}),
  storageDir:'.automation'
 })
+const bot=new BotService()
 function researchReport(){
  return fs.existsSync('.automation/research.html')?'.automation/research.html':'research/snapshot/research.html'
 }
@@ -67,7 +69,17 @@ createServer(async(req,res)=>{
    return send(body.action==='start'?await automation.start(body):automation.control(body.action))
   }catch(error){return send({error:error.message},400)}
  }
+ if(req.url==='/bot/control'||req.url==='/bot/keys'){
+  if(req.method!=='POST'||req.headers.origin!=='http://127.0.0.1:8768'||!req.headers['content-type']?.startsWith('application/json'))return res.writeHead(403).end()
+  try{
+   const body=await readJson(req)
+   if(req.url==='/bot/keys')return send(await bot.saveKeys(body))
+   return send(body.action==='start'?bot.start():body.action==='stop'?await bot.stop():{error:'Unknown action'})
+  }catch(error){return send({error:error.message},400)}
+ }
  if(req.method!=='GET')return res.writeHead(403).end()
+ if(req.url==='/bot/state')return send(await bot.state())
+ if(req.url==='/bot'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(fs.readFileSync('bot.html'))}
  if(req.url==='/automation/state')return send(automation.state())
  if(req.url==='/automation/metadata')return send({...automation.metadata,researchAvailable:fs.existsSync(researchReport())})
  if(req.url==='/research'){
@@ -80,7 +92,7 @@ createServer(async(req,res)=>{
  }
  if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync('index.html'))}
  // Explicit static routes only; no arbitrary file reads or external animation scripts.
- const assets={'/workspace.css':['workspace.css','text/css; charset=utf-8'],'/workspace.js':['workspace.js','text/javascript; charset=utf-8'],'/automation.css':['automation.css','text/css; charset=utf-8'],'/automation-ui.js':['automation-ui.js','text/javascript; charset=utf-8'],'/assets/motion.js':['node_modules/motion/dist/motion.js','text/javascript; charset=utf-8']}
+ const assets={'/workspace.css':['workspace.css','text/css; charset=utf-8'],'/workspace.js':['workspace.js','text/javascript; charset=utf-8'],'/automation.css':['automation.css','text/css; charset=utf-8'],'/automation-ui.js':['automation-ui.js','text/javascript; charset=utf-8'],'/assets/motion.js':['node_modules/motion/dist/motion.js','text/javascript; charset=utf-8'],'/bot.css':['bot.css','text/css; charset=utf-8'],'/bot.js':['bot.js','text/javascript; charset=utf-8']}
  if(Object.hasOwn(assets,req.url)){
   const [file,type]=assets[req.url]
   let content

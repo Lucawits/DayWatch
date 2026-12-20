@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penny · DayWatch paper bot</title>
+<link rel="stylesheet" href="/bot.css">
+<script type="module" src="/bot.js"></script>
+</head>
+<body>
+<header class="bar">
+ <a class="back" href="/">← DayWatch</a>
+ <span class="pill paper">Paper money only</span>
+</header>
+
+<main>
+ <section class="hero" aria-label="Penny">
+  <div class="penny" id="penny" data-mood="sleeping" aria-hidden="true">
+   <div class="coin"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span><span class="cheek l"></span><span class="cheek r"></span></div>
+   <div class="zzz"><i>z</i><i>z</i><i>z</i></div>
+  </div>
+  <div class="talk">
+   <p class="bubble" id="say" aria-live="polite">Loading…</p>
+   <div class="actions">
+    <button id="go" class="big go" hidden>Wake Penny up</button>
+    <button id="stop" class="big stop" hidden>Stop and cover everything</button>
+    <span id="err" class="err" role="alert"></span>
+   </div>
+  </div>
+ </section>
+
+ <section class="cards">
+  <article class="card">
+   <h2>Today</h2>
+   <p class="big-num" id="todayPnl">$0.00</p>
+   <p class="sub" id="todaySub">No trades yet</p>
+   <ul class="chips" id="openList"></ul>
+  </article>
+  <article class="card">
+   <h2>Paper test</h2>
+   <div class="level"><div class="fill" id="levelFill"></div></div>
+   <p class="sub" id="levelSub">Day 0 of 20</p>
+   <ul class="checks" id="checks"></ul>
+  </article>
+  <article class="card">
+   <h2>Practice account</h2>
+   <p class="big-num" id="equity">—</p>
+   <p class="sub" id="equitySub">Alpaca paper</p>
+  </article>
+ </section>
+
+ <section class="card wide">
+  <h2>Daily results <span class="hint">after fees, borrow and locates</span></h2>
+  <div id="chart" class="chart"></div>
+  <details><summary>Table</summary><table id="histTable"><thead><tr><th>Date</th><th>Trades</th><th>Result</th></tr></thead><tbody></tbody></table></details>
+ </section>
+
+ <section class="card wide">
+  <h2>Strategy lab <span class="hint">every idea is tested on data it was not built on</span></h2>
+  <ol class="rounds" id="rounds"></ol>
+ </section>
+
+ <section class="card wide">
+  <h2>Trading real money from Canada</h2>
+  <ul class="brokers" id="brokers"></ul>
+ </section>
+
+ <section class="card wide" id="setup">
+  <h2>Connect your practice account</h2>
+  <p class="sub">Paste the paper keys from Alpaca (Home → API keys, while the paper account is selected). They stay on this computer, in a file git ignores, and are never shown again.</p>
+  <form id="keys" autocomplete="off">
+   <label>Key ID <input name="key" required spellcheck="false" placeholder="PK…"></label>
+   <label>Secret <input name="secret" type="password" required spellcheck="false"></label>
+   <button class="big go">Save keys</button>
+   <span id="keysMsg" class="sub" role="status"></span>
+  </form>
+ </section>
+
+ <p class="fine">Penny trades fake money. No strategy here has shown a reliable edge yet, and past results do not promise future ones. Real money stays locked until a strategy passes its untouched holdout and its live paper test, and you approve it.</p>
+</main>
+</body>
+</html>

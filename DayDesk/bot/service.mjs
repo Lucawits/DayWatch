@@ -1,0 +1,106 @@
+// "Penny" — the friendly front of the paper trading bot. Local only, paper only.
+// Reads committed research results and today's journal; starts and stops the paper runner.
+// Keys live in .automation/broker.json (git-ignored, mode 600) and are never sent back to the page.
+import fs from 'node:fs'
+import {spawn} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {PAPER_HOST,report} from '../research/paper/short-paper.mjs'
+import {sessionFor} from '../quant/src/calendar.mjs'
+
+const root=new URL('../',import.meta.url)
+const at=p=>new URL(p,root)
+const readJson=p=>{try{return JSON.parse(fs.readFileSync(at(p),'utf8'))}catch{return null}}
+export const etDate=(t=Date.now())=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(t))
+
+// Where a Canadian resident can actually run this. Kept factual; see bot/BROKERS.md for sources.
+export const BROKERS=[
+  {id:'alpaca-paper',name:'Alpaca paper',role:'Practice money',canada:'paper yes, live no',status:'used now',
+   note:'Paper accounts work from Canada. Alpaca is not registered in Canada, so it does not open live accounts for Canadian residents.'},
+  {id:'ibkr',name:'Interactive Brokers Canada',role:'Real money',canada:'likely, for US stocks',status:'locked',
+   note:'IBKR blocks API orders for Canadian-listed products only; US-listed stocks are not covered by that notice. Confirm with IBKR Canada before any live use. Unlocks only after a strategy passes its holdout and paper test, and you approve.'},
+  {id:'questrade',name:'Questrade',role:'Real money',canada:'unverified',status:'not usable',note:'Order placement through its API is reported to be limited to approved partners; not confirmed here.'},
+  {id:'wealthsimple',name:'Wealthsimple',role:'Real money',canada:'no API',status:'not usable',note:'No public trading API.'}
+]
+
+export class BotService{
+  constructor({spawnImpl=spawn,fetchImpl=fetch,now=()=>Date.now()}={}){
+    Object.assign(this,{spawnImpl,fetchImpl,now});this.child=null;this.log=[]
+  }
+  keys(){const k=readJson('.automation/broker.json');return k?.key&&k?.secret?k:null}
+  async saveKeys({key,secret}){
+    if(!/^PK[A-Z0-9]{10,40}$/.test(key??''))throw Error('That does not look like an Alpaca paper key ID (it starts with PK).')
+    if(!/^[A-Za-z0-9]{20,80}$/.test(secret??''))throw Error('That does not look like an Alpaca secret key.')
+    const a=await this.alpaca('/v2/account',{key,secret})
+    if(!a.ok)throw Error('Alpaca paper did not accept those keys ('+a.status+').')
+    fs.mkdirSync(at('.automation'),{recursive:true})
+    fs.writeFileSync(at('.automation/broker.json'),JSON.stringify({key,secret}),{mode:0o600})
+    return {ok:true,equity:+a.data.equity}
+  }
+  async alpaca(path,{method='GET',key,secret}=this.keys()??{}){
+    if(!key)return {ok:false,status:'no keys'}
+    const url=new URL(path,'https://'+PAPER_HOST)
+    if(url.hostname!==PAPER_HOST)throw Error('Refusing a non-paper host')
+    try{const r=await this.fetchImpl(url,{method,headers:{'APCA-API-KEY-ID':key,'APCA-API-SECRET-KEY':secret},signal:AbortSignal.timeout(8000)})
+      return {ok:r.ok,status:r.status,data:r.status===204?null:await r.json().catch(()=>null)}}
+    catch(e){return {ok:false,status:e.message}}
+  }
+  market(){
+    const now=this.now(),date=etDate(now),s=sessionFor(date)
+    if(!s)return {open:false,date,phase:'closed'}
+    const phase=now<s.open?'before':now<s.close?'open':'after'
+    return {open:phase==='open',date,phase,opensAt:s.open,closesAt:s.close}
+  }
+  running(){return !!this.child&&this.child.exitCode===null}
+  start(){
+    const k=this.keys();if(!k)throw Error('Add your Alpaca paper keys first.')
+    const m=this.market();if(m.phase==='closed'||m.phase==='after')throw Error('The market is closed. Penny trades during regular US hours (09:30–16:00 ET).')
+    if(this.running())return {ok:true,already:true}
+    const minutes=Math.ceil((m.closesAt-this.now())/60e3)+5
+    this.child=this.spawnImpl(process.execPath,[fileURLToPath(at('research/paper/short-paper.mjs')),'run',String(minutes)],
+      {cwd:fileURLToPath(root),env:{...process.env,DAYWATCH_DATA_KEY:k.key,DAYWATCH_DATA_SECRET:k.secret},stdio:['ignore','pipe','pipe']})
+    const keep=d=>{this.log.push(...String(d).split('\n').filter(Boolean));this.log=this.log.slice(-50)}
+    this.child.stdout?.on('data',keep);this.child.stderr?.on('data',keep)
+    return {ok:true}
+  }
+  async stop({cover=true}={}){
+    if(this.running())this.child.kill('SIGTERM')
+    if(!cover)return {ok:true}
+    const r=await this.alpaca('/v2/positions?cancel_orders=true',{...this.keys(),method:'DELETE'})
+    return {ok:r.ok,closed:Array.isArray(r.data)?r.data.length:0}
+  }
+  today(){
+    const f=at(`.automation/paper-short/${etDate(this.now())}.ndjson`)
+    const rows=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[]
+    const open=new Map()
+    for(const r of rows){if(r.type==='entry-filled')open.set(r.k,r);if(r.type==='cover-filled')open.delete(r.k)}
+    return {signals:rows.filter(r=>r.type==='signal').length,lastSweep:rows.filter(r=>r.type==='sweep').at(-1)?.j??null,
+      open:[...open.values()].map(r=>({k:r.k,qty:r.qty,price:r.price,coverAt:r.coverAt})),
+      closed:rows.filter(r=>r.type==='cover-filled').map(r=>({k:r.k,qty:r.qty,price:r.price,realistic:r.realistic})),
+      realistic:Math.round(rows.filter(r=>r.type==='cover-filled').reduce((s,r)=>s+r.realistic,0)*100)/100}
+  }
+  history(){
+    const dir=at('research/paper/results/')
+    return fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)).sort()
+      .map(f=>{const d=JSON.parse(fs.readFileSync(new URL(f,dir),'utf8'));return {date:f.slice(0,10),realistic:d.realistic,trades:d.signals?.length??0}}):[]
+  }
+  lab(){
+    const sel=readJson('research/daily/results/selection.json'),hold=readJson('research/daily/results/holdout.json')
+    const rounds=[
+      {name:'Config 88 (60-minute logistic)',years:'2025–2026',verdict:'failed',detail:'Lost $1,697 over 433 sessions; worse than random.'},
+      {name:'Round 1: 23 long rules',years:'2025–2026',verdict:'failed',detail:'No rule beat random after fees.'},
+      {name:'Round 2: fade-15-60 short',years:'2025–2026',verdict:'failed',detail:'Hit its 5% loss stop in January 2026.'}
+    ]
+    if(sel)rounds.push({name:'Round 3: open-to-close day trades',years:'2016–2026',
+      verdict:hold?(hold.checks.all?'passed':'failed'):sel.chosen?'testing':'failed',
+      detail:hold?`${hold.rule}: $${hold.base.net} over ${hold.base.n} trades in 2023–2026.`:sel.chosen?`${sel.chosen} chosen; holdout pending.`:'No rule qualified on 2016–2022.'})
+    return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
+  }
+  async state(){
+    const k=this.keys(),acct=k?await this.alpaca('/v2/account'):null
+    let rep=null;try{rep=report()}catch{}
+    return {market:this.market(),running:this.running(),log:this.log.slice(-8),
+      keys:k?{saved:true,ends:k.key.slice(-4)}:{saved:false},
+      account:acct?.ok?{equity:+acct.data.equity,lastEquity:+acct.data.last_equity,shorting:acct.data.shorting_enabled}:null,
+      today:this.today(),history:this.history(),test:rep,lab:this.lab(),brokers:BROKERS}
+  }
+}
