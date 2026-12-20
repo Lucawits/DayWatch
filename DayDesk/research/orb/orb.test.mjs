@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {trade,universeOf,inPlay} from './orb.mjs'
+import {trade,universeOf,inPlay,resolve} from './orb.mjs'
 
 // opening range 09:30-09:35: open 10, high 10.5, low 9.9, closes 10.4 (up) -> buy stop at 10.5
 const OR=[[0,10,10.2,9.9,10.1],[1,10.1,10.3,10,10.2],[2,10.2,10.5,10.1,10.4],[3,10.4,10.45,10.3,10.4],[4,10.4,10.45,10.35,10.4]]
@@ -33,4 +33,22 @@ test('universe filters and Stocks-in-Play selection',()=>{
   dates.forEach((d,i)=>opens[d]={A:100,B:100,C:i===15?300:100,D:i===15?50:100})
   const u={[dates[15]]:[['A',2,20],['B',2,20],['C',2,20],['D',2,20]]}
   assert.deepEqual(inPlay(u,opens)[dates[15]].map(r=>[r.k,r.rv]),[['C',3],['A',1],['B',1]])
+})
+test('amendment 1: SIP prints order the entry minute; prints that disagree with the bar leave it unresolved',()=>{
+  const e=[6,10.45,10.6,10.25,10.4]
+  assert.equal(resolve([10.45,10.25,10.4,10.55,10.6,10.4],e,1,10.5,10.3),'clear','low came before the breakout')
+  assert.equal(resolve([10.45,10.5,10.6,10.25,10.4],e,1,10.5,10.3),'stopped','low came after the breakout')
+  assert.equal(resolve([10.45,10.55,10.4],e,1,10.5,10.3),'unresolved','prints miss the bar high and low')
+  assert.equal(resolve([],e,1,10.5,10.3),'unresolved')
+  assert.equal(resolve([10.45,10.25,10.6,10.4],e,-1,10.3,10.45),'stopped','short: high after the break down')
+  const bars=[...OR,[6,10.45,10.6,10.25,10.4],[7,10.3,10.4,10.32,10.35]]
+  const clear=trade(bars,2,11,390,'2024-03-05',{ticks:[10.45,10.25,10.4,10.55,10.6,10.4]})
+  assert.equal(clear.res,'clear');assert.equal(clear.how,'close');assert.equal(clear.exit,11)
+  const later=trade([...bars.slice(0,6),[7,10.3,10.35,10.2,10.25]],2,11,390,'2024-03-05',{ticks:[10.45,10.25,10.4,10.55,10.6,10.4]})
+  assert.equal(later.how,'stop','a clear entry minute is still stopped by a later bar')
+  const hit=trade(bars,2,11,390,'2024-03-05',{ticks:[10.45,10.5,10.6,10.25,10.4]})
+  assert.equal(hit.res,'stopped');assert.equal(hit.how,'stop-entry-bar')
+  const none=trade(bars,2,11,390,'2024-03-05',{ticks:null})
+  assert.equal(none.res,'unresolved');assert.equal(none.how,'stop-entry-bar','unresolved keeps the pre-registered worst case')
+  assert.equal(trade(bars,2,11,390,'2024-03-05').res,undefined,'v1 behaviour unchanged without ticks')
 })

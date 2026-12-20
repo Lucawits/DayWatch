@@ -51,3 +51,22 @@ counted as stopped there (−$161,833). The other 1,991 trades made +$68,918. A 
 than many one-minute ranges of a stock in play, and a bar does not say whether its low came before or after the
 breakout, so the pre-registered convention treats every such bar as the worst case. That choice, not the signal,
 decides the result. Dropping those trades would be cherry-picking; they have to be resolved.
+
+## Amendment 1 (written 2026-12-20 after the v1 result above, before any trade print is fetched)
+
+Post hoc: it follows a failed result and is labelled as such. It changes no parameter, filter or period; it replaces the
+worst-case guess about the entry minute with what the consolidated tape recorded.
+
+- For every trade whose entry minute's range reaches its stop (taken at stress ×3, the widest set), fetch the SIP
+  trades of that minute (`/v2/stocks/trades`, feed=sip). Drop prints with a condition that cannot set a bar's
+  high/low (B C G H I M N P Q R T U V W Z 4 7 9: odd lots, average-price, out-of-sequence, extended-hours, official
+  open/close reports and the like).
+- Check: the remaining prints must reproduce that minute bar's high and low exactly. If they do not, or there are
+  none, the minute stays **unresolved** and keeps the v1 worst case.
+- Otherwise: the entry is the first print at or beyond the trigger; if any later print in that minute reaches the
+  stop, the trade is stopped there (as in v1), else it carries on and later bars are checked as before.
+- Fills, sizes, costs, the 2023 implementation check and the five pass conditions are unchanged. Reported in
+  `results-ticks.json` with counts of clear / stopped / unresolved minutes. Run once.
+
+What this cannot fix: stops and entries are still assumed to fill at their level plus slippage, and one print's order
+among many in the same millisecond is taken as reported.
