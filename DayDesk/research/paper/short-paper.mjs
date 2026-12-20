@@ -131,12 +131,15 @@ function journal(date){
   const rows=fs.existsSync(file)?fs.readFileSync(file,'utf8').trim().split('\n').filter(Boolean).map(l=>JSON.parse(l)):[]
   return {rows,add:r=>{const row={at:new Date().toISOString(),...r};rows.push(row);fs.appendFileSync(file,JSON.stringify(row)+'\n');console.log(JSON.stringify(row))}}
 }
-// Realized realistic P&L across every recorded session, in order; the 5% halt never resets.
-export function drawdown(extra=[]){
-  const files=fs.existsSync(store)?fs.readdirSync(store).filter(f=>/^\d{4}-\d\d-\d\d\.ndjson$/.test(f)).sort():[]
+// Realized realistic P&L across every session, in order; the 5% halt never resets. Earlier sessions come from
+// the committed results (containers are temporary); the current session from its local journal.
+export function drawdown(today,todayRows=[]){
+  const dir=new URL('results/',here)
+  const days=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)&&f.slice(0,10)<today).sort():[]
+  const series=days.map(f=>JSON.parse(fs.readFileSync(new URL(f,dir),'utf8')).realistic)
+  for(const r of todayRows)if(r.type==='cover-filled')series.push(r.realistic)
   let cum=0,peak=0,dd=0
-  const rows=files.flatMap(f=>fs.readFileSync(new URL(f,store),'utf8').trim().split('\n').filter(Boolean).map(l=>JSON.parse(l)))
-  for(const r of [...rows,...extra])if(r.type==='cover-filled'){cum+=r.realistic;peak=Math.max(peak,cum);dd=Math.max(dd,peak-cum)}
+  for(const x of series){cum+=x;peak=Math.max(peak,cum);dd=Math.max(dd,peak-cum)}
   return {cum:money(cum),dd:money(dd),halted:dd>=.05*BOOK}
 }
 export function bookFrom(rows){
@@ -170,15 +173,15 @@ export async function run({api=paper(),fetchImpl=fetch,now=()=>Date.now(),stopAt
   const acct=await api.account()
   if(!acct.ok)throw Error('Alpaca paper account not reachable ('+acct.status+')')
   const {hist,prior}=await history(symbols,date,{fetchImpl})
-  J.add({type:'start',prior:prior.length,equity:acct.data.equity,...drawdown()})
+  J.add({type:'start',prior:prior.length,...drawdown(date,J.rows)})
   // A restart can lose the record of a fill made just before it; recover it from Alpaca.
   const pos=await api.positions(),book0=bookFrom(J.rows)
   for(const p of pos.ok?pos.data:[]){
     if(+p.qty>=0||book0.open.has(p.symbol))continue
-    const sigRow=J.rows.find(r=>r.type==='signal'&&r.k===p.symbol)
     const o=await api.orderByClientId(`f15-${date}-${p.symbol}`)
-    if(!sigRow||!o.ok){J.add({type:'unknown-position',k:p.symbol,qty:p.qty});continue}
-    const entryTs=day.open+(sigRow.j+1)*STEP
+    if(!o.ok||!o.data.filled_at){J.add({type:'unknown-position',k:p.symbol,qty:p.qty});continue}
+    // the entry bar is the one in which the short filled
+    const entryTs=day.open+Math.floor((Date.parse(o.data.filled_at)-day.open)/STEP)*STEP
     J.add({type:'entry-filled',k:p.symbol,qty:-p.qty,price:+o.data.filled_avg_price,filledAt:o.data.filled_at,entryTs,coverAt:entryTs+60*60e3,recovered:true})
   }
   let lastSweep=-1
@@ -225,7 +228,7 @@ export async function sweep({J,day,n,date,symbols,hist,api,fetchImpl,journal}){
     const entry={type:'signal',k,j:J,c:s.c,r30:+s.r30.toFixed(4),rvol:+s.rvol.toFixed(2),qty,shortable:!!a.data?.shortable,easyToBorrow:!!a.data?.easy_to_borrow}
     const fresh=bookFrom(journal.rows)
     if(fresh.open.size>=MAX_OPEN)entry.skipped='max-open'
-    else if(drawdown().halted)entry.skipped='drawdown-halt'
+    else if(drawdown(date,journal.rows).halted)entry.skipped='drawdown-halt'
     else if(qty<1)entry.skipped='size'
     journal.add(entry)
     if(entry.skipped)continue
