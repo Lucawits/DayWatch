@@ -139,7 +139,8 @@ node research/forward/forward.mjs run
 ## Results to date (2026-12-20)
 
 Every round below was pre-registered and judged once on data its selection never used. None has shown a
-reliable edge after costs.
+reliable edge after costs. One published day-trading signal (ORB on Stocks in Play) is real before costs out of
+sample, but its margin is smaller than any retail execution cost.
 
 | Study | Data | Result |
 |---|---|---|
@@ -148,6 +149,10 @@ reliable edge after costs.
 | [Round 1: 23 long rules](search/PLAN.md) | 2025 dev/val, 2026 holdout | No rule qualified. |
 | [Round 2: fade-15-60 short](search/PLAN.md) | same | Holdout FAIL: 5% halt in January 2026. |
 | [Round 3: 38 open-to-close rules](daily/PLAN.md) | SIP 2016–2026, delisted stocks included | gapfade-40 selected; holdout FAIL: +$18,859 at base costs, −$2,347 with doubled slippage, CI includes zero, 39% drawdown. Quoted spreads at 09:31 (median 0.53%) are below the cost assumption. |
+| [Round 3 walk-forward](daily/WALKFORWARD.md) | SIP 2017–2026, each year chosen from earlier years only | +$5,783 at base costs, −$15,440 stressed, CI includes zero, 52% drawdown. With measured spreads: +$13,252 at a $0.02 locate fee, −$408 at $0.05. |
+| [Open-source overlays](daily/OPENSOURCE.md) | same walk-forward | None of five features (volatility sizing, take-profit and others) makes it reliably profitable; best +$4,794 base, −$5,051 stressed. |
+| [Intraday momentum](intraday-momentum/PLAN.md) (Gao et al. 2018) | SPY, QQQ, IWM 2016–2026 | FAIL: SPY −$10,518, 0 of 11 years positive; the effect is absent before costs. |
+| [5-minute ORB on Stocks in Play](orb/PLAN.md) (Zarattini, Barbon & Aziz 2024) | SIP 2023 check, 2024–2026 out of sample, trade prints for ambiguous entry minutes | FAIL after costs: **+$127,046 gross** (every year positive) but −$237,601 at base costs; break-even is 2.7 bp a side. The pre-registered worst-case entry-minute rule (v1) showed a gross loss; resolving those minutes from SIP prints (amendment 1, post hoc) reversed it. |
 
 All SIP history (2016–2026) is now used. Further evidence can only come from the live paper tests in
 [paper/](paper/): [fade-15-60](paper/PLAN.md) and [gapfade-40](paper/GAP-PLAN.md), 20 sessions each from

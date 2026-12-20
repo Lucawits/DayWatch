@@ -70,3 +70,23 @@ worst-case guess about the entry minute with what the consolidated tape recorded
 
 What this cannot fix: stops and entries are still assumed to fill at their level plus slippage, and one print's order
 among many in the same millisecond is taken as reported.
+
+## Result with amendment 1 (run once, 2026-12-20): FAIL after costs; the edge before costs is real but too thin
+
+`results-ticks.json`. The prints matched the minute bar's high and low in every fetched minute but one (left
+unresolved, worst case). Of 2,074 ambiguous 2023 entry minutes (gross), 1,181 were clear and 892 really stopped.
+
+| | Trades | Gross | Base costs | Stress ×3 |
+|---|---|---|---|---|
+| 2023 (implementation check) | 4,065 | **+$22,385** | −$87,251 | — |
+| 2024–2026 out of sample | 11,775 | **+$127,046** (2024 +$89,688, 2025 +$15,239, 2026 +$22,119; drawdown 14%) | −$237,601 (CI −$337,398 to −$131,140; drawdown 215%) | −$840,092 |
+
+All five pass conditions fail. Before costs the published signal holds up out of sample, in every year, on a
+$100,000 book. After costs it loses heavily: the average trade is $19,952 of stock (735 shares) and makes $10.79
+gross, so break-even is **2.7 bp, about $0.0073 a share, per side, all-in**. Commission alone is assumed at
+$0.005 a share, and a stop order on a stock in play at the open slips more than the remaining fraction of a cent.
+The paper's figure rests on a commission of about $0.0035 a share and no slippage, which is where the difference
+lies. Base slippage also raises the stop-out count (3,520 vs 2,988 gross), because a worse entry puts the stop closer.
+
+Not done, on purpose: no cheaper execution model, smaller universe or other variant is tried on 2024–2026, because
+it has now been seen; a variant judged on it would be selected on its own test.
