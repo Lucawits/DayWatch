@@ -52,10 +52,94 @@ export function simulate(bars,j,hold,day,{stressMult=1}={}){
   return {qty,buy:+buy.toFixed(4),sell:+sell.toFixed(4),entryTs,exitTs,fee:money(fee),gross:money(qty*(px-entryBar.o)),pnl:money(qty*(sell-buy)-fee)}
 }
 
+// ---- round 2: short the spike -------------------------------------------------------------------
+export function shortRules(){
+  const out=[]
+  for(const x of [.06,.10,.15])for(const hold of [30,60])out.push({id:`fade-${x*100}-${hold}`,x,hold,lastEntry:null,signal:s=>s.r30>=x&&s.rvol>=3})
+  out.push({id:'random-short',hold:60,lastEntry:null,benchmark:true,signal:s=>hash(s.k+s.date+s.j)<.004})
+  return out
+}
+const shortCosts=new CostModel({borrowFeeAnnual:1})
+export function simulateShort(bars,j,hold,day,{stressMult=1,locate=0}={}){
+  const n=bars.length,e=j+1,entryBar=bars[e]
+  if(!entryBar)return null
+  const vol30=bars.slice(j-5,j+1).reduce((a,b)=>a+b.v,0)
+  const sellPx=entryBar.o-stressMult*slip(entryBar.o)
+  const qty=Math.floor(Math.min(1000/entryBar.o,.01*vol30))
+  if(qty<1||sellPx<=0)return null
+  let px,exitTs
+  const target=e+hold/5
+  let x=target;while(x<n&&!bars[x])x++
+  if(x>=n){const last=bars.findLast(b=>b);px=last.c;exitTs=day.close}else{px=bars[x].o;exitTs=day.open+x*STEP}
+  const buyPx=px+stressMult*slip(px)
+  const entryTs=day.open+e*STEP
+  const fee=shortCosts.fees('sell',qty,sellPx,entryTs)+shortCosts.fees('buy',qty,buyPx,exitTs)+shortCosts.borrow(qty*sellPx,exitTs-entryTs)+locate*qty
+  return {qty,buy:+buyPx.toFixed(4),sell:+sellPx.toFixed(4),entryTs,exitTs,fee:money(fee),gross:money(qty*(entryBar.o-px)),pnl:money(qty*(sellPx-buyPx)-fee)}
+}
+export function round2(){
+  const trades={},rs=shortRules()
+  scan(monthsBetween(DEV[0],VAL[1]),{from:DEV[0],to:VAL[1],universe:universe(),rs,onSignal:(r,{k,day,j,bars})=>{
+    const t=simulateShort(bars,j,r.hold,day);if(!t)return
+    ;(trades[r.id]??=[]).push({date:day.date,k,j,...t,stress:simulateShort(bars,j,r.hold,day,{stressMult:3})?.pnl??0,
+      locate:simulateShort(bars,j,r.hold,day,{locate:.02})?.pnl??0,both:simulateShort(bars,j,r.hold,day,{stressMult:3,locate:.02})?.pnl??0})
+  }})
+  const table=rs.map(r=>{
+    const all=trades[r.id]??[],y=summary(all),h1=summary(all.filter(t=>t.date<=DEV[1])),h2=summary(all.filter(t=>t.date>=VAL[0]))
+    const locate=money(all.reduce((a,t)=>a+t.locate,0)),both=money(all.reduce((a,t)=>a+t.both,0))
+    const qualified=!r.benchmark&&y.trades>=200&&h1.net>0&&h2.net>0&&y.withoutTop5>0&&locate>0
+    return {id:r.id,benchmark:!!r.benchmark,year:y,h1:h1.net,h2:h2.net,locate,both,qualified}
+  })
+  const q=table.filter(t=>t.qualified).sort((a,b)=>b.year.perTrade-a.year.perTrade||b.year.trades-a.year.trades)
+  const chosen=q[0]?.id??null
+  const out={generated:new Date().toISOString(),plan:'research/search/PLAN.md#round-2-december-20-2026-short-the-spike',chosen,
+    frozenSha256:chosen?crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))+chosen).digest('hex'):null,table}
+  fs.writeFileSync(new URL('round2-selection.json',here),JSON.stringify(out,null,1)+'\n')
+  return out
+}
+
+// Portfolio holdout of the frozen round-2 rule: $10,000, $1,000 per trade, at most 5 open, halt at 5% drawdown.
+export function holdout(){
+  const sel=JSON.parse(fs.readFileSync(new URL('round2-selection.json',here),'utf8'))
+  if(!sel.chosen)throw Error('No rule was chosen; the plan forbids a holdout run')
+  const sha=crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))+sel.chosen).digest('hex')
+  if(sha!==sel.frozenSha256)throw Error('Code changed after the rule was frozen')
+  const rule=shortRules().find(r=>r.id===sel.chosen),bench=shortRules().find(r=>r.benchmark)
+  const books={main:[],stress:[],locate:[],both:[],random:[]}
+  // December 2025 supplies the volume history; trading starts 2026-01-02.
+  scan(monthsBetween('2025-12-01',HOLD[1]),{from:HOLD[0],to:HOLD[1],universe:universe(),rs:[rule,bench],onSignal:(r,{k,day,j,bars})=>{
+    const mk=o=>{const t=simulateShort(bars,j,r.hold,day,o);return t&&{date:day.date,k,...t}}
+    if(r.benchmark){const t=mk();if(t)books.random.push(t);return}
+    for(const [b,o] of [['main',{}],['stress',{stressMult:3}],['locate',{locate:.02}],['both',{stressMult:3,locate:.02}]]){const t=mk(o);if(t)books[b].push(t)}
+  }})
+  const portfolio=trades=>{
+    trades=[...trades].sort((a,b)=>a.entryTs-b.entryTs||a.k.localeCompare(b.k))
+    let cash=10000,peak=cash,dd=0,halt=null;const open=[],taken=[]
+    for(const t of trades){
+      for(let i=open.length-1;i>=0;i--)if(open[i].exitTs<=t.entryTs){cash=money(cash+open[i].pnl);open.splice(i,1)}
+      peak=Math.max(peak,cash);dd=Math.max(dd,1-cash/peak)
+      if(dd>=.05){halt='Drawdown on '+t.date;break}
+      if(open.length>=5)continue
+      open.push(t);taken.push(t)
+    }
+    if(!halt)for(const o of open)cash=money(cash+o.pnl)
+    return {taken,net:money(cash-10000),dd,halt}
+  }
+  const res=Object.fromEntries(Object.entries(books).map(([b,ts])=>[b,portfolio(ts)]))
+  const m=res.main,s=summary(m.taken.map(t=>({...t,stress:0})))
+  const quarters={};for(const t of m.taken){const q=t.date.slice(0,4)+'Q'+Math.ceil(+t.date.slice(5,7)/3);quarters[q]=money((quarters[q]||0)+t.pnl)}
+  const criteria={trades:m.taken.length>=100,net:m.net>0,withoutTop5:s.withoutTop5>0,stress:res.stress.net>0,beatsRandom:m.net>res.random.net,
+    bootstrap:!!s.ci95&&s.ci95[0]>0,noHalt:!m.halt,quarters:Object.values(quarters).filter(v=>v>0).length>=2,locateAndStress:res.both.net>0}
+  const out={rule:sel.chosen,frozenSha256:sel.frozenSha256,period:HOLD,verdict:Object.values(criteria).every(Boolean)?'PASS':'FAIL',criteria,
+    main:{trades:m.taken.length,net:m.net,maxDrawdown:+m.dd.toFixed(4),halt:m.halt,...s},quarters,
+    stress:{net:res.stress.net,halt:res.stress.halt},locate:{net:res.locate.net,halt:res.locate.halt},both:{net:res.both.net,halt:res.both.halt},random:{net:res.random.net,halt:res.random.halt}}
+  fs.writeFileSync(new URL('round2-holdout.json',here),JSON.stringify(out,null,1)+'\n')
+  return out
+}
+
 // ---- scan sessions -------------------------------------------------------------------------------
 // onSignal(rule, ctx) is called for the first signal of each rule per stock per session.
-export function scan(months,{from,to,universe,onSignal,onDay=()=>{}}){
-  const rs=rules(),hist=new Map() // k -> Map(j -> last ten 30-minute volumes)
+export function scan(months,{from,to,universe,onSignal,onDay=()=>{},rs=rules()}){
+  const hist=new Map() // k -> Map(j -> last ten 30-minute volumes)
   for(const month of months){
     const raw=JSON.parse(fs.readFileSync(new URL(month+'.json',cache),'utf8'))
     const days=tradingDays(month+'-01',month+'-31').filter(d=>d.date.startsWith(month))
@@ -143,5 +227,12 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     const out=search()
     console.table(Object.fromEntries(out.table.map(t=>[t.id,{devN:t.dev.trades,devNet:t.dev.net,devPer:t.dev.perTrade,valN:t.val.trades,valNet:t.val.net,valPer:t.val.perTrade,valNoTop5:t.val.withoutTop5,valStress:t.val.stress,ok:t.qualified}])))
     console.log('chosen:',out.chosen??'NONE — no rule qualifies; the search stops here')
-  }else console.log('Use: search | holdout')
+  }else if(cmd==='round2'){
+    const out=round2()
+    console.table(Object.fromEntries(out.table.map(t=>[t.id,{n:t.year.trades,net:t.year.net,per:t.year.perTrade,h1:t.h1,h2:t.h2,noTop5:t.year.withoutTop5,locate:t.locate,stressLocate:t.both,ok:t.qualified}])))
+    console.log('chosen:',out.chosen??'NONE — no rule qualifies; the search stops here')
+  }else if(cmd==='holdout'){
+    const out=holdout()
+    console.log(JSON.stringify(out,null,1))
+  }else console.log('Use: search | round2 | holdout')
 }

@@ -1,0 +1,169 @@
+{
+ "generated": "2026-12-20T02:02:18.292Z",
+ "plan": "research/search/PLAN.md#round-2-december-20-2026-short-the-spike",
+ "chosen": "fade-15-60",
+ "frozenSha256": "4ea74aa676c4a1c4b67ab8b58bb3c160bac50955f593195751f15125b6f22af4",
+ "table": [
+  {
+   "id": "fade-6-30",
+   "benchmark": false,
+   "year": {
+    "trades": 4226,
+    "net": -20986.55,
+    "perTrade": -4.97,
+    "win": 0.474,
+    "withoutTop5": -22837.27,
+    "fees": 21824.01,
+    "stress": -42135.34,
+    "ci95": [
+     -33879.65,
+     -8678.33
+    ],
+    "days": 240
+   },
+   "h1": -9959.1,
+   "h2": -11027.45,
+   "locate": -63275.74,
+   "both": -84424.53,
+   "qualified": false
+  },
+  {
+   "id": "fade-6-60",
+   "benchmark": false,
+   "year": {
+    "trades": 4226,
+    "net": -14037.57,
+    "perTrade": -3.32,
+    "win": 0.499,
+    "withoutTop5": -16209.2,
+    "fees": 22075.55,
+    "stress": -35186.47,
+    "ci95": [
+     -30643.95,
+     781.42
+    ],
+    "days": 240
+   },
+   "h1": -8193.46,
+   "h2": -5844.11,
+   "locate": -56326.78,
+   "both": -77475.67,
+   "qualified": false
+  },
+  {
+   "id": "fade-10-30",
+   "benchmark": false,
+   "year": {
+    "trades": 1820,
+    "net": -2775.39,
+    "perTrade": -1.52,
+    "win": 0.53,
+    "withoutTop5": -4626.11,
+    "fees": 9753.73,
+    "stress": -12234.94,
+    "ci95": [
+     -11568.51,
+     5850.83
+    ],
+    "days": 239
+   },
+   "h1": 1220.93,
+   "h2": -3996.32,
+   "locate": -21688.68,
+   "both": -31148.24,
+   "qualified": false
+  },
+  {
+   "id": "fade-10-60",
+   "benchmark": false,
+   "year": {
+    "trades": 1820,
+    "net": 3161.86,
+    "perTrade": 1.74,
+    "win": 0.554,
+    "withoutTop5": 1131.23,
+    "fees": 9862.29,
+    "stress": -6297.85,
+    "ci95": [
+     -7095.84,
+     13053.39
+    ],
+    "days": 239
+   },
+   "h1": 1632.15,
+   "h2": 1529.71,
+   "locate": -15751.43,
+   "both": -25211.16,
+   "qualified": false
+  },
+  {
+   "id": "fade-15-30",
+   "benchmark": false,
+   "year": {
+    "trades": 848,
+    "net": 4134.15,
+    "perTrade": 4.88,
+    "win": 0.577,
+    "withoutTop5": 2270.53,
+    "fees": 4724.67,
+    "stress": -451.52,
+    "ci95": [
+     -3741.53,
+     12118.41
+    ],
+    "days": 229
+   },
+   "h1": 3341.28,
+   "h2": 792.87,
+   "locate": -5033.28,
+   "both": -9618.95,
+   "qualified": false
+  },
+  {
+   "id": "fade-15-60",
+   "benchmark": false,
+   "year": {
+    "trades": 848,
+    "net": 11721.28,
+    "perTrade": 13.82,
+    "win": 0.604,
+    "withoutTop5": 9846.85,
+    "fees": 4775.44,
+    "stress": 7135.46,
+    "ci95": [
+     2558.06,
+     20764.22
+    ],
+    "days": 229
+   },
+   "h1": 6333.09,
+   "h2": 5388.19,
+   "locate": 2553.86,
+   "both": -2031.98,
+   "qualified": true
+  },
+  {
+   "id": "random-short",
+   "benchmark": true,
+   "year": {
+    "trades": 5616,
+    "net": -31652.59,
+    "perTrade": -5.64,
+    "win": 0.316,
+    "withoutTop5": -33364.41,
+    "fees": 23625.55,
+    "stress": -54141.47,
+    "ci95": [
+     -36389.09,
+     -26865.09
+    ],
+    "days": 240
+   },
+   "h1": -13050.75,
+   "h2": -18601.84,
+   "locate": -76628.15,
+   "both": -99117.03,
+   "qualified": false
+  }
+ ]
+}
