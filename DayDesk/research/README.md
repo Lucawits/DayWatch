@@ -140,7 +140,8 @@ node research/forward/forward.mjs run
 
 Every round below was pre-registered and judged once on data its selection never used. None has shown a
 reliable edge after costs. One published day-trading signal (ORB on Stocks in Play) is real before costs out of
-sample, but its margin is smaller than any retail execution cost.
+sample, but its margin is smaller than any retail execution cost. Round 4 made money in its holdout but lost in
+validation, and its profit sits in stocks a retail broker will not lend.
 
 | Study | Data | Result |
 |---|---|---|
@@ -153,6 +154,7 @@ sample, but its margin is smaller than any retail execution cost.
 | [Open-source overlays](daily/OPENSOURCE.md) | same walk-forward | None of five features (volatility sizing, take-profit and others) makes it reliably profitable; best +$4,794 base, −$5,051 stressed. |
 | [Intraday momentum](intraday-momentum/PLAN.md) (Gao et al. 2018) | SPY, QQQ, IWM 2016–2026 | FAIL: SPY −$10,518, 0 of 11 years positive; the effect is absent before costs. |
 | [5-minute ORB on Stocks in Play](orb/PLAN.md) (Zarattini, Barbon & Aziz 2024) | SIP 2023 check, 2024–2026 out of sample, trade prints for ambiguous entry minutes | FAIL after costs: **+$127,046 gross** (every year positive) but −$237,601 at base costs; break-even is 2.7 bp a side. The pre-registered worst-case entry-minute rule (v1) showed a gross loss; resolving those minutes from SIP prints (amendment 1, post hoc) reversed it. |
+| [Round 4: short attention stocks in the auctions](auction/PLAN.md) (Berkman et al. 2012) | SIP 2016–2020 dev, 2021–2022 validation, 2023–2026 holdout, measured auction prints | FAIL: validation −$7,014; holdout +$252,526 (CI above zero, +$138,747 stressed). Post hoc: the holdout profit is all in stocks Alpaca marks not shortable today (+$240,097); easy-to-borrow shorts lost −$15,637. Not tradeable as tested. |
 
 All SIP history (2016–2026) is now used. Further evidence can only come from the live paper tests in
 [paper/](paper/): [fade-15-60](paper/PLAN.md) and [gapfade-40](paper/GAP-PLAN.md), 20 sessions each from

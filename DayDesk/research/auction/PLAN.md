@@ -60,3 +60,45 @@ brokers would cut costs; the $0.005/share assumption is kept. No order is placed
 All 32 rules were positive after costs. Chosen: **v2-x0-vr-n10-p5** (prior-day volume ≥ 2× its 20-day mean, prior
 day up, price ≥ $5, the 10 highest volume ratios): +$143,972 over five years, daily Sharpe 1.13, worst drawdown
 18%. This is a selection on the data it is measured on; only the validation and holdout below count.
+
+## Result as pre-registered (run once, 2026-12-20): FAIL
+
+The validation condition failed; the holdout passed all five of its own conditions. Figures are for a $100,000
+book, $10,000 per short, SPY hedge, base costs unless stated ([results/test.json](results/test.json)).
+
+| | Validation 2021–2022 | Holdout 2023–2026 |
+|---|---|---|
+| Net at base costs | **−$7,014** (2021 +$65,375, 2022 −$72,389) | **+$252,526** (2023 +$49,234, 2024 +$93,901, 2025 +$110,834, 2026 −$1,443) |
+| Day-clustered 95% CI | −$152,805 to +$131,140 | +$97,947 to +$407,910 |
+| Stress costs | −$62,973 | +$138,747 (2026 −$29,895) |
+| Worst drawdown | 49% | 13% |
+| Daily Sharpe / weeks positive | −0.07 / 51% of 104 | 1.59 / 58% of 207 |
+| Shorts | 4,685 | 9,546 |
+| Net without the best 1% of shorts | −$150,629 | −$98,822 |
+
+Pass flags: validation net > 0 **no**; holdout net > 0 yes; stress > 0 yes; CI above 0 yes; ≥3 of 4 years yes;
+drawdown < 25% yes. Overall **FAIL**.
+
+Auction prints: 14,214 of 14,231 entries used a measured opening-auction print (17 fell back to the daily open
+less 5 bp). The print averaged 2.3 bp below Alpaca's daily open (median 0), in line with the development
+calibration.
+
+## Post hoc diagnostic: could the shorts have been borrowed? (not part of the test)
+
+Written after the run ([borrow.mjs](borrow.mjs), [results/borrow.json](results/borrow.json)); it changes no rule.
+Alpaca's asset flags as of 2026-12-20, not on each trade day, which is the only borrow information available:
+
+| Short P&L by today's flag | Validation | Holdout |
+|---|---|---|
+| Easy to borrow (Alpaca lets you short) | 3,743 shorts, −$17,708 | 8,667 shorts, **−$15,637** |
+| Not shortable at Alpaca | 593 shorts, +$12,518 | 842 shorts, **+$240,097** |
+| Inactive (delisted) | 349 shorts, −$4,876 | 37 shorts, +$12,267 |
+
+The holdout profit comes from the 9% of shorts in stocks that cannot be shorted at Alpaca today; on the stocks it
+could short, the rule lost money in both periods. Entry price tells the same story: $5–10 stocks made +$148,918
+of the holdout's +$236,728 short P&L. This is consistent with the limits-to-arbitrage explanation: the
+mispricing persists where short sellers cannot easily trade. The flags are today's, so some of these names may
+have been borrowable on the day, but a retail account cannot rely on it, and the per-share locate fees such names
+carry, even for a day trade, were not in the cost model. As tested, the edge is not one a retail account could take.
+
+Filtering the rule to easy-to-borrow names would be a new rule chosen on used data, and it loses money anyway.

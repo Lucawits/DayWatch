@@ -1,0 +1,76 @@
+{
+ "note": "post hoc diagnostic; asset flags as of 2026-12-20, not historical",
+ "rule": "v2-x0-vr-n10-p5",
+ "validation": {
+  "shortsNet": -10065.33,
+  "spyHedgeNet": 3051.72,
+  "byBorrowFlag": {
+   "easy to borrow now": {
+    "shorts": 3743,
+    "net": -17707.62
+   },
+   "not shortable now": {
+    "shorts": 593,
+    "net": 12518.44
+   },
+   "inactive now": {
+    "shorts": 349,
+    "net": -4876.15
+   }
+  },
+  "byEntryPrice": {
+   "$5-10": {
+    "shorts": 486,
+    "net": -33821.06
+   },
+   "$20-50": {
+    "shorts": 1419,
+    "net": -5089.91
+   },
+   "$10-20": {
+    "shorts": 740,
+    "net": 30021.64
+   },
+   "$50+": {
+    "shorts": 2040,
+    "net": -1176
+   }
+  }
+ },
+ "holdout": {
+  "shortsNet": 236727.96,
+  "spyHedgeNet": 15798.52,
+  "byBorrowFlag": {
+   "easy to borrow now": {
+    "shorts": 8667,
+    "net": -15636.51
+   },
+   "not shortable now": {
+    "shorts": 842,
+    "net": 240097.43
+   },
+   "inactive now": {
+    "shorts": 37,
+    "net": 12267.04
+   }
+  },
+  "byEntryPrice": {
+   "$5-10": {
+    "shorts": 1050,
+    "net": 148918.37
+   },
+   "$20-50": {
+    "shorts": 2706,
+    "net": 41851.77
+   },
+   "$10-20": {
+    "shorts": 1486,
+    "net": 20665.66
+   },
+   "$50+": {
+    "shorts": 4304,
+    "net": 25292.16
+   }
+  }
+ }
+}

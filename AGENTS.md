@@ -7,7 +7,9 @@ When the user resumes the research, begin with the prompt above. This handoff is
 Status on 2026-12-20: config 88 and three pre-registered search rounds failed their holdouts; all Alpaca SIP
 history (2016–2026) has been used. Two published strategies were also tested out of sample: intraday momentum
 fails before costs; 5-minute ORB on Stocks in Play makes +$127k gross on 2024–2026 but loses after costs
-(break-even 2.7 bp a side). See the results table in [DayDesk/research/README.md](DayDesk/research/README.md).
+(break-even 2.7 bp a side). Round 4 (short attention stocks in the opening auction, cover in the closing auction)
+failed validation (−$7k) and made +$253k in its 2023–2026 holdout, but all of that profit is in stocks Alpaca
+does not let you short; easy-to-borrow shorts lost money. See the results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests in DayDesk/research/paper (fade-15-60 per PLAN.md, gapfade-40 per
 GAP-PLAN.md), 20 sessions from 2026-12-21: reconcile each session after the close and commit the results. Do not
 re-select rules on data that has already been used. Report failed tests and uncertainty.
