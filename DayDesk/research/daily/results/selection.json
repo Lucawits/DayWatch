@@ -1,0 +1,2708 @@
+{
+ "frozenAt": "2026-12-20T03:15:00.609Z",
+ "sha256": "663b95efe070de986681576068ebd107dffcf97d8d25557851e954ea189c38f4",
+ "chosen": "gapfade-40",
+ "qualifiers": [
+  "gapfade-40"
+ ],
+ "bench": {
+  "long": {
+   "dev": {
+    "n": 6144,
+    "net": -99232.61,
+    "perTrade": -16.15,
+    "years": {
+     "2016": -16090.58,
+     "2017": -18637.09,
+     "2018": -21688.26,
+     "2019": -19513.47,
+     "2020": -23303.21
+    },
+    "dd": 9.8568,
+    "stops": 0,
+    "withoutTop5": -100608.23
+   },
+   "devStress": {
+    "n": 6144,
+    "net": -176094.7,
+    "perTrade": -28.66,
+    "years": {
+     "2016": -30515.54,
+     "2017": -34209.02,
+     "2018": -37227.92,
+     "2019": -35111.04,
+     "2020": -39031.18
+    },
+    "dd": 17.6095,
+    "stops": 0,
+    "withoutTop5": -177400.58
+   },
+   "val": {
+    "n": 2485,
+    "net": -40340.64,
+    "perTrade": -16.23,
+    "years": {
+     "2021": -17268.49,
+     "2022": -23072.15
+    },
+    "dd": 4.0368,
+    "stops": 0,
+    "withoutTop5": -41600.12
+   },
+   "valStress": {
+    "n": 2485,
+    "net": -71462.1,
+    "perTrade": -28.76,
+    "years": {
+     "2021": -32902,
+     "2022": -38560.1
+    },
+    "dd": 7.1491,
+    "stops": 0,
+    "withoutTop5": -72650.89
+   }
+  },
+  "short": {
+   "dev": {
+    "n": 6144,
+    "net": -128493.22,
+    "perTrade": -20.91,
+    "years": {
+     "2016": -25083.31,
+     "2017": -27416.93,
+     "2018": -24172.71,
+     "2019": -26214.09,
+     "2020": -25606.18
+    },
+    "dd": 12.8363,
+    "stops": 0,
+    "withoutTop5": -130281.72
+   },
+   "devStress": {
+    "n": 6144,
+    "net": -237358.63,
+    "perTrade": -38.63,
+    "years": {
+     "2016": -44683.71,
+     "2017": -49410.14,
+     "2018": -46099.69,
+     "2019": -48075.69,
+     "2020": -49089.4
+    },
+    "dd": 23.7359,
+    "stops": 0,
+    "withoutTop5": -239074.96
+   },
+   "val": {
+    "n": 2485,
+    "net": -54534.78,
+    "perTrade": -21.95,
+    "years": {
+     "2021": -30296.89,
+     "2022": -24237.89
+    },
+    "dd": 5.4535,
+    "stops": 0,
+    "withoutTop5": -55374.26
+   },
+   "valStress": {
+    "n": 2485,
+    "net": -99995.54,
+    "perTrade": -40.24,
+    "years": {
+     "2021": -53072.99,
+     "2022": -46922.55
+    },
+    "dd": 9.9996,
+    "stops": 0,
+    "withoutTop5": -100759.12
+   }
+  }
+ },
+ "table": [
+  {
+   "id": "gapfade-10",
+   "dev": {
+    "n": 2360,
+    "net": -2318.5,
+    "perTrade": -0.98,
+    "years": {
+     "2016": -1115.06,
+     "2017": 5003.78,
+     "2018": 5041.45,
+     "2019": -971.43,
+     "2020": -10277.24
+    },
+    "dd": 0.6759,
+    "stops": 0,
+    "withoutTop5": -5186.08
+   },
+   "devStress": {
+    "n": 2360,
+    "net": -54092.97,
+    "perTrade": -22.92,
+    "years": {
+     "2016": -6617.26,
+     "2017": -2024.4,
+     "2018": -3412.14,
+     "2019": -8951.28,
+     "2020": -33087.89
+    },
+    "dd": 5.3639,
+    "stops": 0,
+    "withoutTop5": -56869.86
+   },
+   "val": {
+    "n": 1378,
+    "net": -3507.02,
+    "perTrade": -2.55,
+    "years": {
+     "2021": 6158.03,
+     "2022": -9665.05
+    },
+    "dd": 0.6911,
+    "stops": 0,
+    "withoutTop5": -5707.91
+   },
+   "valStress": {
+    "n": 1378,
+    "net": -31813.98,
+    "perTrade": -23.09,
+    "years": {
+     "2021": -9638.23,
+     "2022": -22175.75
+    },
+    "dd": 3.1948,
+    "stops": 0,
+    "withoutTop5": -33943.08
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapfade-10-s",
+   "dev": {
+    "n": 2360,
+    "net": -17476.91,
+    "perTrade": -7.41,
+    "years": {
+     "2016": -1916.43,
+     "2017": 2048.54,
+     "2018": -827.67,
+     "2019": -2684.62,
+     "2020": -14096.73
+    },
+    "dd": 1.5637,
+    "stops": 308,
+    "withoutTop5": -20285.85
+   },
+   "devStress": {
+    "n": 2360,
+    "net": -69310.88,
+    "perTrade": -29.37,
+    "years": {
+     "2016": -7423.13,
+     "2017": -4992.1,
+     "2018": -9308.01,
+     "2019": -10672.33,
+     "2020": -36915.31
+    },
+    "dd": 6.8596,
+    "stops": 308,
+    "withoutTop5": -72007.03
+   },
+   "val": {
+    "n": 1378,
+    "net": -11436.47,
+    "perTrade": -8.3,
+    "years": {
+     "2021": -3612.18,
+     "2022": -7824.29
+    },
+    "dd": 1.1467,
+    "stops": 200,
+    "withoutTop5": -13622.54
+   },
+   "valStress": {
+    "n": 1378,
+    "net": -39780.97,
+    "perTrade": -28.87,
+    "years": {
+     "2021": -19454.69,
+     "2022": -20326.28
+    },
+    "dd": 3.9785,
+    "stops": 200,
+    "withoutTop5": -41887.47
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapfade-20",
+   "dev": {
+    "n": 916,
+    "net": 15696.65,
+    "perTrade": 17.14,
+    "years": {
+     "2016": -646.62,
+     "2017": 5370.02,
+     "2018": 5816.78,
+     "2019": 2015.73,
+     "2020": 3140.74
+    },
+    "dd": 0.2218,
+    "stops": 0,
+    "withoutTop5": 12847.41
+   },
+   "devStress": {
+    "n": 916,
+    "net": -4680.99,
+    "perTrade": -5.11,
+    "years": {
+     "2016": -1900.11,
+     "2017": 3041.12,
+     "2018": 3199.2,
+     "2019": -443.3,
+     "2020": -8577.9
+    },
+    "dd": 0.6867,
+    "stops": 0,
+    "withoutTop5": -7457.88
+   },
+   "val": {
+    "n": 590,
+    "net": 4893.6,
+    "perTrade": 8.29,
+    "years": {
+     "2021": 8627.31,
+     "2022": -3733.71
+    },
+    "dd": 0.4004,
+    "stops": 0,
+    "withoutTop5": 2776.18
+   },
+   "valStress": {
+    "n": 590,
+    "net": -7208.07,
+    "perTrade": -12.22,
+    "years": {
+     "2021": 710.53,
+     "2022": -7918.6
+    },
+    "dd": 0.8646,
+    "stops": 0,
+    "withoutTop5": -9236.71
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": true,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapfade-20-s",
+   "dev": {
+    "n": 916,
+    "net": 3620.27,
+    "perTrade": 3.95,
+    "years": {
+     "2016": -599.93,
+     "2017": 2867.41,
+     "2018": 1812.34,
+     "2019": 42.05,
+     "2020": -501.6
+    },
+    "dd": 0.3819,
+    "stops": 188,
+    "withoutTop5": 883.91
+   },
+   "devStress": {
+    "n": 916,
+    "net": -16808.01,
+    "perTrade": -18.35,
+    "years": {
+     "2016": -1853.71,
+     "2017": 526.59,
+     "2018": -822.78,
+     "2019": -2425.81,
+     "2020": -12232.3
+    },
+    "dd": 1.6075,
+    "stops": 188,
+    "withoutTop5": -19467.05
+   },
+   "val": {
+    "n": 590,
+    "net": 398.42,
+    "perTrade": 0.68,
+    "years": {
+     "2021": 1233.63,
+     "2022": -835.21
+    },
+    "dd": 0.3096,
+    "stops": 125,
+    "withoutTop5": -1688.6
+   },
+   "valStress": {
+    "n": 590,
+    "net": -11723.18,
+    "perTrade": -19.87,
+    "years": {
+     "2021": -6718.47,
+     "2022": -5004.71
+    },
+    "dd": 1.1723,
+    "stops": 125,
+    "withoutTop5": -13727.38
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": true,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapfade-40",
+   "dev": {
+    "n": 315,
+    "net": 9649.21,
+    "perTrade": 30.63,
+    "years": {
+     "2016": 32.61,
+     "2017": 1553.86,
+     "2018": 4254.46,
+     "2019": 3511.16,
+     "2020": 297.12
+    },
+    "dd": 0.1787,
+    "stops": 0,
+    "withoutTop5": 6957.79
+   },
+   "devStress": {
+    "n": 315,
+    "net": 2700.92,
+    "perTrade": 8.57,
+    "years": {
+     "2016": -184.9,
+     "2017": 947.61,
+     "2018": 3516.08,
+     "2019": 2781.77,
+     "2020": -4359.64
+    },
+    "dd": 0.3139,
+    "stops": 0,
+    "withoutTop5": 92.04
+   },
+   "val": {
+    "n": 196,
+    "net": 6747.1,
+    "perTrade": 34.42,
+    "years": {
+     "2021": 5979.67,
+     "2022": 767.43
+    },
+    "dd": 0.183,
+    "stops": 0,
+    "withoutTop5": 4783.85
+   },
+   "valStress": {
+    "n": 196,
+    "net": 3019.24,
+    "perTrade": 15.4,
+    "years": {
+     "2021": 3406.02,
+     "2022": -386.78
+    },
+    "dd": 0.2332,
+    "stops": 0,
+    "withoutTop5": 1144.66
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": true,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": true,
+    "valStress": true,
+    "all": true
+   }
+  },
+  {
+   "id": "gapfade-40-s",
+   "dev": {
+    "n": 315,
+    "net": 5024.03,
+    "perTrade": 15.95,
+    "years": {
+     "2016": 764.54,
+     "2017": 1505.24,
+     "2018": 1155.39,
+     "2019": 2070.57,
+     "2020": -471.71
+    },
+    "dd": 0.1848,
+    "stops": 88,
+    "withoutTop5": 2479.9
+   },
+   "devStress": {
+    "n": 315,
+    "net": -1941.29,
+    "perTrade": -6.16,
+    "years": {
+     "2016": 550.66,
+     "2017": 898.77,
+     "2018": 403.96,
+     "2019": 1334.01,
+     "2020": -5128.69
+    },
+    "dd": 0.394,
+    "stops": 88,
+    "withoutTop5": -4390.42
+   },
+   "val": {
+    "n": 196,
+    "net": 4343.75,
+    "perTrade": 22.16,
+    "years": {
+     "2021": 3856.36,
+     "2022": 487.39
+    },
+    "dd": 0.1642,
+    "stops": 53,
+    "withoutTop5": 2420.58
+   },
+   "valStress": {
+    "n": 196,
+    "net": 606.83,
+    "perTrade": 3.1,
+    "years": {
+     "2021": 1273.72,
+     "2022": -666.89
+    },
+    "dd": 0.239,
+    "stops": 53,
+    "withoutTop5": -1232.45
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": true,
+    "valStress": true,
+    "all": false
+   }
+  },
+  {
+   "id": "gapgo-10",
+   "dev": {
+    "n": 2360,
+    "net": -104284.56,
+    "perTrade": -44.19,
+    "years": {
+     "2016": -10283.8,
+     "2017": -19488.52,
+     "2018": -22456.14,
+     "2019": -15491.13,
+     "2020": -36564.97
+    },
+    "dd": 10.4081,
+    "stops": 0,
+    "withoutTop5": -114650.88
+   },
+   "devStress": {
+    "n": 2360,
+    "net": -134200.49,
+    "perTrade": -56.86,
+    "years": {
+     "2016": -13801.88,
+     "2017": -23601.59,
+     "2018": -27437.2,
+     "2019": -20179.58,
+     "2020": -49180.24
+    },
+    "dd": 13.42,
+    "stops": 0,
+    "withoutTop5": -144451.89
+   },
+   "val": {
+    "n": 1378,
+    "net": -54987.1,
+    "perTrade": -39.9,
+    "years": {
+     "2021": -38853.72,
+     "2022": -16133.38
+    },
+    "dd": 5.0002,
+    "stops": 0,
+    "withoutTop5": -63628.07
+   },
+   "valStress": {
+    "n": 1378,
+    "net": -72318.52,
+    "perTrade": -52.48,
+    "years": {
+     "2021": -48786.63,
+     "2022": -23531.89
+    },
+    "dd": 6.5756,
+    "stops": 0,
+    "withoutTop5": -80853.2
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapgo-10-s",
+   "dev": {
+    "n": 2360,
+    "net": -95306.59,
+    "perTrade": -40.38,
+    "years": {
+     "2016": -8517.01,
+     "2017": -17923.56,
+     "2018": -20397.64,
+     "2019": -12503.65,
+     "2020": -35964.73
+    },
+    "dd": 9.5307,
+    "stops": 660,
+    "withoutTop5": -105672.91
+   },
+   "devStress": {
+    "n": 2360,
+    "net": -125249.34,
+    "perTrade": -53.07,
+    "years": {
+     "2016": -12043.07,
+     "2017": -22043.29,
+     "2018": -25389.16,
+     "2019": -17206.88,
+     "2020": -48566.94
+    },
+    "dd": 12.5249,
+    "stops": 660,
+    "withoutTop5": -135500.74
+   },
+   "val": {
+    "n": 1378,
+    "net": -52610.89,
+    "perTrade": -38.18,
+    "years": {
+     "2021": -37657.75,
+     "2022": -14953.14
+    },
+    "dd": 4.7945,
+    "stops": 412,
+    "withoutTop5": -61116.2
+   },
+   "valStress": {
+    "n": 1378,
+    "net": -69952.71,
+    "perTrade": -50.76,
+    "years": {
+     "2021": -47595.36,
+     "2022": -22357.35
+    },
+    "dd": 6.3719,
+    "stops": 412,
+    "withoutTop5": -78352.45
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapgo-20",
+   "dev": {
+    "n": 916,
+    "net": -57600.61,
+    "perTrade": -62.88,
+    "years": {
+     "2016": -1946.07,
+     "2017": -10174.77,
+     "2018": -11208.64,
+     "2019": -7104.01,
+     "2020": -27167.12
+    },
+    "dd": 5.5381,
+    "stops": 0,
+    "withoutTop5": -64287.41
+   },
+   "devStress": {
+    "n": 916,
+    "net": -69148.32,
+    "perTrade": -75.49,
+    "years": {
+     "2016": -2722.71,
+     "2017": -11588.71,
+     "2018": -12776.35,
+     "2019": -8582.39,
+     "2020": -33478.16
+    },
+    "dd": 6.7061,
+    "stops": 0,
+    "withoutTop5": -75738.64
+   },
+   "val": {
+    "n": 590,
+    "net": -29915.19,
+    "perTrade": -50.7,
+    "years": {
+     "2021": -25024.74,
+     "2022": -4890.45
+    },
+    "dd": 2.7709,
+    "stops": 0,
+    "withoutTop5": -38556.16
+   },
+   "valStress": {
+    "n": 590,
+    "net": -37295.29,
+    "perTrade": -63.21,
+    "years": {
+     "2021": -30001.76,
+     "2022": -7293.53
+    },
+    "dd": 3.4421,
+    "stops": 0,
+    "withoutTop5": -45829.97
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapgo-20-s",
+   "dev": {
+    "n": 916,
+    "net": -50745.17,
+    "perTrade": -55.4,
+    "years": {
+     "2016": -796.26,
+     "2017": -8587.72,
+     "2018": -9478.99,
+     "2019": -5497.28,
+     "2020": -26384.92
+    },
+    "dd": 4.8037,
+    "stops": 433,
+    "withoutTop5": -57389.63
+   },
+   "devStress": {
+    "n": 916,
+    "net": -62315.06,
+    "perTrade": -68.03,
+    "years": {
+     "2016": -1578.73,
+     "2017": -10008.09,
+     "2018": -11055.83,
+     "2019": -6984.81,
+     "2020": -32687.6
+    },
+    "dd": 5.9788,
+    "stops": 433,
+    "withoutTop5": -68863.24
+   },
+   "val": {
+    "n": 590,
+    "net": -27878.68,
+    "perTrade": -47.25,
+    "years": {
+     "2021": -23038.66,
+     "2022": -4840.02
+    },
+    "dd": 2.5921,
+    "stops": 275,
+    "withoutTop5": -36158.61
+   },
+   "valStress": {
+    "n": 590,
+    "net": -35270.31,
+    "perTrade": -59.78,
+    "years": {
+     "2021": -28024.87,
+     "2022": -7245.44
+    },
+    "dd": 3.2643,
+    "stops": 275,
+    "withoutTop5": -43445.82
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapgo-40",
+   "dev": {
+    "n": 315,
+    "net": -23919.98,
+    "perTrade": -75.94,
+    "years": {
+     "2016": -485.14,
+     "2017": -2803.75,
+     "2018": -5775.81,
+     "2019": -5024.47,
+     "2020": -9830.81
+    },
+    "dd": 2.6015,
+    "stops": 0,
+    "withoutTop5": -30206.69
+   },
+   "devStress": {
+    "n": 315,
+    "net": -27877.09,
+    "perTrade": -88.5,
+    "years": {
+     "2016": -633.55,
+     "2017": -3179.64,
+     "2018": -6243.56,
+     "2019": -5455.6,
+     "2020": -12364.74
+    },
+    "dd": 2.9476,
+    "stops": 0,
+    "withoutTop5": -34069.35
+   },
+   "val": {
+    "n": 196,
+    "net": -14481.36,
+    "perTrade": -73.88,
+    "years": {
+     "2021": -11334.47,
+     "2022": -3146.89
+    },
+    "dd": 1.3933,
+    "stops": 0,
+    "withoutTop5": -21565.83
+   },
+   "valStress": {
+    "n": 196,
+    "net": -16886.53,
+    "perTrade": -86.16,
+    "years": {
+     "2021": -13048.32,
+     "2022": -3838.21
+    },
+    "dd": 1.6074,
+    "stops": 0,
+    "withoutTop5": -23872.55
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "gapgo-40-s",
+   "dev": {
+    "n": 315,
+    "net": -20976.27,
+    "perTrade": -66.59,
+    "years": {
+     "2016": -157.75,
+     "2017": -2152.58,
+     "2018": -4220.73,
+     "2019": -3799.85,
+     "2020": -10645.36
+    },
+    "dd": 2.1326,
+    "stops": 211,
+    "withoutTop5": -27201.33
+   },
+   "devStress": {
+    "n": 315,
+    "net": -24941.05,
+    "perTrade": -79.18,
+    "years": {
+     "2016": -307.66,
+     "2017": -2531.23,
+     "2018": -4695.79,
+     "2019": -4238.06,
+     "2020": -13168.31
+    },
+    "dd": 2.4884,
+    "stops": 211,
+    "withoutTop5": -31071.91
+   },
+   "val": {
+    "n": 196,
+    "net": -11833.63,
+    "perTrade": -60.38,
+    "years": {
+     "2021": -9309.21,
+     "2022": -2524.42
+    },
+    "dd": 1.1609,
+    "stops": 125,
+    "withoutTop5": -18086.79
+   },
+   "valStress": {
+    "n": 196,
+    "net": -14250.99,
+    "perTrade": -72.71,
+    "years": {
+     "2021": -11032.33,
+     "2022": -3218.66
+    },
+    "dd": 1.375,
+    "stops": 125,
+    "withoutTop5": -20409.92
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropbounce-10",
+   "dev": {
+    "n": 1966,
+    "net": -44016.89,
+    "perTrade": -22.39,
+    "years": {
+     "2016": -2488.3,
+     "2017": -9272.2,
+     "2018": -10449.42,
+     "2019": -12550.74,
+     "2020": -9256.23
+    },
+    "dd": 4.4397,
+    "stops": 0,
+    "withoutTop5": -47567.05
+   },
+   "devStress": {
+    "n": 1966,
+    "net": -69019.09,
+    "perTrade": -35.11,
+    "years": {
+     "2016": -5150.49,
+     "2017": -12955.24,
+     "2018": -14604.12,
+     "2019": -17234.96,
+     "2020": -19074.28
+    },
+    "dd": 6.9093,
+    "stops": 0,
+    "withoutTop5": -72486.53
+   },
+   "val": {
+    "n": 1225,
+    "net": -10362.78,
+    "perTrade": -8.46,
+    "years": {
+     "2021": -2372.88,
+     "2022": -7989.9
+    },
+    "dd": 1.2974,
+    "stops": 0,
+    "withoutTop5": -21149.94
+   },
+   "valStress": {
+    "n": 1225,
+    "net": -25883.94,
+    "perTrade": -21.13,
+    "years": {
+     "2021": -10263.55,
+     "2022": -15620.39
+    },
+    "dd": 2.8875,
+    "stops": 0,
+    "withoutTop5": -36554.25
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropbounce-10-s",
+   "dev": {
+    "n": 1966,
+    "net": -43698.33,
+    "perTrade": -22.23,
+    "years": {
+     "2016": -1926.59,
+     "2017": -7819.87,
+     "2018": -10883.46,
+     "2019": -11245.11,
+     "2020": -11823.3
+    },
+    "dd": 4.3739,
+    "stops": 368,
+    "withoutTop5": -47003.72
+   },
+   "devStress": {
+    "n": 1966,
+    "net": -68704.52,
+    "perTrade": -34.95,
+    "years": {
+     "2016": -4592.16,
+     "2017": -11507.42,
+     "2018": -15034.97,
+     "2019": -15936.88,
+     "2020": -21633.09
+    },
+    "dd": 6.8778,
+    "stops": 368,
+    "withoutTop5": -71928.47
+   },
+   "val": {
+    "n": 1225,
+    "net": -10902.56,
+    "perTrade": -8.9,
+    "years": {
+     "2021": -1722.14,
+     "2022": -9180.42
+    },
+    "dd": 1.0727,
+    "stops": 215,
+    "withoutTop5": -17805.35
+   },
+   "valStress": {
+    "n": 1225,
+    "net": -26417.5,
+    "perTrade": -21.57,
+    "years": {
+     "2021": -9615.87,
+     "2022": -16801.63
+    },
+    "dd": 2.6357,
+    "stops": 215,
+    "withoutTop5": -33222.9
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropbounce-20",
+   "dev": {
+    "n": 643,
+    "net": -18742.78,
+    "perTrade": -29.15,
+    "years": {
+     "2016": -1423.36,
+     "2017": -3777.09,
+     "2018": -4778.16,
+     "2019": -5671.41,
+     "2020": -3092.76
+    },
+    "dd": 1.843,
+    "stops": 0,
+    "withoutTop5": -22196.86
+   },
+   "devStress": {
+    "n": 643,
+    "net": -26955.27,
+    "perTrade": -41.92,
+    "years": {
+     "2016": -2492.76,
+     "2017": -5090.48,
+     "2018": -6078.69,
+     "2019": -7420.81,
+     "2020": -5872.53
+    },
+    "dd": 2.6946,
+    "stops": 0,
+    "withoutTop5": -30327.13
+   },
+   "val": {
+    "n": 353,
+    "net": -7222.85,
+    "perTrade": -20.46,
+    "years": {
+     "2021": -4912.51,
+     "2022": -2310.34
+    },
+    "dd": 1.0934,
+    "stops": 0,
+    "withoutTop5": -13268.71
+   },
+   "valStress": {
+    "n": 353,
+    "net": -11704.55,
+    "perTrade": -33.16,
+    "years": {
+     "2021": -7038.78,
+     "2022": -4665.77
+    },
+    "dd": 1.5232,
+    "stops": 0,
+    "withoutTop5": -17657.32
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropbounce-20-s",
+   "dev": {
+    "n": 643,
+    "net": -16998.56,
+    "perTrade": -26.44,
+    "years": {
+     "2016": -1286.01,
+     "2017": -3148.39,
+     "2018": -4600.28,
+     "2019": -4940.77,
+     "2020": -3023.11
+    },
+    "dd": 1.7103,
+    "stops": 165,
+    "withoutTop5": -20183.91
+   },
+   "devStress": {
+    "n": 643,
+    "net": -25221.79,
+    "perTrade": -39.23,
+    "years": {
+     "2016": -2356.86,
+     "2017": -4463.6,
+     "2018": -5900.65,
+     "2019": -6693.24,
+     "2020": -5807.44
+    },
+    "dd": 2.5214,
+    "stops": 165,
+    "withoutTop5": -28326.33
+   },
+   "val": {
+    "n": 353,
+    "net": -9542.28,
+    "perTrade": -27.03,
+    "years": {
+     "2021": -4662.06,
+     "2022": -4880.22
+    },
+    "dd": 0.96,
+    "stops": 98,
+    "withoutTop5": -11511.86
+   },
+   "valStress": {
+    "n": 353,
+    "net": -14010.8,
+    "perTrade": -39.69,
+    "years": {
+     "2021": -6789.63,
+     "2022": -7221.17
+    },
+    "dd": 1.3986,
+    "stops": 98,
+    "withoutTop5": -15907.72
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropbounce-30",
+   "dev": {
+    "n": 274,
+    "net": -8921.31,
+    "perTrade": -32.56,
+    "years": {
+     "2016": -970.4,
+     "2017": -172.47,
+     "2018": -1967.81,
+     "2019": -4505.08,
+     "2020": -1305.55
+    },
+    "dd": 0.9044,
+    "stops": 0,
+    "withoutTop5": -11681.14
+   },
+   "devStress": {
+    "n": 274,
+    "net": -12454.03,
+    "perTrade": -45.45,
+    "years": {
+     "2016": -1537.22,
+     "2017": -705.51,
+     "2018": -2553.85,
+     "2019": -5242.03,
+     "2020": -2415.42
+    },
+    "dd": 1.2454,
+    "stops": 0,
+    "withoutTop5": -15135.06
+   },
+   "val": {
+    "n": 140,
+    "net": -1230.78,
+    "perTrade": -8.79,
+    "years": {
+     "2021": -2798.3,
+     "2022": 1567.52
+    },
+    "dd": 0.5439,
+    "stops": 0,
+    "withoutTop5": -6867.23
+   },
+   "valStress": {
+    "n": 140,
+    "net": -3027.73,
+    "perTrade": -21.63,
+    "years": {
+     "2021": -3520.73,
+     "2022": 493
+    },
+    "dd": 0.7032,
+    "stops": 0,
+    "withoutTop5": -8572.98
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropbounce-30-s",
+   "dev": {
+    "n": 274,
+    "net": -8137.75,
+    "perTrade": -29.7,
+    "years": {
+     "2016": -1040.99,
+     "2017": -28.79,
+     "2018": -2316.03,
+     "2019": -3732.84,
+     "2020": -1019.1
+    },
+    "dd": 0.8627,
+    "stops": 80,
+    "withoutTop5": -10412.52
+   },
+   "devStress": {
+    "n": 274,
+    "net": -11674.51,
+    "perTrade": -42.61,
+    "years": {
+     "2016": -1608,
+     "2017": -561.59,
+     "2018": -2899.92,
+     "2019": -4472.93,
+     "2020": -2132.07
+    },
+    "dd": 1.1677,
+    "stops": 80,
+    "withoutTop5": -13872.98
+   },
+   "val": {
+    "n": 140,
+    "net": -4702.17,
+    "perTrade": -33.59,
+    "years": {
+     "2021": -2167.08,
+     "2022": -2535.09
+    },
+    "dd": 0.4976,
+    "stops": 48,
+    "withoutTop5": -6207.78
+   },
+   "valStress": {
+    "n": 140,
+    "net": -6481.04,
+    "perTrade": -46.29,
+    "years": {
+     "2021": -2892.71,
+     "2022": -3588.33
+    },
+    "dd": 0.6593,
+    "stops": 48,
+    "withoutTop5": -7916.22
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropfollow-10",
+   "dev": {
+    "n": 1966,
+    "net": -44768.65,
+    "perTrade": -22.77,
+    "years": {
+     "2016": -6050.19,
+     "2017": -3547.87,
+     "2018": -3872.16,
+     "2019": -3456.59,
+     "2020": -27841.84
+    },
+    "dd": 4.4887,
+    "stops": 0,
+    "withoutTop5": -47283.5
+   },
+   "devStress": {
+    "n": 1966,
+    "net": -87835.32,
+    "perTrade": -44.68,
+    "years": {
+     "2016": -10164.85,
+     "2017": -9764.35,
+     "2018": -10812.57,
+     "2019": -11200.87,
+     "2020": -45892.68
+    },
+    "dd": 8.7835,
+    "stops": 0,
+    "withoutTop5": -90244.56
+   },
+   "val": {
+    "n": 1225,
+    "net": -41345.87,
+    "perTrade": -33.75,
+    "years": {
+     "2021": -22947.77,
+     "2022": -18398.1
+    },
+    "dd": 4.1724,
+    "stops": 0,
+    "withoutTop5": -44165.41
+   },
+   "valStress": {
+    "n": 1225,
+    "net": -66346.56,
+    "perTrade": -54.16,
+    "years": {
+     "2021": -35165.58,
+     "2022": -31180.98
+    },
+    "dd": 6.6715,
+    "stops": 0,
+    "withoutTop5": -69100.98
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropfollow-10-s",
+   "dev": {
+    "n": 1966,
+    "net": -50598.22,
+    "perTrade": -25.74,
+    "years": {
+     "2016": -6214.84,
+     "2017": -4312.63,
+     "2018": -3962.95,
+     "2019": -4128.95,
+     "2020": -31978.85
+    },
+    "dd": 5.0716,
+    "stops": 149,
+    "withoutTop5": -53113.07
+   },
+   "devStress": {
+    "n": 1966,
+    "net": -93687.13,
+    "perTrade": -47.65,
+    "years": {
+     "2016": -10330.03,
+     "2017": -10535.09,
+     "2018": -10901.75,
+     "2019": -11875.33,
+     "2020": -50044.93
+    },
+    "dd": 9.3687,
+    "stops": 149,
+    "withoutTop5": -96096.37
+   },
+   "val": {
+    "n": 1225,
+    "net": -37076.8,
+    "perTrade": -30.27,
+    "years": {
+     "2021": -21018.89,
+     "2022": -16057.91
+    },
+    "dd": 3.8374,
+    "stops": 115,
+    "withoutTop5": -39896.34
+   },
+   "valStress": {
+    "n": 1225,
+    "net": -62052.24,
+    "perTrade": -50.65,
+    "years": {
+     "2021": -33226.47,
+     "2022": -28825.77
+    },
+    "dd": 6.2431,
+    "stops": 115,
+    "withoutTop5": -64806.66
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropfollow-20",
+   "dev": {
+    "n": 643,
+    "net": -11607.09,
+    "perTrade": -18.05,
+    "years": {
+     "2016": -2178.7,
+     "2017": -1110.2,
+     "2018": 56.47,
+     "2019": -477.43,
+     "2020": -7897.23
+    },
+    "dd": 1.2183,
+    "stops": 0,
+    "withoutTop5": -13899.2
+   },
+   "devStress": {
+    "n": 643,
+    "net": -26368.2,
+    "perTrade": -41.01,
+    "years": {
+     "2016": -3920.03,
+     "2017": -3487.63,
+     "2018": -2239.74,
+     "2019": -3458.83,
+     "2020": -13261.97
+    },
+    "dd": 2.6677,
+    "stops": 0,
+    "withoutTop5": -28551.92
+   },
+   "val": {
+    "n": 353,
+    "net": -7708.08,
+    "perTrade": -21.84,
+    "years": {
+     "2021": -1968.1,
+     "2022": -5739.98
+    },
+    "dd": 0.8063,
+    "stops": 0,
+    "withoutTop5": -10018.63
+   },
+   "valStress": {
+    "n": 353,
+    "net": -14930.13,
+    "perTrade": -42.29,
+    "years": {
+     "2021": -5289.06,
+     "2022": -9641.07
+    },
+    "dd": 1.5156,
+    "stops": 0,
+    "withoutTop5": -17173.09
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "dropfollow-20-s",
+   "dev": {
+    "n": 643,
+    "net": -15592.04,
+    "perTrade": -24.25,
+    "years": {
+     "2016": -2530.74,
+     "2017": -1788.92,
+     "2018": 68.29,
+     "2019": -578.49,
+     "2020": -10762.18
+    },
+    "dd": 1.6027,
+    "stops": 82,
+    "withoutTop5": -17884.15
+   },
+   "devStress": {
+    "n": 643,
+    "net": -30366.76,
+    "perTrade": -47.23,
+    "years": {
+     "2016": -4272.5,
+     "2017": -4171.9,
+     "2018": -2225.82,
+     "2019": -3559.15,
+     "2020": -16137.39
+    },
+    "dd": 3.0612,
+    "stops": 82,
+    "withoutTop5": -32550.48
+   },
+   "val": {
+    "n": 353,
+    "net": -7617.59,
+    "perTrade": -21.58,
+    "years": {
+     "2021": -4027.26,
+     "2022": -3590.33
+    },
+    "dd": 0.8977,
+    "stops": 54,
+    "withoutTop5": -9928.14
+   },
+   "valStress": {
+    "n": 353,
+    "net": -14834.9,
+    "perTrade": -42.03,
+    "years": {
+     "2021": -7357.82,
+     "2022": -7477.08
+    },
+    "dd": 1.4975,
+    "stops": 54,
+    "withoutTop5": -17077.86
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnerfade-30",
+   "dev": {
+    "n": 1468,
+    "net": -15445.4,
+    "perTrade": -10.52,
+    "years": {
+     "2016": -1726.79,
+     "2017": 3719.25,
+     "2018": 1393.91,
+     "2019": -86.38,
+     "2020": -18745.39
+    },
+    "dd": 1.3372,
+    "stops": 0,
+    "withoutTop5": -18216.15
+   },
+   "devStress": {
+    "n": 1468,
+    "net": -48220.48,
+    "perTrade": -32.85,
+    "years": {
+     "2016": -4350.18,
+     "2017": -342.46,
+     "2018": -3503.01,
+     "2019": -5251.53,
+     "2020": -34773.3
+    },
+    "dd": 4.8183,
+    "stops": 0,
+    "withoutTop5": -50883.24
+   },
+   "val": {
+    "n": 920,
+    "net": -28781.19,
+    "perTrade": -31.28,
+    "years": {
+     "2021": -8452.87,
+     "2022": -20328.32
+    },
+    "dd": 2.8037,
+    "stops": 0,
+    "withoutTop5": -30862.29
+   },
+   "valStress": {
+    "n": 920,
+    "net": -47871.6,
+    "perTrade": -52.03,
+    "years": {
+     "2021": -17172.03,
+     "2022": -30699.57
+    },
+    "dd": 4.7872,
+    "stops": 0,
+    "withoutTop5": -49857.11
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnerfade-30-s",
+   "dev": {
+    "n": 1468,
+    "net": -24235.37,
+    "perTrade": -16.51,
+    "years": {
+     "2016": -1236.05,
+     "2017": -483.65,
+     "2018": -107.44,
+     "2019": -2043.03,
+     "2020": -20365.2
+    },
+    "dd": 2.3104,
+    "stops": 208,
+    "withoutTop5": -26858.83
+   },
+   "devStress": {
+    "n": 1468,
+    "net": -57041.73,
+    "perTrade": -38.86,
+    "years": {
+     "2016": -3857.43,
+     "2017": -4565.05,
+     "2018": -5009.39,
+     "2019": -7215.04,
+     "2020": -36394.82
+    },
+    "dd": 5.6995,
+    "stops": 208,
+    "withoutTop5": -59556.66
+   },
+   "val": {
+    "n": 920,
+    "net": -31617.94,
+    "perTrade": -34.37,
+    "years": {
+     "2021": -12147.36,
+     "2022": -19470.58
+    },
+    "dd": 3.1618,
+    "stops": 127,
+    "withoutTop5": -33630.85
+   },
+   "valStress": {
+    "n": 920,
+    "net": -50723.28,
+    "perTrade": -55.13,
+    "years": {
+     "2021": -20884.36,
+     "2022": -29838.92
+    },
+    "dd": 5.0723,
+    "stops": 127,
+    "withoutTop5": -52638.3
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnerfade-60",
+   "dev": {
+    "n": 530,
+    "net": 7686.65,
+    "perTrade": 14.5,
+    "years": {
+     "2016": 1046.28,
+     "2017": 2758.72,
+     "2018": 4474.43,
+     "2019": 2839.17,
+     "2020": -3431.95
+    },
+    "dd": 0.2984,
+    "stops": 0,
+    "withoutTop5": 5104.63
+   },
+   "devStress": {
+    "n": 530,
+    "net": -3694.79,
+    "perTrade": -6.97,
+    "years": {
+     "2016": 326.01,
+     "2017": 1251.79,
+     "2018": 2956.98,
+     "2019": 1091.04,
+     "2020": -9320.61
+    },
+    "dd": 0.6292,
+    "stops": 0,
+    "withoutTop5": -6184.07
+   },
+   "val": {
+    "n": 263,
+    "net": -4412.15,
+    "perTrade": -16.78,
+    "years": {
+     "2021": 1094.39,
+     "2022": -5506.54
+    },
+    "dd": 0.5929,
+    "stops": 0,
+    "withoutTop5": -6468.08
+   },
+   "valStress": {
+    "n": 263,
+    "net": -9625.38,
+    "perTrade": -36.6,
+    "years": {
+     "2021": -1352.96,
+     "2022": -8272.42
+    },
+    "dd": 0.9825,
+    "stops": 0,
+    "withoutTop5": -11586.76
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnerfade-60-s",
+   "dev": {
+    "n": 530,
+    "net": 775.58,
+    "perTrade": 1.46,
+    "years": {
+     "2016": 1567.25,
+     "2017": -456.68,
+     "2018": 2950.9,
+     "2019": 1580.37,
+     "2020": -4866.26
+    },
+    "dd": 0.3651,
+    "stops": 101,
+    "withoutTop5": -1609.82
+   },
+   "devStress": {
+    "n": 530,
+    "net": -10633.32,
+    "perTrade": -20.06,
+    "years": {
+     "2016": 849.57,
+     "2017": -1978.56,
+     "2018": 1425.88,
+     "2019": -172.25,
+     "2020": -10757.96
+    },
+    "dd": 1.0582,
+    "stops": 101,
+    "withoutTop5": -12918.11
+   },
+   "val": {
+    "n": 263,
+    "net": -8712.47,
+    "perTrade": -33.13,
+    "years": {
+     "2021": -1813.46,
+     "2022": -6899.01
+    },
+    "dd": 0.8939,
+    "stops": 54,
+    "withoutTop5": -10685.84
+   },
+   "valStress": {
+    "n": 263,
+    "net": -13945.18,
+    "perTrade": -53.02,
+    "years": {
+     "2021": -4274.71,
+     "2022": -9670.47
+    },
+    "dd": 1.3953,
+    "stops": 54,
+    "withoutTop5": -15829.16
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnerfade-100",
+   "dev": {
+    "n": 254,
+    "net": 9614.54,
+    "perTrade": 37.85,
+    "years": {
+     "2016": 834.63,
+     "2017": 3465.65,
+     "2018": 2995.83,
+     "2019": 1691.32,
+     "2020": 627.11
+    },
+    "dd": 0.1649,
+    "stops": 0,
+    "withoutTop5": 7182.91
+   },
+   "devStress": {
+    "n": 254,
+    "net": 4233.83,
+    "perTrade": 16.67,
+    "years": {
+     "2016": 613.52,
+     "2017": 2809.98,
+     "2018": 2251.9,
+     "2019": 616.82,
+     "2020": -2058.39
+    },
+    "dd": 0.2564,
+    "stops": 0,
+    "withoutTop5": 1904.62
+   },
+   "val": {
+    "n": 91,
+    "net": 324.19,
+    "perTrade": 3.56,
+    "years": {
+     "2021": 1662.32,
+     "2022": -1338.13
+    },
+    "dd": 0.1872,
+    "stops": 0,
+    "withoutTop5": -1552.03
+   },
+   "valStress": {
+    "n": 91,
+    "net": -1372.21,
+    "perTrade": -15.08,
+    "years": {
+     "2021": 848.44,
+     "2022": -2220.65
+    },
+    "dd": 0.2599,
+    "stops": 0,
+    "withoutTop5": -3161.26
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": true,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": true,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnerfade-100-s",
+   "dev": {
+    "n": 254,
+    "net": 4523.45,
+    "perTrade": 17.81,
+    "years": {
+     "2016": 1092.14,
+     "2017": 1341.82,
+     "2018": 2255.9,
+     "2019": 1058.13,
+     "2020": -1224.54
+    },
+    "dd": 0.1377,
+    "stops": 56,
+    "withoutTop5": 2295.71
+   },
+   "devStress": {
+    "n": 254,
+    "net": -878.01,
+    "perTrade": -3.46,
+    "years": {
+     "2016": 872.31,
+     "2017": 676.62,
+     "2018": 1508.3,
+     "2019": -17.74,
+     "2020": -3917.5
+    },
+    "dd": 0.3644,
+    "stops": 56,
+    "withoutTop5": -2999.07
+   },
+   "val": {
+    "n": 91,
+    "net": -2893.13,
+    "perTrade": -31.79,
+    "years": {
+     "2021": -957.4,
+     "2022": -1935.73
+    },
+    "dd": 0.3432,
+    "stops": 27,
+    "withoutTop5": -4659.66
+   },
+   "valStress": {
+    "n": 91,
+    "net": -4604.21,
+    "perTrade": -50.6,
+    "years": {
+     "2021": -1784.34,
+     "2022": -2819.87
+    },
+    "dd": 0.4896,
+    "stops": 27,
+    "withoutTop5": -6283.29
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnergo-30",
+   "dev": {
+    "n": 1468,
+    "net": -51881.34,
+    "perTrade": -35.34,
+    "years": {
+     "2016": -3676.69,
+     "2017": -12065.26,
+     "2018": -11457.87,
+     "2019": -10539.49,
+     "2020": -14142.03
+    },
+    "dd": 5.3169,
+    "stops": 0,
+    "withoutTop5": -59456.3
+   },
+   "devStress": {
+    "n": 1468,
+    "net": -70526.32,
+    "perTrade": -48.04,
+    "years": {
+     "2016": -5271.77,
+     "2017": -14424.08,
+     "2018": -14254.09,
+     "2019": -13515.27,
+     "2020": -23061.11
+    },
+    "dd": 6.9326,
+    "stops": 0,
+    "withoutTop5": -78000.45
+   },
+   "val": {
+    "n": 920,
+    "net": -10629.79,
+    "perTrade": -11.55,
+    "years": {
+     "2021": -9613.17,
+     "2022": -1016.62
+    },
+    "dd": 1.3473,
+    "stops": 0,
+    "withoutTop5": -17472.31
+   },
+   "valStress": {
+    "n": 920,
+    "net": -22288.56,
+    "perTrade": -24.23,
+    "years": {
+     "2021": -15289.32,
+     "2022": -6999.24
+    },
+    "dd": 2.3453,
+    "stops": 0,
+    "withoutTop5": -29033.94
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnergo-30-s",
+   "dev": {
+    "n": 1468,
+    "net": -45946.25,
+    "perTrade": -31.3,
+    "years": {
+     "2016": -2030.06,
+     "2017": -10382.69,
+     "2018": -9944.75,
+     "2019": -8981.89,
+     "2020": -14606.86
+    },
+    "dd": 4.5211,
+    "stops": 453,
+    "withoutTop5": -53373.83
+   },
+   "devStress": {
+    "n": 1468,
+    "net": -64610.26,
+    "perTrade": -44.01,
+    "years": {
+     "2016": -3631.18,
+     "2017": -12747.71,
+     "2018": -12748.06,
+     "2019": -11964.32,
+     "2020": -23518.99
+    },
+    "dd": 6.2347,
+    "stops": 453,
+    "withoutTop5": -71937.73
+   },
+   "val": {
+    "n": 920,
+    "net": -11414.11,
+    "perTrade": -12.41,
+    "years": {
+     "2021": -10546.48,
+     "2022": -867.63
+    },
+    "dd": 1.4526,
+    "stops": 218,
+    "withoutTop5": -18198.47
+   },
+   "valStress": {
+    "n": 920,
+    "net": -23066.37,
+    "perTrade": -25.07,
+    "years": {
+     "2021": -16217.1,
+     "2022": -6849.27
+    },
+    "dd": 2.4492,
+    "stops": 218,
+    "withoutTop5": -29753.92
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnergo-60",
+   "dev": {
+    "n": 530,
+    "net": -31092.8,
+    "perTrade": -58.67,
+    "years": {
+     "2016": -2531.57,
+     "2017": -5856.54,
+     "2018": -7609.58,
+     "2019": -6422.63,
+     "2020": -8672.48
+    },
+    "dd": 3.2072,
+    "stops": 0,
+    "withoutTop5": -37698.47
+   },
+   "devStress": {
+    "n": 530,
+    "net": -37713.81,
+    "perTrade": -71.16,
+    "years": {
+     "2016": -3000.41,
+     "2017": -6749,
+     "2018": -8544.32,
+     "2019": -7397.62,
+     "2020": -12022.46
+    },
+    "dd": 3.8173,
+    "stops": 0,
+    "withoutTop5": -44223.56
+   },
+   "val": {
+    "n": 263,
+    "net": -6384.68,
+    "perTrade": -24.28,
+    "years": {
+     "2021": -6188.33,
+     "2022": -196.35
+    },
+    "dd": 0.7743,
+    "stops": 0,
+    "withoutTop5": -9072.66
+   },
+   "valStress": {
+    "n": 263,
+    "net": -9676.27,
+    "perTrade": -36.79,
+    "years": {
+     "2021": -7867.99,
+     "2022": -1808.28
+    },
+    "dd": 1.0438,
+    "stops": 0,
+    "withoutTop5": -12288.06
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnergo-60-s",
+   "dev": {
+    "n": 530,
+    "net": -27215.61,
+    "perTrade": -51.35,
+    "years": {
+     "2016": -1615.32,
+     "2017": -5076.65,
+     "2018": -5883.67,
+     "2019": -5095.11,
+     "2020": -9544.86
+    },
+    "dd": 2.7325,
+    "stops": 257,
+    "withoutTop5": -33584.81
+   },
+   "devStress": {
+    "n": 530,
+    "net": -33854.01,
+    "perTrade": -63.88,
+    "years": {
+     "2016": -2088.11,
+     "2017": -5972.74,
+     "2018": -6826.73,
+     "2019": -6075.79,
+     "2020": -12890.64
+    },
+    "dd": 3.3861,
+    "stops": 257,
+    "withoutTop5": -40128.52
+   },
+   "val": {
+    "n": 263,
+    "net": -5466.32,
+    "perTrade": -20.78,
+    "years": {
+     "2021": -5833.54,
+     "2022": 367.22
+    },
+    "dd": 0.7052,
+    "stops": 87,
+    "withoutTop5": -8154.3
+   },
+   "valStress": {
+    "n": 263,
+    "net": -8759.67,
+    "perTrade": -33.31,
+    "years": {
+     "2021": -7514.43,
+     "2022": -1245.24
+    },
+    "dd": 0.9932,
+    "stops": 87,
+    "withoutTop5": -11371.46
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnergo-100",
+   "dev": {
+    "n": 254,
+    "net": -20687.62,
+    "perTrade": -81.45,
+    "years": {
+     "2016": -1295.33,
+     "2017": -4816.4,
+     "2018": -4533.79,
+     "2019": -3888.22,
+     "2020": -6153.88
+    },
+    "dd": 2.1047,
+    "stops": 0,
+    "withoutTop5": -25914.9
+   },
+   "devStress": {
+    "n": 254,
+    "net": -23827.25,
+    "perTrade": -93.81,
+    "years": {
+     "2016": -1451.82,
+     "2017": -5208.46,
+     "2018": -5002.92,
+     "2019": -4466.41,
+     "2020": -7697.64
+    },
+    "dd": 2.3885,
+    "stops": 0,
+    "withoutTop5": -28965.63
+   },
+   "val": {
+    "n": 91,
+    "net": -3852.46,
+    "perTrade": -42.33,
+    "years": {
+     "2021": -3363.36,
+     "2022": -489.1
+    },
+    "dd": 0.4606,
+    "stops": 0,
+    "withoutTop5": -5553.4
+   },
+   "valStress": {
+    "n": 91,
+    "net": -4979.41,
+    "perTrade": -54.72,
+    "years": {
+     "2021": -3948.45,
+     "2022": -1030.96
+    },
+    "dd": 0.5455,
+    "stops": 0,
+    "withoutTop5": -6608.88
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "runnergo-100-s",
+   "dev": {
+    "n": 254,
+    "net": -16598.31,
+    "perTrade": -65.35,
+    "years": {
+     "2016": -870.86,
+     "2017": -4035,
+     "2018": -3076.98,
+     "2019": -2696.02,
+     "2020": -5919.45
+    },
+    "dd": 1.7964,
+    "stops": 154,
+    "withoutTop5": -21825.59
+   },
+   "devStress": {
+    "n": 254,
+    "net": -19760.35,
+    "perTrade": -77.8,
+    "years": {
+     "2016": -1029.47,
+     "2017": -4430.86,
+     "2018": -3553.39,
+     "2019": -3280.06,
+     "2020": -7466.57
+    },
+    "dd": 2.035,
+    "stops": 154,
+    "withoutTop5": -24898.73
+   },
+   "val": {
+    "n": 91,
+    "net": -2550.73,
+    "perTrade": -28.03,
+    "years": {
+     "2021": -2348.07,
+     "2022": -202.66
+    },
+    "dd": 0.3332,
+    "stops": 35,
+    "withoutTop5": -4251.67
+   },
+   "valStress": {
+    "n": 91,
+    "net": -3684.31,
+    "perTrade": -40.49,
+    "years": {
+     "2021": -2938.23,
+     "2022": -746.08
+    },
+    "dd": 0.4148,
+    "stops": 35,
+    "withoutTop5": -5313.78
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": false,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "stretchfade-100",
+   "dev": {
+    "n": 1240,
+    "net": -11348.43,
+    "perTrade": -9.15,
+    "years": {
+     "2016": 310.91,
+     "2017": 874.36,
+     "2018": 2195.8,
+     "2019": -1088.26,
+     "2020": -13641.24
+    },
+    "dd": 1.0979,
+    "stops": 0,
+    "withoutTop5": -14151.71
+   },
+   "devStress": {
+    "n": 1240,
+    "net": -38057.5,
+    "perTrade": -30.69,
+    "years": {
+     "2016": -1527.68,
+     "2017": -2795.69,
+     "2018": -1622.82,
+     "2019": -5246.83,
+     "2020": -26864.48
+    },
+    "dd": 3.7093,
+    "stops": 0,
+    "withoutTop5": -40752.17
+   },
+   "val": {
+    "n": 544,
+    "net": -15558.92,
+    "perTrade": -28.6,
+    "years": {
+     "2021": -8485.43,
+     "2022": -7073.49
+    },
+    "dd": 1.6022,
+    "stops": 0,
+    "withoutTop5": -17830.67
+   },
+   "valStress": {
+    "n": 544,
+    "net": -25868.14,
+    "perTrade": -47.55,
+    "years": {
+     "2021": -13276.06,
+     "2022": -12592.08
+    },
+    "dd": 2.5992,
+    "stops": 0,
+    "withoutTop5": -28056.38
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "stretchfade-100-s",
+   "dev": {
+    "n": 1240,
+    "net": -18805.99,
+    "perTrade": -15.17,
+    "years": {
+     "2016": 585.62,
+     "2017": -2880.28,
+     "2018": 826.89,
+     "2019": -2896.96,
+     "2020": -14441.26
+    },
+    "dd": 1.7863,
+    "stops": 207,
+    "withoutTop5": -21518.1
+   },
+   "devStress": {
+    "n": 1240,
+    "net": -45546.93,
+    "perTrade": -36.73,
+    "years": {
+     "2016": -1251.6,
+     "2017": -6567.17,
+     "2018": -2998.52,
+     "2019": -7062.52,
+     "2020": -27667.12
+    },
+    "dd": 4.3548,
+    "stops": 207,
+    "withoutTop5": -48152.81
+   },
+   "val": {
+    "n": 544,
+    "net": -13950.6,
+    "perTrade": -25.64,
+    "years": {
+     "2021": -6451.45,
+     "2022": -7499.15
+    },
+    "dd": 1.4323,
+    "stops": 102,
+    "withoutTop5": -16198.95
+   },
+   "valStress": {
+    "n": 544,
+    "net": -24249.83,
+    "perTrade": -44.58,
+    "years": {
+     "2021": -11231.37,
+     "2022": -13018.46
+    },
+    "dd": 2.4259,
+    "stops": 102,
+    "withoutTop5": -26414.89
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": false,
+    "devStress": false,
+    "devYears": false,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "stretchfade-200",
+   "dev": {
+    "n": 329,
+    "net": 5104.78,
+    "perTrade": 15.52,
+    "years": {
+     "2016": 2445.83,
+     "2017": -79.62,
+     "2018": 1897.07,
+     "2019": 1687.09,
+     "2020": -845.59
+    },
+    "dd": 0.2119,
+    "stops": 0,
+    "withoutTop5": 2346.44
+   },
+   "devStress": {
+    "n": 329,
+    "net": -1733.58,
+    "perTrade": -5.27,
+    "years": {
+     "2016": 2043.21,
+     "2017": -651.17,
+     "2018": 863.48,
+     "2019": -17.01,
+     "2020": -3972.09
+    },
+    "dd": 0.4044,
+    "stops": 0,
+    "withoutTop5": -4383.88
+   },
+   "val": {
+    "n": 156,
+    "net": 1365.5,
+    "perTrade": 8.75,
+    "years": {
+     "2021": 2384.65,
+     "2022": -1019.15
+    },
+    "dd": 0.1707,
+    "stops": 0,
+    "withoutTop5": -619.94
+   },
+   "valStress": {
+    "n": 156,
+    "net": -1439.98,
+    "perTrade": -9.23,
+    "years": {
+     "2021": 1082.25,
+     "2022": -2522.23
+    },
+    "dd": 0.2837,
+    "stops": 0,
+    "withoutTop5": -3341.27
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": true,
+    "valStress": false,
+    "all": false
+   }
+  },
+  {
+   "id": "stretchfade-200-s",
+   "dev": {
+    "n": 329,
+    "net": 2372.7,
+    "perTrade": 7.21,
+    "years": {
+     "2016": 1746.3,
+     "2017": -127.12,
+     "2018": 1264.99,
+     "2019": 847.24,
+     "2020": -1358.71
+    },
+    "dd": 0.1947,
+    "stops": 62,
+    "withoutTop5": -238.35
+   },
+   "devStress": {
+    "n": 329,
+    "net": -4475.14,
+    "perTrade": -13.6,
+    "years": {
+     "2016": 1340.2,
+     "2017": -698.92,
+     "2018": 228.25,
+     "2019": -859.73,
+     "2020": -4484.94
+    },
+    "dd": 0.5359,
+    "stops": 62,
+    "withoutTop5": -6977.61
+   },
+   "val": {
+    "n": 156,
+    "net": -775.79,
+    "perTrade": -4.97,
+    "years": {
+     "2021": 625.57,
+     "2022": -1401.36
+    },
+    "dd": 0.2176,
+    "stops": 30,
+    "withoutTop5": -2658.76
+   },
+   "valStress": {
+    "n": 156,
+    "net": -3591.92,
+    "perTrade": -23.03,
+    "years": {
+     "2021": -685.57,
+     "2022": -2906.35
+    },
+    "dd": 0.3856,
+    "stops": 30,
+    "withoutTop5": -5394.67
+   },
+   "checks": {
+    "devTrades": true,
+    "devNet": true,
+    "devStress": false,
+    "devYears": true,
+    "beatsRandom": true,
+    "valTrades": true,
+    "valNet": false,
+    "valStress": false,
+    "all": false
+   }
+  }
+ ]
+}
