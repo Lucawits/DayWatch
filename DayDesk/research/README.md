@@ -98,3 +98,22 @@ node --test research/*.test.mjs automation/automation.test.mjs workspace.test.cj
 The audit must match each previous realized balance. The 192 configurations combine 3 logistic objectives, filters for turnover and price range, two score thresholds, and 16 entry/exit pairs. Confirmation delays are not paired with 60-minute holds. The profit and magnitude models fit the wider-limit fills separately by exit. Training uses only earlier dates from other ticker groups. Validation scores penalize drawdown and exclude the best trade. Each group has one preselected rule. The strongest three-group illustration was chosen after looking at results and should be treated as exploratory.
 
 The hourly follow-up excludes the entire five-minute study period, fits earlier dates, and adapts the profit classifier to hourly features. It keeps the holding time at 60 minutes and observes a full one-hour delay. All trading in these studies is simulated. The generated ledgers and configuration tables remain under .automation/all-penny. The localhost report is available at /research#logistic.
+
+## Configuration 88 diagnosis (December 20, 2026)
+
+A new, read-only analysis of the committed snapshot. It adds no new fits, prices or trials, and leaves the original evidence unchanged. Reproduce with `node research/config88-diagnosis.mjs` and check with `node --test research/config88.test.mjs`.
+
+| Group | Trades | Net USD | Fees USD | Without best trade | Median trade | Largest symbol | Model hits / expected |
+|---|---:|---:|---:|---:|---:|---|---:|
+| A | 17 | 501.00 | 56.54 | 74.06 | 12.52 | NWGL 426.94 | 10 / 8.6 |
+| B | 16 | 262.84 | 55.47 | −83.85 | 0.82 | EZGO 346.69 | 9 / 7.4 |
+| C | 22 | 346.86 | 69.82 | 198.69 | −0.57 | LAES 331.19 (19 of 22 trades) | 12 / 9.5 |
+| D | 14 | −70.22 | 53.64 | −115.23 | −2.68 | PDYN 41.24 | 7 / 7.1 |
+
+**Why group D failed.** Group D has the same price level (about $3), position size (about $950), fees, fill rule and exit (every trade exits on the 60-minute clock) as the other groups. Missed orders are 1, 1, 0 and 0 per group. The difference is that D drew no single large winner, and its model ranking had no skill (7 hits against 7.1 expected). A, B and C were each carried by one symbol. The four largest of all 69 trades earned $1,166. The other 65 trades lost $126.
+
+**Why it failed over longer periods.** The hourly follow-up, from January to September 2026, made 236 trades and lost $770 after fees. One of its four groups was profitable.
+
+**How much the original result means.** Configuration 88 ranked first of 192 configurations after all four groups were seen. It is the only one whose total stays positive without each group's best trade. That is the expected profile of the best draw from many noisy trials. A day-clustered bootstrap of its 69 trades gives a 95% interval of −$252 to +$2,504 even before correcting for that search. The rules chosen in advance from validation (configurations 87, 93, 26 and 92) totalled −$146.
+
+**Conclusion.** These results show no edge to refine. Tuning configuration 88 against these groups again would select on the same outliers. A credible next step is a frozen rule, written down before testing, then evaluated on tickers and dates after December 18, 2026 that no earlier study used.
