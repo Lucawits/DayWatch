@@ -14,43 +14,44 @@ const DAILY=new URL('../../.automation/daily/daily/',import.meta.url)
 export const FROM='2024-01-02',TO='2026-12-18',EQUITY=25000
 // Alpaca's news archive starts 2026-04-29 (PLAN.md): the news filter can only be applied from May 2026.
 export const NEWS_FROM='2026-05-01'
-const save=(n,v)=>{fs.mkdirSync(new URL('.',new URL(n,STORE)),{recursive:true});fs.writeFileSync(new URL(n,STORE),zlib.gzipSync(JSON.stringify(v)))}
-const load=n=>JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(n,STORE))))
-const has=n=>fs.existsSync(new URL(n,STORE))
+// root: the data store (the replay's by default; decide.mjs keeps its 2017–2023 test data in a subfolder).
+export const save=(n,v,root=STORE)=>{fs.mkdirSync(new URL('.',new URL(n,root)),{recursive:true});fs.writeFileSync(new URL(n,root),zlib.gzipSync(JSON.stringify(v)))}
+export const load=(n,root=STORE)=>JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(n,root))))
+export const has=(n,root=STORE)=>fs.existsSync(new URL(n,root))
 const iso=t=>new Date(t).toISOString(),money=x=>Math.round(x*100)/100
-async function pages(url){const out={};let token=''
+export async function pages(url){const out={};let token=''
   do{const j=await get(url+(token?'&page_token='+token:''));for(const [k,v] of Object.entries(j.bars??j.trades??{}))(out[k]??=[]).push(...v);token=j.next_page_token}while(token)
   return out}
 
 // ---- 1. daily bars with highs and lows; candidate symbol-days -------------------------------------------
 // Round-3 store (raw close c, split-adjusted close ac) gives the split factor F = c/ac for each day, so prior close
 // and the 20-day average volume are put in day-t shares: prevClose = ac[t-1]·F[t], avgVol = mean(v[i]·F[i])/F[t].
-async function daily(){
+export async function daily({from=FROM,to=TO,root=STORE,since='2023-11-01'}={}){
   const src={}
   for(const f of fs.readdirSync(DAILY).sort())for(const [k,x] of Object.entries(JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(f,DAILY)))))){
-    const i0=x.d.findIndex(d=>d>='2023-11-01');if(i0<0||!x.c.slice(i0).some(c=>c<=25))continue
+    const i0=x.d.findIndex(d=>d>=since),i1=x.d.findLastIndex(d=>d<=to);if(i0<0||i1<i0||!x.c.slice(i0,i1+1).some(c=>c<=25))continue
     const j=Math.max(0,i0-21);src[k]={d:x.d.slice(j),c:x.c.slice(j),ac:x.ac.slice(j),v:x.v.slice(j)}}
-  const ctxOf=x=>{const m=new Map();for(let t=21;t<x.d.length;t++){if(x.d[t]<FROM||x.d[t]>TO)continue
+  const ctxOf=x=>{const m=new Map();for(let t=21;t<x.d.length;t++){if(x.d[t]<from||x.d[t]>to)continue
     const F=x.c[t]/x.ac[t];let s=0;for(let i=t-20;i<t;i++)s+=x.v[i]*(x.c[i]/x.ac[i])
     m.set(x.d[t],[x.ac[t-1]*F,s/20/F])}return m}
   const syms=Object.keys(src).sort(),cand={};let n=0
   for(let i=0;i<syms.length;i+=200){const batch=syms.slice(i,i+200),ctx=Object.fromEntries(batch.map(k=>[k,ctxOf(src[k])]))
-    const got=await pages(`https://data.alpaca.markets/v2/stocks/bars?symbols=${batch.join(',')}&timeframe=1Day&start=${FROM}&end=${TO}&adjustment=raw&feed=sip&limit=10000`)
+    const got=await pages(`https://data.alpaca.markets/v2/stocks/bars?symbols=${batch.join(',')}&timeframe=1Day&start=${from}&end=${to}T23:59:59Z&adjustment=raw&feed=sip&limit=10000`)
     for(const [k,bars] of Object.entries(got))for(const b of bars){const d=etDate(Date.parse(b.t)),c=ctx[k]?.get(d);if(!c)continue
       const [pc,av]=c;if(b.h>=1.1*pc&&b.l<=P.maxPx&&b.h>=P.minPx&&b.v>=1.154*av){(cand[d]??={})[k]=[pc,av];n++}}
     console.log(Math.min(i+200,syms.length),'of',syms.length,'symbols',n,'candidate symbol-days')}
-  save('candidates.json.gz',cand);console.log('days',Object.keys(cand).length,'candidates',n)
+  save('candidates.json.gz',cand,root);console.log('days',Object.keys(cand).length,'candidates',n)
 }
 
 // ---- 2. 1-minute bars 09:30–11:31 for the candidates ---------------------------------------------------
-async function minute(){
-  const cand=load('candidates.json.gz'),days=Object.keys(cand).sort()
-  for(const month of [...new Set(days.map(d=>d.slice(0,7)))]){const name=`minute/${month}.json.gz`;if(has(name))continue
+export async function minute({root=STORE}={}){
+  const cand=load('candidates.json.gz',root),days=Object.keys(cand).sort()
+  for(const month of [...new Set(days.map(d=>d.slice(0,7)))]){const name=`minute/${month}.json.gz`;if(has(name,root))continue
     const out={}
     for(const d of days.filter(x=>x.startsWith(month))){const o=openUtc(d),syms=Object.keys(cand[d]);out[d]={}
       for(let i=0;i<syms.length;i+=100){const got=await pages(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms.slice(i,i+100).join(',')}&timeframe=1Min&start=${iso(o)}&end=${iso(o+122*60e3)}&adjustment=raw&feed=sip&limit=10000`)
         for(const [k,bars] of Object.entries(got))out[d][k]=bars.map(b=>[(Date.parse(b.t)-o)/60e3,b.o,b.h,b.l,b.c,b.v])}}
-    save(name,out);console.log(name,Object.values(out).reduce((s,x)=>s+Object.keys(x).length,0),'symbol-days')}
+    save(name,out,root);console.log(name,Object.values(out).reduce((s,x)=>s+Object.keys(x).length,0),'symbol-days')}
 }
 
 // ---- 3. news: creation times of items naming each candidate, from 24h before the open to 11:00 -----------
@@ -73,21 +74,22 @@ export const CASES={
   optimistic:{slip:p=>Math.max(.01,.0005*p),cost:new CostModel({commissionPerShare:0,minimumCommission:0})},
   ibkr:{slip:p=>Math.max(.01,.0025*p),cost:new CostModel({commissionPerShare:.0035,minimumCommission:.35,maxCommissionFraction:.01})}
 }
-function* months(kind){for(const f of fs.readdirSync(new URL(kind+'/',STORE)).sort())yield [f.slice(0,7),load(`${kind}/${f}`)]}
+export function* months(kind,root=STORE){for(const f of fs.readdirSync(new URL(kind+'/',root)).sort())yield [f.slice(0,7),load(`${kind}/${f}`,root)]}
 export const toBars=rows=>{const b=[];for(const [i,o,h,l,c,v] of rows)if(i>=0&&i<=P.exitBar+1)b[i]={o,h,l,c,v};return b}
 
 // One session: one position at a time; biggest gainer first when several arm in the same minute.
-export function session(date,cands,{slip,cost,newsRequired=true,prints=()=>null,onAmbiguous=()=>{}}){
+// variant {entry, exit, rr} and accept(c, m, order) are the decision layer (DECISIONS.md); defaults are the rules.
+export function session(date,cands,{slip,cost,newsRequired=true,prints=()=>null,onAmbiguous=()=>{},variant={},accept=()=>true,armOf=null}){
   const day=new Day(EQUITY),o=openUtc(date),out=[];let free=0
   for(let m=0;m<=P.lastScan;m++){if(m<free)continue
     const armed=[]
     for(const c of cands){if(!day.canTrade(c.k))continue
       const t=o+(m+1)*60e3,news=!newsRequired||(c.news??[]).some(x=>x<=t&&x>=t-P.newsHours*3600e3)
-      const ord=arm(c.bars,m,{prevClose:c.pc,avgVol:c.av,news});if(ord)armed.push({c,ord})}
+      const ord=armOf?armOf(c,m):arm(c.bars,m,{prevClose:c.pc,avgVol:c.av,news},{entry:variant.entry,rr:variant.rr});if(ord&&accept(c,m,ord))armed.push({c,ord})}
     if(!armed.length)continue
     armed.sort((a,b)=>b.ord.up-a.ord.up||(a.c.k<b.c.k?-1:1))
     const {c,ord}=armed[0]
-    const r=play(c.bars,m,ord,{slip,prints:i=>{onAmbiguous(c.k,i);return prints(c.k,i,c.bars[i])}});if(!r)continue
+    const r=play(c.bars,m,ord,{slip,exit:variant.exit,prints:i=>{onAmbiguous(c.k,i);return prints(c.k,i,c.bars[i])}});if(!r)continue
     const qty=shares(EQUITY,ord,r.fill);if(qty<1)continue
     const fees=cost.fees('buy',qty,r.fill,o+r.entryBar*60e3)+cost.fees('sell',qty,r.exit,o+r.exitBar*60e3)
     const net=money(qty*(r.exit-r.fill)-fees);day.record(c.k,net)
@@ -96,11 +98,11 @@ export function session(date,cands,{slip,cost,newsRequired=true,prints=()=>null,
   return out
 }
 
-export function candidatesFor(cand,minute,news,d){return Object.entries(minute[d]??{}).map(([k,rows])=>({k,bars:toBars(rows),pc:cand[d][k][0],av:cand[d][k][1],news:news[d]?.[k]}))}
+export function candidatesFor(cand,minute,news,d){return Object.entries(minute[d]??{}).filter(([k])=>cand[d]?.[k]).map(([k,rows])=>({k,bars:toBars(rows),pc:cand[d][k][0],av:cand[d][k][1],news:news[d]?.[k]}))}
 
 // Prints of one minute, kept only if they reproduce the bar's high and low (as in the ORB study).
-const printKey=(d,k,i)=>`${d}|${k}|${i}`
-function printsFrom(store,d){return (k,i,b)=>{const p=store[printKey(d,k,i)];if(!p||!b)return null
+export const printKey=(d,k,i)=>`${d}|${k}|${i}`
+export function printsFrom(store,d){return (k,i,b)=>{const p=store[printKey(d,k,i)];if(!p||!b)return null
   const mx=Math.max(...p),mn=Math.min(...p);return Math.abs(mx-b.h)<1e-6&&Math.abs(mn-b.l)<1e-6?p:null}}
 
 async function ticks(){
@@ -108,12 +110,17 @@ async function ticks(){
   const newsAll={};for(const [,n] of months('news'))Object.assign(newsAll,n)
   for(const [,minute] of months('minute'))for(const d of Object.keys(minute).sort()){const cs=candidatesFor(cand,minute,newsAll,d)
     for(const c of Object.values(CASES))for(const newsRequired of d>=NEWS_FROM?[true,false]:[false])session(d,cs,{...c,newsRequired,onAmbiguous:(k,i)=>want.add(printKey(d,k,i))})}
+  await fetchPrints(want,store)
+}
+// SIP prints for the minutes in want (keys from printKey), kept in prints.json.gz under root.
+export async function fetchPrints(want,store,root=STORE){
   let n=0
   for(const key of want){if(key in store)continue;const [d,k,i]=key.split('|'),t=openUtc(d)+(+i)*60e3
     const got=await pages(`https://data.alpaca.markets/v2/stocks/trades?symbols=${k}&start=${iso(t)}&end=${iso(t+60e3)}&feed=sip&limit=10000`)
     store[key]=(got[k]??[]).filter(x=>!(x.c??[]).some(c=>NO_HL.has(c))).map(x=>x.p)
-    if(++n%500===0){save('prints.json.gz',store);console.log(n,'of',want.size)}}
-  save('prints.json.gz',store);console.log('prints',want.size,'minutes')
+    if(++n%500===0){save('prints.json.gz',store,root);console.log(n,'new of',want.size)}}
+  save('prints.json.gz',store,root);console.log('prints',want.size,'minutes,',n,'fetched')
+  return store
 }
 
 export function summarize(trades){

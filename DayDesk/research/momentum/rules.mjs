@@ -29,14 +29,22 @@ export function scanOk({last,prevClose,vol,avgVol,m,news}){
 
 // Setup at the close of bar m: above VWAP, a pullback of ≥ 2 bars under the high of day. Returns the order to
 // work during bar m+1: buy stop at the high + $0.01, limit 0.5% above, stop under the pullback low, target 2R.
-export function arm(bars,m,{prevClose,avgVol,news}){
+// Variants (DECISIONS.md): entry 'limit' buys inside the pullback at its low + ¼ of the range instead of on the
+// break; rr sets the target in R. Defaults are the original rules.
+export function arm(bars,m,{prevClose,avgVol,news},{entry='stop',rr=P.rr}={}){
   if(m>P.lastScan)return null
   const s=state(bars,m)
   if(!scanOk({last:s.last,prevClose,vol:s.vol,avgVol,m,news}))return null
   if(!(s.last>s.vwap)||s.pb<P.pullbackBars||!Number.isFinite(s.low))return null
-  const trigger=r2(s.hod+.01),stop=r2(s.low-.01),risk=trigger-stop
+  const stop=r2(s.low-.01),up=s.last/prevClose-1
+  if(entry==='limit'){
+    const px=r2(s.low+.25*(s.hod-s.low)),risk=px-stop
+    if(!(risk>0)||risk>P.maxRiskFrac*px)return null
+    return {kind:'limit',trigger:px,limit:px,stop,target:r2(px+rr*risk),risk,up}
+  }
+  const trigger=r2(s.hod+.01),risk=trigger-stop
   if(!(risk>0)||risk>P.maxRiskFrac*trigger)return null
-  return {trigger,limit:r2(trigger*(1+P.limitPad)),stop,target:r2(trigger+P.rr*risk),risk,up:s.last/prevClose-1}
+  return {trigger,limit:r2(trigger*(1+P.limitPad)),stop,target:r2(trigger+rr*risk),risk,up}
 }
 
 export function shares(equity,order,fill){
@@ -52,20 +60,28 @@ export function firstHit(prints,levels){
 // One position from the entry order armed at bar m. slip(price) is the adverse slippage of a stop or market fill.
 // prints(i) -> ordered eligible SIP prints of bar i, or null when they cannot reproduce the bar (then worst case).
 // Returns null if the order does not fill in bar m+1, else {entryBar, fill, exitBar, exit, how, ambiguous}.
-export function play(bars,m,order,{slip,prints=()=>null}){
-  const k=m+1,b=bars[k];if(!b||b.h<order.trigger||b.o>order.limit)return null
-  const fill=Math.min(order.limit,Math.max(order.trigger,b.o)+slip(Math.max(order.trigger,b.o)))
+// exit 'trail' (DECISIONS.md): once +1R is reached the stop also trails 1 cent under the previous 1-minute low.
+// A limit order (order.kind 'limit') fills at the open if the open is at or under the limit (paying slippage,
+// capped at the limit), else at the limit only if the bar trades below it.
+export function play(bars,m,order,{slip,prints=()=>null,exit='fixed'}){
+  const k=m+1,b=bars[k],lim=order.kind==='limit';if(!b)return null
+  let fill
+  if(lim){if(b.o<=order.limit)fill=Math.min(order.limit,b.o+slip(b.o));else if(b.l<order.limit)fill=order.limit;else return null}
+  else{if(b.h<order.trigger||b.o>order.limit)return null
+    fill=Math.min(order.limit,Math.max(order.trigger,b.o)+slip(Math.max(order.trigger,b.o)))}
   let stop=order.stop,be=false,amb=0
   const out=(i,exit,how)=>({entryBar:k,fill,exitBar:i,exit,how,ambiguous:amb})
   // Entry bar: after the fill, did the bar reach the stop or the target? Only the prints can say.
   if(b.l<=stop||b.h>=order.target){amb++
-    const p=prints(k),j=p?p.findIndex(x=>x>=order.trigger):-1   // unresolved: worst case (stop if touched)
+    const p=prints(k),j=!p?-1:lim?(b.o<=order.limit?0:p.findIndex(x=>x<order.limit)):p.findIndex(x=>x>=order.trigger)   // unresolved: worst case (stop if touched)
     const hit=j>=0?firstHit(p.slice(j),[{name:'stop',px:stop,dir:-1},{name:'target',px:order.target,dir:1}]):(b.l<=stop?'stop':null)
     if(hit==='stop')return out(k,stop-slip(stop),'stop-entry-bar')
     if(hit==='target')return out(k,order.target,'target-entry-bar')}
-  if(b.h>=order.trigger+order.risk)be=true
+  if(!lim&&b.h>=order.trigger+order.risk)be=true   // a limit fill may come after the bar's high: not counted
+  let prev=b
   for(let i=k+1;i<bars.length;i++){const x=bars[i];if(!x)continue
-    if(be)stop=Math.max(stop,fill)
+    if(be){stop=Math.max(stop,fill);if(exit==='trail')stop=Math.max(stop,r2(prev.l-.01))}
+    prev=x
     if(i>=P.exitBar)return out(i,x.o-slip(x.o),'time')
     if(x.o<=stop)return out(i,x.o-slip(x.o),'stop-gap')
     if(x.o>=order.target)return out(i,x.o,'target-gap')

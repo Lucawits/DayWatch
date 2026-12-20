@@ -13,6 +13,8 @@ export class Standardizer {
   apply(x) { const z = new Float64Array(x.length); for (let j = 0; j < x.length; j++) z[j] = (x[j] - this.mu[j]) / this.sd[j]; return z }
 }
 const sigmoid = z => 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z))))
+// Score with a model saved by toJSON().
+export function scoreLogistic(m, x) { let z = m.b; for (let j = 0; j < x.length; j++) z += m.w[j] * (x[j] - m.mu[j]) / m.sd[j]; return sigmoid(z) }
 
 // L2-regularised logistic regression, full-batch gradient descent (deterministic).
 export function fitLogistic(X, y, { l2 = 1.0, iters = 300, lr = 0.1 } = {}) {
@@ -31,7 +33,9 @@ export function fitLogistic(X, y, { l2 = 1.0, iters = 300, lr = 0.1 } = {}) {
     b -= lr * gb / n
   }
   return { kind: 'logistic', w, b, predict(x) { const z0 = s.apply(x); let z = b; for (let j = 0; j < d; j++) z += w[j] * z0[j]; return sigmoid(z) },
-    importance: () => Array.from(w, v => Math.abs(v)) }
+    importance: () => Array.from(w, v => Math.abs(v)),
+    // plain numbers, so a frozen model can be saved and scored later without refitting
+    toJSON: () => ({ kind: 'logistic', mu: Array.from(s.mu), sd: Array.from(s.sd), w: Array.from(w), b }) }
 }
 
 // Gradient-boosted decision trees with histogram splits and logistic loss.
