@@ -1,0 +1,800 @@
+{
+ "generated": "2026-12-20T01:52:52.246Z",
+ "plan": "research/search/PLAN.md",
+ "chosen": null,
+ "frozenSha256": null,
+ "table": [
+  {
+   "id": "reversal-6-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 2489,
+    "net": -23416.36,
+    "perTrade": -9.41,
+    "win": 0.41,
+    "withoutTop5": -24858.2,
+    "fees": 12460.43,
+    "stress": -35499.23,
+    "ci95": [
+     -29349.7,
+     -17587.66
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 3775,
+    "net": -35003.55,
+    "perTrade": -9.27,
+    "win": 0.405,
+    "withoutTop5": -36671.67,
+    "fees": 17902.27,
+    "stress": -52437.1,
+    "ci95": [
+     -42294.28,
+     -27763.83
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "momentum-6-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 1691,
+    "net": -16109.83,
+    "perTrade": -9.53,
+    "win": 0.385,
+    "withoutTop5": -18591.44,
+    "fees": 8715.08,
+    "stress": -24563.36,
+    "ci95": [
+     -24896.62,
+     -7375.83
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 2535,
+    "net": -27378.76,
+    "perTrade": -10.8,
+    "win": 0.34,
+    "withoutTop5": -31241.04,
+    "fees": 12823.03,
+    "stress": -39857.17,
+    "ci95": [
+     -34618.33,
+     -20158.86
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "reversal-6-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 2489,
+    "net": -26545.08,
+    "perTrade": -10.66,
+    "win": 0.408,
+    "withoutTop5": -28696.71,
+    "fees": 12460.72,
+    "stress": -38623.62,
+    "ci95": [
+     -34596.09,
+     -18778.37
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 3775,
+    "net": -38249.4,
+    "perTrade": -10.13,
+    "win": 0.403,
+    "withoutTop5": -41285.92,
+    "fees": 17902.06,
+    "stress": -55684.23,
+    "ci95": [
+     -49026.7,
+     -27437.98
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "momentum-6-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 1691,
+    "net": -17973.17,
+    "perTrade": -10.63,
+    "win": 0.4,
+    "withoutTop5": -21603.92,
+    "fees": 8716.04,
+    "stress": -26424.14,
+    "ci95": [
+     -28870.69,
+     -5722.87
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 2535,
+    "net": -32705.58,
+    "perTrade": -12.9,
+    "win": 0.347,
+    "withoutTop5": -36724.3,
+    "fees": 12823.01,
+    "stress": -45169.77,
+    "ci95": [
+     -40663.77,
+     -24506.33
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "reversal-10-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 837,
+    "net": -9713.43,
+    "perTrade": -11.61,
+    "win": 0.428,
+    "withoutTop5": -11084.47,
+    "fees": 4333.27,
+    "stress": -13913.9,
+    "ci95": [
+     -13508.39,
+     -5990.6
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 1337,
+    "net": -11829.76,
+    "perTrade": -8.85,
+    "win": 0.454,
+    "withoutTop5": -13619.18,
+    "fees": 6515.78,
+    "stress": -18178.9,
+    "ci95": [
+     -18116.72,
+     -5468.13
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "momentum-10-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 729,
+    "net": -12864.49,
+    "perTrade": -17.65,
+    "win": 0.362,
+    "withoutTop5": -15311.3,
+    "fees": 3895.56,
+    "stress": -16629.29,
+    "ci95": [
+     -18865.07,
+     -7137.01
+    ],
+    "days": 111
+   },
+   "val": {
+    "trades": 1091,
+    "net": -13179.74,
+    "perTrade": -12.08,
+    "win": 0.353,
+    "withoutTop5": -17009.31,
+    "fees": 5734.31,
+    "stress": -18756.93,
+    "ci95": [
+     -19502.39,
+     -6605.51
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "reversal-10-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 837,
+    "net": -12686.03,
+    "perTrade": -15.16,
+    "win": 0.429,
+    "withoutTop5": -14865.22,
+    "fees": 4333.35,
+    "stress": -16881.8,
+    "ci95": [
+     -18389.84,
+     -7207.48
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 1337,
+    "net": -13998.04,
+    "perTrade": -10.47,
+    "win": 0.43,
+    "withoutTop5": -17335.21,
+    "fees": 6515.57,
+    "stress": -20349.25,
+    "ci95": [
+     -22641.37,
+     -5400.88
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "momentum-10-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 729,
+    "net": -13317.9,
+    "perTrade": -18.27,
+    "win": 0.377,
+    "withoutTop5": -16948.65,
+    "fees": 3896.37,
+    "stress": -17083.36,
+    "ci95": [
+     -20456.12,
+     -6307.35
+    ],
+    "days": 111
+   },
+   "val": {
+    "trades": 1091,
+    "net": -18762.73,
+    "perTrade": -17.2,
+    "win": 0.338,
+    "withoutTop5": -22566.58,
+    "fees": 5734.31,
+    "stress": -24326.41,
+    "ci95": [
+     -25787.57,
+     -11167.59
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "reversal-15-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 323,
+    "net": -4931.92,
+    "perTrade": -15.27,
+    "win": 0.449,
+    "withoutTop5": -6257.74,
+    "fees": 1639.21,
+    "stress": -6522.6,
+    "ci95": [
+     -8373.23,
+     -1541.7
+    ],
+    "days": 97
+   },
+   "val": {
+    "trades": 498,
+    "net": -6008.5,
+    "perTrade": -12.07,
+    "win": 0.456,
+    "withoutTop5": -7870.91,
+    "fees": 2452.96,
+    "stress": -8397.67,
+    "ci95": [
+     -11118.28,
+     -984.78
+    ],
+    "days": 124
+   },
+   "qualified": false
+  },
+  {
+   "id": "momentum-15-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 333,
+    "net": -8750.35,
+    "perTrade": -26.28,
+    "win": 0.33,
+    "withoutTop5": -10891.89,
+    "fees": 1810.26,
+    "stress": -10493.39,
+    "ci95": [
+     -13505.75,
+     -4146.83
+    ],
+    "days": 103
+   },
+   "val": {
+    "trades": 515,
+    "net": -9341.79,
+    "perTrade": -18.14,
+    "win": 0.334,
+    "withoutTop5": -12947.84,
+    "fees": 2856.24,
+    "stress": -12112.21,
+    "ci95": [
+     -15574.93,
+     -2970.8
+    ],
+    "days": 126
+   },
+   "qualified": false
+  },
+  {
+   "id": "reversal-15-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 323,
+    "net": -6646.67,
+    "perTrade": -20.58,
+    "win": 0.467,
+    "withoutTop5": -8598.05,
+    "fees": 1639.2,
+    "stress": -8236.23,
+    "ci95": [
+     -11464.85,
+     -1828.79
+    ],
+    "days": 97
+   },
+   "val": {
+    "trades": 498,
+    "net": -7681.19,
+    "perTrade": -15.42,
+    "win": 0.398,
+    "withoutTop5": -10934.8,
+    "fees": 2452.75,
+    "stress": -10065.09,
+    "ci95": [
+     -13888.94,
+     -1336.52
+    ],
+    "days": 124
+   },
+   "qualified": false
+  },
+  {
+   "id": "momentum-15-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 333,
+    "net": -11757.52,
+    "perTrade": -35.31,
+    "win": 0.33,
+    "withoutTop5": -15388.27,
+    "fees": 1811.02,
+    "stress": -13492.98,
+    "ci95": [
+     -17807.17,
+     -5631.87
+    ],
+    "days": 103
+   },
+   "val": {
+    "trades": 515,
+    "net": -13964.91,
+    "perTrade": -27.12,
+    "win": 0.342,
+    "withoutTop5": -17578.88,
+    "fees": 2856.24,
+    "stress": -16721.07,
+    "ci95": [
+     -20466.19,
+     -7128.76
+    ],
+    "days": 126
+   },
+   "qualified": false
+  },
+  {
+   "id": "newhigh-3-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 2107,
+    "net": -18758.53,
+    "perTrade": -8.9,
+    "win": 0.311,
+    "withoutTop5": -20357.82,
+    "fees": 9922.55,
+    "stress": -28382.41,
+    "ci95": [
+     -23212.3,
+     -13582
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 3352,
+    "net": -26854.03,
+    "perTrade": -8.01,
+    "win": 0.294,
+    "withoutTop5": -30323.22,
+    "fees": 14891.02,
+    "stress": -41353.34,
+    "ci95": [
+     -32801.52,
+     -20911.44
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "newhigh-3-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 2107,
+    "net": -16312.29,
+    "perTrade": -7.74,
+    "win": 0.338,
+    "withoutTop5": -19057.46,
+    "fees": 9922.7,
+    "stress": -25943.59,
+    "ci95": [
+     -22303.8,
+     -9060.65
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 3352,
+    "net": -27994.88,
+    "perTrade": -8.35,
+    "win": 0.314,
+    "withoutTop5": -31541.8,
+    "fees": 14891.02,
+    "stress": -42497.03,
+    "ci95": [
+     -34788.05,
+     -21012.62
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "newhigh-5-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 1035,
+    "net": -12485.85,
+    "perTrade": -12.06,
+    "win": 0.314,
+    "withoutTop5": -14034.41,
+    "fees": 5142.18,
+    "stress": -17463.05,
+    "ci95": [
+     -15570.01,
+     -9350.45
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 1725,
+    "net": -16435.9,
+    "perTrade": -9.53,
+    "win": 0.313,
+    "withoutTop5": -19779.74,
+    "fees": 8053.22,
+    "stress": -24273.93,
+    "ci95": [
+     -21581.31,
+     -11346.24
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "newhigh-5-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 1035,
+    "net": -11948.06,
+    "perTrade": -11.54,
+    "win": 0.345,
+    "withoutTop5": -14371.37,
+    "fees": 5142.28,
+    "stress": -16926.52,
+    "ci95": [
+     -16024.8,
+     -7639.47
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 1725,
+    "net": -18232.77,
+    "perTrade": -10.57,
+    "win": 0.325,
+    "withoutTop5": -21373.45,
+    "fees": 8053.22,
+    "stress": -26071.01,
+    "ci95": [
+     -23603.52,
+     -12630.08
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "newhigh-8-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 525,
+    "net": -9496.6,
+    "perTrade": -18.09,
+    "win": 0.286,
+    "withoutTop5": -10885.33,
+    "fees": 2705.63,
+    "stress": -12105.45,
+    "ci95": [
+     -12342.33,
+     -6756.61
+    ],
+    "days": 108
+   },
+   "val": {
+    "trades": 876,
+    "net": -10556.91,
+    "perTrade": -12.05,
+    "win": 0.32,
+    "withoutTop5": -13675.34,
+    "fees": 4289.98,
+    "stress": -14722.99,
+    "ci95": [
+     -15215.82,
+     -5778.1
+    ],
+    "days": 126
+   },
+   "qualified": false
+  },
+  {
+   "id": "newhigh-8-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 525,
+    "net": -9304.11,
+    "perTrade": -17.72,
+    "win": 0.328,
+    "withoutTop5": -11317.05,
+    "fees": 2705.67,
+    "stress": -11914.51,
+    "ci95": [
+     -13106.69,
+     -5590.32
+    ],
+    "days": 108
+   },
+   "val": {
+    "trades": 876,
+    "net": -12600.22,
+    "perTrade": -14.38,
+    "win": 0.323,
+    "withoutTop5": -15740.9,
+    "fees": 4289.98,
+    "stress": -16765.08,
+    "ci95": [
+     -17889.1,
+     -6899.72
+    ],
+    "days": 126
+   },
+   "qualified": false
+  },
+  {
+   "id": "vwapreclaim-30",
+   "benchmark": false,
+   "dev": {
+    "trades": 769,
+    "net": -7040.35,
+    "perTrade": -9.16,
+    "win": 0.321,
+    "withoutTop5": -7761.32,
+    "fees": 3774.02,
+    "stress": -10701.69,
+    "ci95": [
+     -9175.88,
+     -4927.53
+    ],
+    "days": 110
+   },
+   "val": {
+    "trades": 1064,
+    "net": -8961.31,
+    "perTrade": -8.42,
+    "win": 0.316,
+    "withoutTop5": -9763.12,
+    "fees": 4791.35,
+    "stress": -13629.38,
+    "ci95": [
+     -11155.52,
+     -6790.64
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "vwapreclaim-60",
+   "benchmark": false,
+   "dev": {
+    "trades": 769,
+    "net": -8004.59,
+    "perTrade": -10.41,
+    "win": 0.325,
+    "withoutTop5": -9075.58,
+    "fees": 3774.1,
+    "stress": -11662.46,
+    "ci95": [
+     -10803.04,
+     -5077.67
+    ],
+    "days": 110
+   },
+   "val": {
+    "trades": 1064,
+    "net": -10314.34,
+    "perTrade": -9.69,
+    "win": 0.351,
+    "withoutTop5": -11533.12,
+    "fees": 4791.35,
+    "stress": -14979.16,
+    "ci95": [
+     -13776.05,
+     -7024.82
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "vwapreclaim-120",
+   "benchmark": false,
+   "dev": {
+    "trades": 769,
+    "net": -9317.08,
+    "perTrade": -12.12,
+    "win": 0.342,
+    "withoutTop5": -10592.83,
+    "fees": 3774.21,
+    "stress": -12972.27,
+    "ci95": [
+     -13048.42,
+     -5482.56
+    ],
+    "days": 110
+   },
+   "val": {
+    "trades": 1064,
+    "net": -11853.55,
+    "perTrade": -11.14,
+    "win": 0.347,
+    "withoutTop5": -13274.97,
+    "fees": 4790.65,
+    "stress": -16513.09,
+    "ci95": [
+     -16245.21,
+     -7542.31
+    ],
+    "days": 128
+   },
+   "qualified": false
+  },
+  {
+   "id": "lateday-up",
+   "benchmark": false,
+   "dev": {
+    "trades": 250,
+    "net": 601.64,
+    "perTrade": 2.41,
+    "win": 0.5,
+    "withoutTop5": -1004.54,
+    "fees": 1207.95,
+    "stress": -577.8,
+    "ci95": [
+     -1715.5,
+     2966.8
+    ],
+    "days": 95
+   },
+   "val": {
+    "trades": 447,
+    "net": -1543.01,
+    "perTrade": -3.45,
+    "win": 0.398,
+    "withoutTop5": -5033.34,
+    "fees": 2105.78,
+    "stress": -3605.28,
+    "ci95": [
+     -5842.02,
+     3320.58
+    ],
+    "days": 118
+   },
+   "qualified": false
+  },
+  {
+   "id": "lateday-down",
+   "benchmark": false,
+   "dev": {
+    "trades": 132,
+    "net": -1506.97,
+    "perTrade": -11.42,
+    "win": 0.409,
+    "withoutTop5": -1854.36,
+    "fees": 650.71,
+    "stress": -2136.38,
+    "ci95": [
+     -2757.9,
+     -345.34
+    ],
+    "days": 73
+   },
+   "val": {
+    "trades": 185,
+    "net": -4442.6,
+    "perTrade": -24.01,
+    "win": 0.297,
+    "withoutTop5": -5182.83,
+    "fees": 958.93,
+    "stress": -5367.43,
+    "ci95": [
+     -6735.33,
+     -2370.01
+    ],
+    "days": 84
+   },
+   "qualified": false
+  },
+  {
+   "id": "random",
+   "benchmark": true,
+   "dev": {
+    "trades": 2267,
+    "net": -15666.13,
+    "perTrade": -6.91,
+    "win": 0.289,
+    "withoutTop5": -16411.31,
+    "fees": 9551.34,
+    "stress": -24928.87,
+    "ci95": [
+     -18978,
+     -12563.18
+    ],
+    "days": 112
+   },
+   "val": {
+    "trades": 3349,
+    "net": -21712.7,
+    "perTrade": -6.48,
+    "win": 0.293,
+    "withoutTop5": -23005.64,
+    "fees": 13382.46,
+    "stress": -34760.6,
+    "ci95": [
+     -25488.6,
+     -17911.25
+    ],
+    "days": 128
+   },
+   "qualified": false
+  }
+ ]
+}

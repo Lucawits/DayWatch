@@ -61,3 +61,7 @@ The rule is frozen with its parameters, and its SHA-256 is recorded, before the 
 - positive in at least 2 of the 3 holdout quarters
 
 A pass would justify a live **paper** test of a few weeks. Real money comes only after that, at small size, with the user's explicit approval at that time.
+
+## Result (December 20, 2026)
+
+**No rule qualified, so the search stopped and the holdout was not used.** All 23 rules lost money after fees in both development and validation, each on hundreds to thousands of trades. Most lost more per trade than the random-entry benchmark (−$6.91 and −$6.48 per $1,000 trade), which roughly equals the round-trip cost. The one positive development result, `lateday-up` (+$2.41 per trade), reversed in validation (−$3.45). Full table: [selection.json](selection.json). The trade list is kept locally under `.automation/forward/search/`.
