@@ -72,3 +72,26 @@ test('evaluation stays IN PROGRESS before 40 sessions and requires every criteri
   assert.equal(evaluate([book(10,1),book(10,1),book(10,1),book(10,1)],40).verdict,'FAIL','too few trades')
   assert.equal(sessionFor(START).date,START)
 })
+
+test('historical runner pages Alpaca bars and runs the frozen books month by month', async () => {
+  const {fetchMonth,runHistory}=await import('./history.mjs')
+  const calls=[]
+  const fetchImpl=async u=>{
+    calls.push(u)
+    const page=u.searchParams.get('page_token')
+    const t='2025-01-02T14:30:00Z'
+    return {ok:true,status:200,json:async()=>page?{bars:{AAA:[{t:'2025-01-02T14:35:00Z',o:2,h:2,l:2,c:2,v:9}]},next_page_token:null}
+      :{bars:{AAA:[{t,o:1,h:1,l:1,c:1,v:5}]},next_page_token:'p2'}}
+  }
+  const bars=await fetchMonth(['AAA'],'2025-01',{fetchImpl,headers:{}})
+  assert.equal(calls.length,2)
+  assert.equal(calls[0].searchParams.get('adjustment'),'raw')
+  assert.equal(calls[0].searchParams.get('feed'),'sip')
+  assert.equal(calls[0].searchParams.get('end'),'2025-02-01T00:00:00.000Z')
+  assert.deepEqual(bars.AAA.map(b=>b[0]),[Date.parse('2025-01-02T14:30:00Z')/1000,Date.parse('2025-01-02T14:35:00Z')/1000])
+  await assert.rejects(fetchMonth(['AAA'],'2025-01',{fetchImpl:async()=>({ok:false,status:403}),headers:{}}),/refused the credentials/)
+  // Synthetic month: the frozen universe has no data, so the run completes with no trades and FAILS.
+  const r=await runHistory({from:'2025-01-02',to:'2025-01-10',getMonth:async()=>({})})
+  assert.equal(r.evaluation.verdict,'FAIL')
+  assert.equal(r.trades.length,0)
+})
