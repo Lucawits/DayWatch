@@ -117,3 +117,16 @@ A new, read-only analysis of the committed snapshot. It adds no new fits, prices
 **How much the original result means.** Configuration 88 ranked first of 192 configurations after all four groups were seen. It is the only one whose total stays positive without each group's best trade. That is the expected profile of the best draw from many noisy trials. A day-clustered bootstrap of its 69 trades gives a 95% interval of −$252 to +$2,504 even before correcting for that search. The rules chosen in advance from validation (configurations 87, 93, 26 and 92) totalled −$146.
 
 **Conclusion.** These results show no edge to refine. Tuning configuration 88 against these groups again would select on the same outliers. A credible next step is a frozen rule, written down before testing, then evaluated on tickers and dates after December 18, 2026 that no earlier study used.
+
+## Forward test of configuration 88 (from December 21, 2026)
+
+A frozen paper test on trading days after the snapshot, pre-registered in [forward/PLAN.md](forward/PLAN.md) before any forward data existed. It uses the published models, cutoffs and decision, sizing and fill code unchanged. Run from DayDesk after each session:
+
+```sh
+NODE_USE_ENV_PROXY=1 node research/forward/forward.mjs collect
+node research/forward/forward.mjs run
+```
+
+`collect` appends newly completed sessions to `.automation/forward/tapes` (about 500 MB, ignored) and never rewrites a stored session. `run` writes [forward/results/](forward/results/) and reports IN PROGRESS until 40 sessions, then PASS or FAIL against the plan's eight criteria. Yahoo keeps about 60 days of 5-minute bars, so collect at least every few weeks.
+
+As a code check, `run --from 2026-11-20 --to 2026-12-18 --replicate` re-scored the published test dates ([forward/replication/](forward/replication/)). It reproduced 68 of the 69 published trades. Net results were $495.14, $214.00, $346.86 and −$72.09, against published $501.00, $262.84, $346.86 and −$70.22. The differences come from later Yahoo revisions to a few bars and the share counts that follow from them. That replication is not evidence of an edge.
