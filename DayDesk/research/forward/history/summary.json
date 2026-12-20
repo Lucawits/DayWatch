@@ -1,0 +1,211 @@
+{
+ "rule": "logistic configuration 88 (profit model, 60-minute clock exit, 5% entry cap, liquidity guard, top 30% of validation scores)",
+ "frozenSha256": "5abe052be03b5bca013018d226856c3466715d1ad1958b025baa17defbfdbeb1",
+ "kind": "historical out-of-sample (PLAN.md addendum)",
+ "from": "2025-01-02",
+ "lastSession": "2026-09-24",
+ "sessions": 433,
+ "history": {
+  "first": "2025-01-02",
+  "last": "2025-01-02",
+  "sessions": 0
+ },
+ "updated": "2026-12-20T02:16:14.800Z",
+ "universe": 1505,
+ "evaluation": {
+  "sessions": 433,
+  "required": 40,
+  "complete": true,
+  "verdict": "FAIL",
+  "criteria": {
+   "trades": true,
+   "net": false,
+   "withoutBest": false,
+   "booksPositive": false,
+   "stress": false,
+   "beatsRandom": false,
+   "bootstrap": false,
+   "noHalt": false,
+   "quarters": false
+  },
+  "pooled": {
+   "trades": 280,
+   "net": -1697.41,
+   "fees": 852.34,
+   "withoutBest": -2220.13,
+   "stress": -1736.53,
+   "random": -1263.37,
+   "ci95": [
+    -3265.19,
+    -156.43
+   ]
+  }
+ },
+ "books": [
+  {
+   "group": "A",
+   "fold": 0,
+   "cut": 0.4519283529844069,
+   "stats": {
+    "n": 104,
+    "attempts": 107,
+    "net": -476.57,
+    "dd": 0.05429772140032685,
+    "halt": "Drawdown",
+    "winners": 46,
+    "symbols": 50,
+    "fees": 331.75,
+    "gross": 17.21,
+    "randomNet": -481.46,
+    "refMissing": 0,
+    "hits": 44,
+    "expectedHits": 50.62624272692248,
+    "scored": 106,
+    "withoutBest": -627.55
+   },
+   "stress": {
+    "n": 83,
+    "attempts": 86,
+    "net": -517.73,
+    "dd": 0.05177299999999996,
+    "halt": "Drawdown",
+    "winners": 32,
+    "symbols": 42,
+    "fees": 270.05,
+    "gross": 145.69,
+    "randomNet": 0,
+    "refMissing": 0,
+    "hits": 0,
+    "expectedHits": 0,
+    "scored": 0,
+    "withoutBest": -664.46
+   }
+  },
+  {
+   "group": "B",
+   "fold": 1,
+   "cut": 0.455945585555182,
+   "stats": {
+    "n": 68,
+    "attempts": 69,
+    "net": -437.82,
+    "dd": 0.051502767472771604,
+    "halt": "Drawdown",
+    "winners": 26,
+    "symbols": 34,
+    "fees": 189.45,
+    "gross": -155.94,
+    "randomNet": -325.93,
+    "refMissing": 0,
+    "hits": 29,
+    "expectedHits": 29.602930373968082,
+    "scored": 69,
+    "withoutBest": -613.26
+   },
+   "stress": {
+    "n": 64,
+    "attempts": 65,
+    "net": -433.15,
+    "dd": 0.050306642497930265,
+    "halt": "Drawdown",
+    "winners": 22,
+    "symbols": 32,
+    "fees": 177.79,
+    "gross": 3.26,
+    "randomNet": 0,
+    "refMissing": 0,
+    "hits": 0,
+    "expectedHits": 0,
+    "scored": 0,
+    "withoutBest": -604.71
+   }
+  },
+  {
+   "group": "C",
+   "fold": 2,
+   "cut": 0.4620676314059873,
+   "stats": {
+    "n": 27,
+    "attempts": 27,
+    "net": -503.82,
+    "dd": 0.05038199999999993,
+    "halt": "Drawdown",
+    "winners": 10,
+    "symbols": 10,
+    "fees": 70.63,
+    "gross": -398.85,
+    "randomNet": -107.71,
+    "refMissing": 0,
+    "hits": 11,
+    "expectedHits": 12.647763371085004,
+    "scored": 27,
+    "withoutBest": -549.84
+   },
+   "stress": {
+    "n": 26,
+    "attempts": 26,
+    "net": -501.53,
+    "dd": 0.050153000000000114,
+    "halt": "Drawdown",
+    "winners": 10,
+    "symbols": 9,
+    "fees": 67.39,
+    "gross": -336.56,
+    "randomNet": 0,
+    "refMissing": 0,
+    "hits": 0,
+    "expectedHits": 0,
+    "scored": 0,
+    "withoutBest": -545.14
+   }
+  },
+  {
+   "group": "D",
+   "fold": 3,
+   "cut": 0.44388666472781685,
+   "stats": {
+    "n": 81,
+    "attempts": 82,
+    "net": -279.2,
+    "dd": 0.05201586084894172,
+    "halt": "Drawdown",
+    "winners": 38,
+    "symbols": 36,
+    "fees": 260.51,
+    "gross": 108.52,
+    "randomNet": -348.27,
+    "refMissing": 0,
+    "hits": 46,
+    "expectedHits": 38.02173953726869,
+    "scored": 82,
+    "withoutBest": -429.48
+   },
+   "stress": {
+    "n": 27,
+    "attempts": 27,
+    "net": -284.12,
+    "dd": 0.0507562486627281,
+    "halt": "Drawdown",
+    "winners": 10,
+    "symbols": 16,
+    "fees": 84.44,
+    "gross": -76.48,
+    "randomNet": 0,
+    "refMissing": 0,
+    "hits": 0,
+    "expectedHits": 0,
+    "scored": 0,
+    "withoutBest": -382.85
+   }
+  }
+ ],
+ "quarters": {
+  "2025Q1": -800.8,
+  "2025Q2": -685.46,
+  "2025Q3": -211.15,
+  "2025Q4": 0,
+  "2026Q1": 0,
+  "2026Q2": 0,
+  "2026Q3": 0
+ }
+}

@@ -86,3 +86,9 @@ Written before any short trade was simulated. **This hypothesis was suggested by
   - Choose the highest 2025 mean net per trade. If none qualifies, stop.
 - **Holdout (one run, 2026-01-02 to 2026-09-24):** the portfolio and all criteria from the main plan, plus net > 0 under locate stress and 3× slippage combined.
 - **What a backtest cannot show:** whether shares were actually borrowable at each moment, and the short-sale restriction (Rule 201). If the test passes, a live paper test must confirm that locates exist before any real money is used.
+
+### Round 2 result (December 20, 2026)
+
+**FAIL.** The frozen `fade-15-60` hit its pre-set 5% drawdown halt on 2026-01-22, after 32 trades. It was up $319 before the halt, all of it from its 5 best trades (−$768 without them). With the locate charge alone it was −$4. See [round2-holdout.json](round2-holdout.json).
+
+Diagnostic only, which cannot change the verdict: across all 774 signals in 2026-01-02 to 2026-09-24, with no portfolio limits, the shorts made +$8.12 per $1,000 trade before shorting frictions. They made −$2,200 in total with a $0.02-per-share locate charge, and −$6,447 with locate plus 3× slippage. Profit was concentrated in April and June, and September lost $3,105. Spikes do tend to fall back, but the effect is smaller than realistic borrow and fill costs and swings from month to month. Whether shares could have been borrowed at all is untested.

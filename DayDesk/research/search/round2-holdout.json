@@ -1,0 +1,55 @@
+{
+ "rule": "fade-15-60",
+ "frozenSha256": "4ea74aa676c4a1c4b67ab8b58bb3c160bac50955f593195751f15125b6f22af4",
+ "period": [
+  "2026-01-02",
+  "2026-09-24"
+ ],
+ "verdict": "FAIL",
+ "criteria": {
+  "trades": false,
+  "net": true,
+  "withoutTop5": false,
+  "stress": true,
+  "beatsRandom": true,
+  "bootstrap": false,
+  "noHalt": false,
+  "quarters": false,
+  "locateAndStress": false
+ },
+ "main": {
+  "trades": 32,
+  "net": 319.47,
+  "maxDrawdown": 0.0651,
+  "halt": "Drawdown on 2026-01-22",
+  "perTrade": 9.98,
+  "win": 0.625,
+  "withoutTop5": -768.03,
+  "fees": 168.49,
+  "stress": 0,
+  "ci95": [
+   -1402.94,
+   2063.47
+  ],
+  "days": 13
+ },
+ "quarters": {
+  "2026Q1": 319.47
+ },
+ "stress": {
+  "net": 157.83,
+  "halt": "Drawdown on 2026-01-22"
+ },
+ "locate": {
+  "net": -3.79,
+  "halt": "Drawdown on 2026-01-22"
+ },
+ "both": {
+  "net": -165.42,
+  "halt": "Drawdown on 2026-01-22"
+ },
+ "random": {
+  "net": -521.67,
+  "halt": "Drawdown on 2026-01-09"
+ }
+}
