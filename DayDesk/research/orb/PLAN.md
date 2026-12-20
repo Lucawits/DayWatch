@@ -39,3 +39,15 @@ Two replications report the strategy failing after costs.
 
 Net > 0 at base costs; net > 0 under stress; day-clustered bootstrap 95% CI of net above 0; at least 2 of the
 years 2024, 2025, 2026 positive; worst peak-to-trough drawdown < 25% of the book. Run once; a failure is reported.
+
+## Result as pre-registered (run once, 2026-12-20): FAIL, and the implementation check failed too
+
+`results-v1.json`. 2023 (in the paper's sample) lost $92,915 **before costs** over 4,065 trades, so by the rule
+above the implementation is suspect. Out of sample 2024–2026: gross −$424,352, base −$798,739 (CI −$865,834 to
+−$728,251), stressed −$1,297,438, every year negative. All five pass conditions fail.
+
+Diagnosis (gross, 2023): 2,074 of 4,065 trades hit the stop level somewhere inside their one-minute entry bar and were
+counted as stopped there (−$161,833). The other 1,991 trades made +$68,918. A stop at 10% of daily ATR is narrower
+than many one-minute ranges of a stock in play, and a bar does not say whether its low came before or after the
+breakout, so the pre-registered convention treats every such bar as the worst case. That choice, not the signal,
+decides the result. Dropping those trades would be cherry-picking; they have to be resolved.

@@ -1,0 +1,71 @@
+{
+ "check2023": {
+  "gross": {
+   "n": 4065,
+   "net": -92914.84,
+   "perTrade": -22.86,
+   "years": {
+    "2023": -92914.84
+   },
+   "dd": 0.9294,
+   "positiveDays": 0.24,
+   "stoppedInEntryBar": 2074
+  },
+  "net": {
+   "n": 4065,
+   "net": -207483.28,
+   "perTrade": -51.04,
+   "years": {
+    "2023": -207483.28
+   },
+   "dd": 2.0745,
+   "positiveDays": 0.164,
+   "stoppedInEntryBar": 2403
+  }
+ },
+ "oos": {
+  "gross": {
+   "n": 11775,
+   "net": -424352.25,
+   "perTrade": -36.04,
+   "years": {
+    "2024": -122870.96,
+    "2025": -143694.18,
+    "2026": -157787.11
+   },
+   "dd": 4.0069,
+   "positiveDays": 0.213,
+   "stoppedInEntryBar": 6563
+  },
+  "base": {
+   "n": 11775,
+   "net": -798739.45,
+   "perTrade": -67.83,
+   "years": {
+    "2024": -243468.73,
+    "2025": -271529.66,
+    "2026": -283741.06
+   },
+   "dd": 7.5704,
+   "positiveDays": 0.117,
+   "stoppedInEntryBar": 7390,
+   "ci95": [
+    -865833.6,
+    -728251.37
+   ]
+  },
+  "stress": {
+   "net": -1297438.28,
+   "perTrade": -110.19,
+   "dd": 12.3456
+  }
+ },
+ "pass": {
+  "net": false,
+  "stress": false,
+  "ci": false,
+  "years": false,
+  "drawdown": false,
+  "all": false
+ }
+}
