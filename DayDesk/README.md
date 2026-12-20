@@ -7,6 +7,18 @@ Practice costs remain an illustrative US$9.95 plus 0.10% each way. USD cash acco
 The quant folder contains the separately configured US paper trading CLI.
 
 
+## Penny, the paper bot
+
+Open **Penny bot** in the top navigation (or http://127.0.0.1:8768/bot). Paste your Alpaca **paper** keys once; they are
+stored in the git-ignored `.automation/broker.json` (mode 600) and never shown again. **Wake Penny up** during a
+regular session starts both paper tests (gapfade-40 at 09:31 with market-on-close covers, and fade-15-60 all day);
+**Stop and cover everything** ends them and closes paper positions. The page shows today's paper P&L, the 20-session
+report card, each research round's verdict, and which brokers work from Canada ([bot/BROKERS.md](bot/BROKERS.md)).
+Penny can only reach `paper-api.alpaca.markets`. Real money is locked: no strategy has passed its holdout.
+
+After each close, reconcile with `node research/paper/short-paper.mjs reconcile` and
+`node research/paper/gap-paper.mjs reconcile` (keys in `DAYWATCH_DATA_KEY` / `DAYWATCH_DATA_SECRET`).
+
 ## Market workspace
 
 The separate [Quant research and paper-trading system](quant/README.md) adds a multi-strategy, event-driven US equities engine, a realistic execution simulator, walk-forward research with a lockbox holdout, independent risk controls and a read-only monitoring dashboard. The browser workspace covers US equities. Quant cannot place real or brokerage orders; all positions and P&L are simulated locally. **No strategy has demonstrated an edge; by default the paper system stays flat.**

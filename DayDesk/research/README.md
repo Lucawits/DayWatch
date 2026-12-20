@@ -135,3 +135,20 @@ node research/forward/forward.mjs run
 - **`start`** built the initial state from the 60 sessions through December 18, 2026, and refuses to run again.
 
 `replicate` re-scores the published test dates (November 20 – December 18) as a code check; see [forward/replication/](forward/replication/). It reproduced 68 of the 69 published trades. Net results were $495.14, $214.00, $346.86 and −$72.09, against published $501.00, $262.84, $346.86 and −$70.22. The differences come from later Yahoo revisions to a few bars and the share counts that follow from them. A test checks that processing sessions one at a time gives exactly the published `replay` result. The replication is not evidence of an edge.
+
+## Results to date (2026-12-20)
+
+Every round below was pre-registered and judged once on data its selection never used. None has shown a
+reliable edge after costs.
+
+| Study | Data | Result |
+|---|---|---|
+| [Config 88 diagnosis](config88-diagnosis.mjs) | 2025–2026 snapshot | Three of four groups were carried by one symbol each; chosen in hindsight (1st of 192). |
+| [Forward / historical replay](forward/PLAN.md) | Alpaca SIP, 433 sessions | FAIL: −$1,697, worse than random; every book hit its loss halt. |
+| [Round 1: 23 long rules](search/PLAN.md) | 2025 dev/val, 2026 holdout | No rule qualified. |
+| [Round 2: fade-15-60 short](search/PLAN.md) | same | Holdout FAIL: 5% halt in January 2026. |
+| [Round 3: 38 open-to-close rules](daily/PLAN.md) | SIP 2016–2026, delisted stocks included | gapfade-40 selected; holdout FAIL: +$18,859 at base costs, −$2,347 with doubled slippage, CI includes zero, 39% drawdown. Quoted spreads at 09:31 (median 0.53%) are below the cost assumption. |
+
+All SIP history (2016–2026) is now used. Further evidence can only come from the live paper tests in
+[paper/](paper/): [fade-15-60](paper/PLAN.md) and [gapfade-40](paper/GAP-PLAN.md), 20 sessions each from
+2026-12-21, reconciled after every close.
