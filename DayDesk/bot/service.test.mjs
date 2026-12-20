@@ -27,16 +27,17 @@ test('keys are checked against Alpaca paper only, stored privately and never ret
 
 test('start runs the paper runner until the close; stop kills it and closes paper positions',withoutKeys(async()=>{
   const calls=[]
-  let spawned
-  const bot=new BotService({now:()=>Date.parse('2026-12-21T15:00:00Z'),
+  const spawned=[]
+  const bot=new BotService({now:()=>Date.parse('2026-12-21T14:20:00Z'),
     fetchImpl:async(url,o)=>{calls.push([String(url),o?.method]);return ok(o?.method==='DELETE'?[{symbol:'X'}]:{equity:'1'})},
-    spawnImpl:(cmd,args,opts)=>{spawned={cmd,args,opts};const c=new EventEmitter();c.exitCode=null;c.stdout=new EventEmitter();c.stderr=new EventEmitter();c.kill=()=>{c.exitCode=0};return c}})
+    spawnImpl:(cmd,args,opts)=>{spawned.push({cmd,args,opts});const c=new EventEmitter();c.exitCode=null;c.stdout=new EventEmitter();c.stderr=new EventEmitter();c.kill=()=>{c.exitCode=0};return c}})
   assert.throws(()=>bot.start(),/keys first/)
   await bot.saveKeys({key:'PKTEST1234567890ABCD',secret:'s'.repeat(40)})
   bot.start()
-  assert.match(spawned.args[0],/research\/paper\/short-paper\.mjs$/)
-  assert.deepEqual(spawned.args.slice(1),['run',String(6*60+5)])
-  assert.equal(spawned.opts.env.DAYWATCH_DATA_KEY,'PKTEST1234567890ABCD')
+  assert.match(spawned[0].args[0],/research\/paper\/short-paper\.mjs$/)
+  assert.deepEqual(spawned[0].args.slice(1),['run','405'])
+  assert.match(spawned[1].args[0],/research\/paper\/gap-paper\.mjs$/,'started before 09:50, so gapfade-40 runs too')
+  assert.equal(spawned[1].opts.env.DAYWATCH_DATA_KEY,'PKTEST1234567890ABCD')
   assert.ok(bot.running())
   const r=await bot.stop()
   assert.ok(!bot.running());assert.equal(r.closed,1)

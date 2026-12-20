@@ -24,7 +24,7 @@ export const BROKERS=[
 
 export class BotService{
   constructor({spawnImpl=spawn,fetchImpl=fetch,now=()=>Date.now()}={}){
-    Object.assign(this,{spawnImpl,fetchImpl,now});this.child=null;this.log=[]
+    Object.assign(this,{spawnImpl,fetchImpl,now});this.children=[];this.log=[]
   }
   keys(){const k=readJson('.automation/broker.json');return k?.key&&k?.secret?k:null}
   async saveKeys({key,secret}){
@@ -50,33 +50,38 @@ export class BotService{
     const phase=now<s.open?'before':now<s.close?'open':'after'
     return {open:phase==='open',date,phase,opensAt:s.open,closesAt:s.close}
   }
-  running(){return !!this.child&&this.child.exitCode===null}
+  running(){return this.children.some(c=>c.exitCode===null)}
   start(){
     const k=this.keys();if(!k)throw Error('Add your Alpaca paper keys first.')
     const m=this.market();if(m.phase==='closed'||m.phase==='after')throw Error('The market is closed. Penny trades during regular US hours (09:30–16:00 ET).')
     if(this.running())return {ok:true,already:true}
     const minutes=Math.ceil((m.closesAt-this.now())/60e3)+5
-    this.child=this.spawnImpl(process.execPath,[fileURLToPath(at('research/paper/short-paper.mjs')),'run',String(minutes)],
-      {cwd:fileURLToPath(root),env:{...process.env,DAYWATCH_DATA_KEY:k.key,DAYWATCH_DATA_SECRET:k.secret},stdio:['ignore','pipe','pipe']})
+    const env={...process.env,DAYWATCH_DATA_KEY:k.key,DAYWATCH_DATA_SECRET:k.secret}
     const keep=d=>{this.log.push(...String(d).split('\n').filter(Boolean));this.log=this.log.slice(-50)}
-    this.child.stdout?.on('data',keep);this.child.stderr?.on('data',keep)
+    // fade-15-60 watches all day; gapfade-40 acts once just after 09:31 and covers market-on-close
+    this.children=[['short-paper.mjs','run',String(minutes)],...(this.now()<m.opensAt+20*60e3?[['gap-paper.mjs','run']]:[])].map(([f,...args])=>{
+      const c=this.spawnImpl(process.execPath,[fileURLToPath(at('research/paper/'+f)),...args],{cwd:fileURLToPath(root),env,stdio:['ignore','pipe','pipe']})
+      c.stdout?.on('data',keep);c.stderr?.on('data',keep);return c
+    })
     return {ok:true}
   }
   async stop({cover=true}={}){
-    if(this.running())this.child.kill('SIGTERM')
+    for(const c of this.children)if(c.exitCode===null)c.kill('SIGTERM')
     if(!cover)return {ok:true}
     const r=await this.alpaca('/v2/positions?cancel_orders=true',{...this.keys(),method:'DELETE'})
     return {ok:r.ok,closed:Array.isArray(r.data)?r.data.length:0}
   }
   today(){
-    const f=at(`.automation/paper-short/${etDate(this.now())}.ndjson`)
-    const rows=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[]
-    const open=new Map()
-    for(const r of rows){if(r.type==='entry-filled')open.set(r.k,r);if(r.type==='cover-filled')open.delete(r.k)}
-    return {signals:rows.filter(r=>r.type==='signal').length,lastSweep:rows.filter(r=>r.type==='sweep').at(-1)?.j??null,
-      open:[...open.values()].map(r=>({k:r.k,qty:r.qty,price:r.price,coverAt:r.coverAt})),
-      closed:rows.filter(r=>r.type==='cover-filled').map(r=>({k:r.k,qty:r.qty,price:r.price,realistic:r.realistic})),
-      realistic:Math.round(rows.filter(r=>r.type==='cover-filled').reduce((s,r)=>s+r.realistic,0)*100)/100}
+    const read=dir=>{const f=at(`.automation/${dir}/${etDate(this.now())}.ndjson`);return fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[]}
+    const fade=read('paper-short'),gap=read('gap-paper'),open=new Map()
+    for(const r of fade){if(r.type==='entry-filled')open.set(r.k,{k:r.k,qty:r.qty,price:r.price,rule:'fade-15-60'});if(r.type==='cover-filled')open.delete(r.k)}
+    if(this.market().phase!=='after')for(const r of gap)if(r.type==='entry-filled')open.set(r.k,{k:r.k,qty:-r.qty,price:r.price,rule:'gapfade-40'})
+    const closed=fade.filter(r=>r.type==='cover-filled')
+    return {signals:fade.filter(r=>r.type==='signal').length+gap.filter(r=>r.type==='signal').length,
+      lastSweep:fade.filter(r=>r.type==='sweep').at(-1)?.j??null,open:[...open.values()],
+      closed:closed.map(r=>({k:r.k,qty:r.qty,price:r.price,realistic:r.realistic})),
+      gapEntries:gap.filter(r=>r.type==='entry-filled').length,
+      realistic:Math.round(closed.reduce((s,r)=>s+r.realistic,0)*100)/100}
   }
   history(){
     const dir=at('research/paper/results/')
