@@ -1,0 +1,46 @@
+{
+ "rule": "gapfade-40",
+ "ranAt": "2026-12-20T03:17:42.939Z",
+ "base": {
+  "n": 915,
+  "net": 18858.61,
+  "perTrade": 20.61,
+  "years": {
+   "2023": 190.56,
+   "2024": 4230.18,
+   "2025": 1630.38,
+   "2026": 12807.49
+  },
+  "dd": 0.3948,
+  "stops": 0,
+  "withoutTop5": 15144.03,
+  "ci95": [
+   -3195.18,
+   39649.72
+  ]
+ },
+ "stress": {
+  "n": 915,
+  "net": -2347.01,
+  "perTrade": -2.57,
+  "years": {
+   "2023": -1169.62,
+   "2024": 247.58,
+   "2025": -4916.26,
+   "2026": 3491.29
+  },
+  "dd": 0.9701,
+  "stops": 0,
+  "withoutTop5": -5985.11
+ },
+ "checks": {
+  "net": true,
+  "stress": false,
+  "ci": false,
+  "years": true,
+  "untouched": true,
+  "withoutTop5": true,
+  "drawdown": false,
+  "all": false
+ }
+}

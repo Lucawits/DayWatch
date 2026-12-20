@@ -104,3 +104,16 @@ Selection is rerun once into `results/selection.json`. The 2023–2026 holdout h
 any round-3 code and remains the one-shot test. Because the amendment was chosen after seeing that it
 moves the 40% gap rules, a selection under it carries less weight than the plan intended; only the
 holdout counts as evidence.
+
+## Result (2026-12-20)
+
+Selection v1: no qualifier (corrupt AQB close). Selection v2 (amendment 1): `gapfade-40` only.
+Holdout 2023-01-03 … 2026-12-18, run once: **FAIL**. 915 trades, +$18,858.61 at base costs
+(+$20.61/trade; 2023 +$191, 2024 +$4,230, 2025 +$1,630, 2026 +$12,807; +$15,144 without the top five),
+but −$2,347.01 with doubled slippage and locate, bootstrap 95% CI [−$3,195, +$39,650], and a 39%
+peak-to-trough drawdown on the $10,000 book (97% stressed). Failed checks: stress, CI, drawdown.
+
+Reading: shorting 40%+ opening gaps in penny stocks had a positive gross edge in all three eras, but it is
+about the size of plausible execution costs on these names and comes with squeeze drawdowns a $10,000
+book cannot carry. Whether it survives depends on real fill quality at 09:31 and borrow availability,
+which only live paper fills can measure. Per the plan, nothing is tuned after this result.

@@ -92,7 +92,7 @@ export class BotService{
     ]
     if(sel)rounds.push({name:'Round 3: open-to-close day trades',years:'2016–2026',
       verdict:hold?(hold.checks.all?'passed':'failed'):sel.chosen?'testing':'failed',
-      detail:hold?`${hold.rule}: $${hold.base.net} over ${hold.base.n} trades in 2023–2026.`:sel.chosen?`${sel.chosen} chosen; holdout pending.`:'No rule qualified on 2016–2022.'})
+      detail:hold?`${hold.rule}: ${hold.base.net>=0?'+':'−'}$${Math.abs(hold.base.net).toLocaleString('en-US')} over ${hold.base.n} trades in 2023–2026 at base costs, ${hold.stress.net>=0?'+':'−'}$${Math.abs(hold.stress.net).toLocaleString('en-US')} with doubled slippage; worst drawdown ${Math.round(hold.base.dd*100)}%.`:sel.chosen?`${sel.chosen} chosen; holdout pending.`:'No rule qualified on 2016–2022.'})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){
