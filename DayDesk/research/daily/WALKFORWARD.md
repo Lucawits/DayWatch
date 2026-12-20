@@ -46,3 +46,15 @@ past market data instead of assumptions:
 
 Reported: walk-forward total, per year, bootstrap CI, drawdown and without the top five, for both locate cases.
 The result stands whichever way it goes.
+
+### Measured-cost result (run once, 2026-12-20; all 958 trades had quotes)
+
+- Locate $0.02/share: **+$13,252.37** (+$13.83/trade), bootstrap 95% CI [−$6,658, +$32,147], drawdown 38%,
+  +$9,550 without the top five; 2019 +$3,345, 2020 −$1,672, 2021 +$2,035, 2022 −$992, 2023 +$705,
+  2024 +$5,600, 2025 +$4,232.
+- Locate $0.05/share: **−$407.83**, CI [−$20,308, +$18,595], drawdown 66%.
+
+Verdict: measured spreads and market-on-close exits roughly double the base-cost result, but the edge is about
+$0.03 per share, so it is erased by a $0.05 locate, and the CI still includes losses at $0.02. Historical locate
+fees for these stocks are unknown, and hard-to-borrow gappers often cost more than $0.05 or cannot be borrowed.
+Still no reliable edge.
