@@ -1,0 +1,122 @@
+{
+ "years": [
+  {
+   "year": 2017,
+   "rule": null,
+   "eligible": 0,
+   "net": 0,
+   "stress": 0,
+   "n": 0
+  },
+  {
+   "year": 2018,
+   "rule": null,
+   "eligible": 0,
+   "net": 0,
+   "stress": 0,
+   "n": 0
+  },
+  {
+   "year": 2019,
+   "rule": "runnerfade-60",
+   "eligible": 3,
+   "net": 2839.17,
+   "stress": 1091.04,
+   "n": 77
+  },
+  {
+   "year": 2020,
+   "rule": "runnerfade-60",
+   "eligible": 5,
+   "net": -3431.95,
+   "stress": -9320.61,
+   "n": 265
+  },
+  {
+   "year": 2021,
+   "rule": "runnerfade-100",
+   "eligible": 2,
+   "net": 1662.32,
+   "stress": 848.44,
+   "n": 48
+  },
+  {
+   "year": 2022,
+   "rule": "runnerfade-100",
+   "eligible": 2,
+   "net": -1338.13,
+   "stress": -2220.65,
+   "n": 43
+  },
+  {
+   "year": 2023,
+   "rule": "gapfade-40",
+   "eligible": 2,
+   "net": 190.56,
+   "stress": -1169.62,
+   "n": 64
+  },
+  {
+   "year": 2024,
+   "rule": "gapfade-40",
+   "eligible": 2,
+   "net": 4230.18,
+   "stress": 247.58,
+   "n": 179
+  },
+  {
+   "year": 2025,
+   "rule": "gapfade-40",
+   "eligible": 1,
+   "net": 1630.38,
+   "stress": -4916.26,
+   "n": 282
+  },
+  {
+   "year": 2026,
+   "rule": null,
+   "eligible": 0,
+   "net": 0,
+   "stress": 0,
+   "n": 0
+  }
+ ],
+ "total": {
+  "n": 958,
+  "net": 5782.53,
+  "perTrade": 6.04,
+  "years": {
+   "2019": 2839.17,
+   "2020": -3431.95,
+   "2021": 1662.32,
+   "2022": -1338.13,
+   "2023": 190.56,
+   "2024": 4230.18,
+   "2025": 1630.38
+  },
+  "dd": 0.5233,
+  "stops": 0,
+  "withoutTop5": 2082.27,
+  "ci95": [
+   -14204.45,
+   24776.89
+  ]
+ },
+ "totalStress": {
+  "n": 958,
+  "net": -15440.08,
+  "perTrade": -16.12,
+  "years": {
+   "2019": 1091.04,
+   "2020": -9320.61,
+   "2021": 848.44,
+   "2022": -2220.65,
+   "2023": -1169.62,
+   "2024": 247.58,
+   "2025": -4916.26
+  },
+  "dd": 1.5057,
+  "stops": 0,
+  "withoutTop5": -19063.81
+ }
+}

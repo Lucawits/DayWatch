@@ -23,3 +23,13 @@ tuned here.
 The rule family and cost model were designed before any of this was run, but the author has already seen round 3
 (including the 2023–2026 holdout). The walk-forward removes look-ahead from the *selection*, not from the design.
 It is the best evidence past data can still give, not a guarantee of future profit.
+
+## Result (run once, 2026-12-20)
+
+958 trades over 2017–2026: **+$5,782.53 at base costs (+$6.04/trade), −$15,440.08 with doubled slippage**;
+bootstrap 95% CI [−$14,204, +$24,777]; worst drawdown 52% of the $10,000 book; +$2,082 without the five best trades.
+Chosen rules: none in 2017–2018, runnerfade-60 (2019 +$2,839, 2020 −$3,432), runnerfade-100 (2021 +$1,662,
+2022 −$1,338), gapfade-40 (2023 +$191, 2024 +$4,230, 2025 +$1,630), none in 2026.
+
+Verdict: no reliable edge. The base-cost total is positive but within noise, depends on optimistic costs, and
+carries drawdowns a small account cannot survive. Past data does not support trading this with real money.
