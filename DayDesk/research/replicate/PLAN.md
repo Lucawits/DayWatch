@@ -95,8 +95,8 @@ across the 2016-11-07 reverse splits. Three funds have more than 5% stale opens:
 - **Without the three stale-open funds:** swing +$53,082 and trend +$140,821 at base.
 
 **What this means:**
-- Both rules made money on 17 markets they had never seen. Their 99% intervals are above zero, and they hold up
-  under costs five times higher than in round 10. So the edges are not a fluke of the sector or asset-class ETFs.
+- Both rules made money on 17 markets they had never seen. Their 99% intervals are above zero, and they stay
+  positive at 10 bp of slippage a fill, twice the stress level of rounds 9 and 10. So the edges are not a fluke of the sector or asset-class ETFs.
 - Neither is consistent from year to year. Each loses money in about one year in three, which is short of the
   pre-registered 70%. The owner's goal is consistent profit, and this is the honest answer to it: these rules
   make money over decades, not every year, let alone every week.
