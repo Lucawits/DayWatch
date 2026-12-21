@@ -14,6 +14,7 @@ export function speech(s){
   if(!s.keys.saved)return ['sleeping','Hi, I’m Penny! Connect your practice account below and I’ll trade fake money for you.']
   if(s.running&&t.open.length)return ['holding',`Holding ${t.open.length} position${t.open.length>1?'s':''}: ${t.open.map(p=>`${p.k} (${p.rule??'fade'})`).join(', ')}. Every one has an exit planned.`]
   if(s.running)return ['hunting',t.signals?`Still hunting. ${t.signals} setup${t.signals>1?'s':''} spotted today.`:'Watching small caps for gappers that pull back and break out, and for 15% spikes to fade…']
+  if(m.phase==='open'&&s.trend?.next===m.date)return ['hunting','Rebalance day for the monthly trend bot. Wake me up before 3:45 pm ET.']
   if(m.phase==='open')return ['hunting','The market is open. Wake me up and I’ll start watching.']
   if(m.phase==='before')return ['sleeping',`Market opens in ${until(m.opensAt-Date.now())}. Wake me up any time before then.`]
   if(t.closed.length)return [t.realistic>=0?'happy':'sad',`Done for today: ${t.closed.length} trade${t.closed.length>1?'s':''}, ${usd(t.realistic)} after costs.`]
@@ -49,8 +50,24 @@ function render(s){
   chart(s.history)
   $('histTable').tBodies[0].replaceChildren(...s.history.map(h=>el('tr',{},el('td',{},h.date),el('td',{},String(h.trades)),el('td',{},usd(h.realistic)))))
 
+  trend(s.trend)
   $('rounds').replaceChildren(...s.lab.rounds.map(x=>el('li',{},el('span',{class:'stamp '+x.verdict},x.verdict),el('div',{},el('b',{},`${x.name} · ${x.years}`),el('span',{},x.detail)))))
   $('brokers').replaceChildren(...s.brokers.map(b=>el('li',{},el('b',{},b.name,el('span',{class:'tag '+(b.status==='used now'?'used':b.status==='locked'?'locked':'no')},b.status)),el('p',{},`${b.role} · Canada: ${b.canada}. ${b.note}`))))
+}
+
+function trend(tr){
+  if(!tr)return
+  const day=tr.next?new Date(tr.next+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):null
+  $('trendNext').textContent=day?`Next rebalance ${day} · wake Penny before 3:45 pm ET that day`:'Next rebalance: the exchange calendar here is verified through 2027 only'
+  $('trendHold').replaceChildren(...tr.holdings.map(h=>el('li',{class:h.hold?'on':h.hold===false?'off':''},
+    `${h.a} · ${h.hold==null?'no decision yet':h.hold?`hold ${h.target}`:'cash'}${tr.known&&h.qty!==(h.target??0)?` (have ${h.qty})`:''}`)))
+  const r=tr.report,labels={noMissed:'No missed rebalance',signalsMatch:'Signals match the model',positionsMatch:'Holdings match the targets',fills:'Fills within 5 bp of the close'}
+  $('trendChecks').replaceChildren(...Object.entries(labels).map(([k,label])=>{
+    const state=!r?.executions?'wait':r.criteria[k]?'pass':r.decision==='IN PROGRESS'&&k==='fills'&&r.fills===0?'wait':'fail'
+    return el('li',{class:state},el('span',{class:'mark'},state==='pass'?'✓':state==='fail'?'✗':'…'),label)
+  }))
+  $('trendSub').textContent=r?.executions?`Paper P&L since start ${usd(r.pnl)} after IBKR fees · ${r.executions} execution${r.executions>1?'s':''} · ${r.decision}`
+    :'Not started yet. Wake Penny on any market day before 3:45 pm ET and it buys this month’s holdings at the close.'
 }
 
 function chart(hist){
@@ -81,7 +98,7 @@ async function act(body){busy=true;$('err').textContent='';try{await api('/bot/c
 
 if(typeof document!=='undefined'&&document.getElementById('go')){
   $('go').onclick=()=>act({action:'start'})
-  $('stop').onclick=()=>confirm('Stop Penny and buy back every open paper short now?')&&act({action:'stop'})
+  $('stop').onclick=()=>confirm('Stop Penny and close every open day trade now? The monthly trend holdings stay.')&&act({action:'stop'})
   $('keys').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);$('keysMsg').textContent='Checking with Alpaca…'
     try{const r=await api('/bot/keys',{key:f.get('key').trim(),secret:f.get('secret').trim()});e.target.reset();$('keysMsg').textContent=`Connected! Practice balance ${usd(r.equity)}.`;refresh()}
     catch(err){$('keysMsg').textContent=err.message}}

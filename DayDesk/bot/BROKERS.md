@@ -11,5 +11,15 @@ PayPal: no PayPal funding route was found at any of these brokers. The broker th
 Canadian bank account, an API that places orders) is Interactive Brokers Canada, so round 6 ([../research/orb/ROUND6.md](../research/orb/ROUND6.md))
 is judged at IBKR's commission.
 
+The monthly trend rule (round 9, [../research/trend/PAPER.md](../research/trend/PAPER.md)) sends five orders on
+one day a month, so it does not need a broker API:
+- **With an API:** at IBKR Canada through IB Gateway on the owner's computer. That is not built here, and it would
+  be built only after approval.
+- **By hand:** at any Canadian broker that sells US-listed ETFs and takes deposits and withdrawals from a Canadian
+  bank account, for example IBKR Canada, Questrade or Wealthsimple.
+
+Each needs Canadian dollars converted to US dollars. The conversion fee differs a lot between brokers, so check it
+before choosing one. The test's costs assume IBKR's commission.
+
 Real-money trading stays locked in DayWatch: it needs a strategy that passes its untouched holdout and its live
 paper test, a live borrow check at the broker, and the owner's explicit approval at that time.

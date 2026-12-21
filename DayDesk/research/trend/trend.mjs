@@ -24,6 +24,8 @@ export function seriesOf(y){const q=y.indicators.quote[0],close=new Map()
 export const monthEnds=days=>days.filter((d,i)=>i+1===days.length||days[i+1].slice(0,7)!==d.slice(0,7))
 // held next month? close above the mean of the last 10 month-end closes (inclusive); null before 10 are known
 export function signal(closes,me,k){if(k<9)return null;let s=0;for(let j=k-9;j<=k;j++)s+=closes.get(me[j]);return closes.get(me[k])>s/10}
+// the schedule a bot can trade: the close one session before month end k stands in for the month-end close
+export function earlySignal(closes,me,k,prevClose){if(k<9||!prevClose)return null;let m=prevClose;for(let j=k-9;j<k;j++)m+=closes.get(me[j]);return prevClose>m/10}
 
 // Daily book: positions set at each month-end close, starting at the last month-end before `from`.
 // stress: every fill worse by that fraction. rule 'hold': every asset held at 20% (comparison).
@@ -33,8 +35,7 @@ export function simulate(S,{stress=0,from=FROM,to=TO,rule='trend',delay=0}={}){
   const days=[...S[ASSETS[0]].close.keys()].sort(),ends=monthEnds(days),start=ends.filter(d=>d<from).at(-1)
   const meOf=Object.fromEntries(ASSETS.map(a=>[a,monthEnds(days.filter(d=>S[a].close.has(d)))]))
   const at=new Map(days.map((d,i)=>[d,i])),execOf=new Map(ends.map(e=>[days[at.get(e)+delay],e]).filter(([x])=>x))
-  const sig=(a,e,k)=>{if(delay>=0)return signal(S[a].close,meOf[a],k)
-    const p=S[a].close.get(days[at.get(e)-1]);if(k<9||!p)return null;let m=p;for(let j=k-9;j<k;j++)m+=S[a].close.get(meOf[a][j]);return p>m/10}
+  const sig=(a,e,k)=>delay>=0?signal(S[a].close,meOf[a],k):earlySignal(S[a].close,meOf[a],k,S[a].close.get(days[at.get(e)-1]))
   const isEnd=new Set(execOf.keys()),pos=Object.fromEntries(ASSETS.map(a=>[a,0])),byAsset=Object.fromEntries(ASSETS.map(a=>[a,0])),out=[]
   let prev=null,carry=0
   for(const d of days){if(d>to)break

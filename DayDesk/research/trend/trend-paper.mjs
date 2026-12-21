@@ -1,0 +1,173 @@
+// Live paper test of the round 9 trend rule (PAPER.md). Alpaca paper only: paper() refuses any other host.
+//   node research/trend/trend-paper.mjs check             read-only: today's decision, targets and orders
+//   node research/trend/trend-paper.mjs run               submit today's market-on-close orders, if any
+//   node research/trend/trend-paper.mjs reconcile [DATE]  after 16:20 ET: fills vs the official close, signals vs replay
+//   node research/trend/trend-paper.mjs report
+// Keys: DAYWATCH_DATA_KEY / DAYWATCH_DATA_SECRET in the environment; never written anywhere.
+import fs from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {ASSETS,SLOT,WITHHOLD,seriesOf,monthEnds,earlySignal} from './trend.mjs'
+import {fees,auctionPrices} from '../overnight/overnight.mjs'
+import {paper} from '../paper/short-paper.mjs'
+import {get} from '../daily/fetch.mjs'
+import {easternTime} from '../../quant/feed.mjs'
+
+const STORE=new URL('../../.automation/trend-paper/',import.meta.url),LIVE=new URL('results/live/',import.meta.url)
+export const REQUIRED=['2026-12-31','2027-01-29'],CUTOFF_MIN=15,PREFIX='tr-'
+const money=x=>Math.round(x*100)/100
+const ET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}),etDate=(t=Date.now())=>ET.format(new Date(t))
+const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400e3).toISOString().slice(0,10)
+
+// ---- pure pieces (tested) ---------------------------------------------------------------------------
+// sessions: sorted session dates. Which month-end decision governs `date`, and is today a rebalance?
+export function governing(date,sessions){
+  const i=sessions.indexOf(date);if(i<0)return {action:'none',reason:'not a session'}
+  const lastOf=m=>sessions.filter(d=>d.slice(0,7)===m).at(-1)
+  const end=lastOf(date.slice(0,7))
+  if(date===end)return {action:'rebalance',decision:date,signalDate:sessions[i-1],next:lastOf(addDays(date.slice(0,7)+'-01',40).slice(0,7))}
+  const decision=sessions.filter(d=>d<date.slice(0,7)+'-01').at(-1)
+  return {action:'hold',decision,signalDate:sessions[sessions.indexOf(decision)-1],next:end}
+}
+// S: {SYM: seriesOf(yahoo)}. Targets of the decision at month end `decision`, read from the close of `signalDate`.
+export function targets(S,{decision,signalDate}){
+  const start=decision.slice(0,7)+'-01'
+  return ASSETS.map(a=>{
+    const c=S[a]?.close,prev=c?.get(signalDate)
+    const me=c?monthEnds([...c.keys()].filter(d=>d<start).sort()).slice(-9):[]
+    const hold=me.length===9?earlySignal(c,[...me,decision],9,prev):null
+    const mean=hold==null?null:+((prev+me.reduce((s,d)=>s+c.get(d),0))/10).toFixed(4)
+    return {a,prevClose:prev??null,mean,hold,qty:hold?Math.floor(SLOT/prev):0}
+  })
+}
+// orders that move the current positions ({SYM: qty}) to the targets; a null signal leaves the asset alone
+export function orders(tg,positions,date){
+  return tg.filter(t=>t.hold!=null).map(t=>({symbol:t.a,dq:t.qty-(positions[t.a]??0)})).filter(o=>o.dq)
+    .map(o=>({symbol:o.symbol,qty:String(Math.abs(o.dq)),side:o.dq>0?'buy':'sell',type:'market',time_in_force:'cls',client_order_id:`${PREFIX}${date}-${o.symbol}`}))
+}
+// minutes before the session's close after which no order is sent (Alpaca rejects cls orders after 15:50 ET)
+export const cutoffOf=(date,close)=>easternTime(date,close)-CUTOFF_MIN*60e3
+// paper P&L from all fills, marked at `closes` (SYM -> Map date->close), with dividends at 85% and IBKR fees
+export function pnl(fills,S,asOf){
+  let net=0;const held={}
+  for(const a of ASSETS){const f=fills.filter(x=>x.symbol===a).sort((x,y)=>x.date<y.date?-1:1);if(!f.length)continue
+    let q=0
+    for(const x of f){const s=x.side==='buy'?1:-1;net-=s*x.qty*x.price;net-=fees(x.side,x.qty,x.price,Date.parse(x.date+'T21:00:00Z'))}
+    for(const [d,amt] of S[a]?.div??[])if(d<=asOf){const hq=f.filter(x=>x.date<d).reduce((s,x)=>s+(x.side==='buy'?x.qty:-x.qty),0);net+=hq*amt*WITHHOLD}
+    q=f.reduce((s,x)=>s+(x.side==='buy'?x.qty:-x.qty),0)
+    const days=[...(S[a]?.close.keys()??[])].filter(d=>d<=asOf).sort(),last=S[a]?.close.get(days.at(-1))
+    if(q&&last)net+=q*last;held[a]=q}
+  return {net:money(net),held}
+}
+
+// ---- data ----------------------------------------------------------------------------------------------
+export async function yahooDaily(sym,fetchImpl=fetch){
+  const r=await fetchImpl(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=2y&interval=1d&events=div,splits&includeAdjustedClose=false`,{headers:{'user-agent':'Mozilla/5.0'},signal:AbortSignal.timeout(20000)})
+  if(!r.ok)throw Error(`Yahoo ${sym} ${r.status}`)
+  const y=(await r.json()).chart?.result?.[0];if(y?.meta?.symbol!==sym)throw Error(`Yahoo ${sym} bad payload`)
+  return seriesOf(y)
+}
+// Alpaca SIP daily closes (split-adjusted), the cross-check; the free plan cannot read the last 15 minutes
+async function sipDaily(date,getImpl=get){
+  const out={},end=new Date(Math.min(Date.parse(date+'T04:00:00Z'),Date.now()-20*60e3)).toISOString()
+  let token=''
+  do{const j=await getImpl(`https://data.alpaca.markets/v2/stocks/bars?symbols=${ASSETS.join(',')}&timeframe=1Day&start=${addDays(date,-500)}&end=${end}&adjustment=split&feed=sip&limit=10000${token?'&page_token='+token:''}`)
+    for(const [k,v] of Object.entries(j.bars??{}))for(const b of v)((out[k]??={close:new Map(),div:new Map(),splits:new Set()}).close).set(etDate(Date.parse(b.t)),b.c)
+    token=j.next_page_token}while(token)
+  return out
+}
+async function sessionsAround(api,date){
+  const r=await api.calendar(addDays(date,-70),addDays(date,70));if(!r.ok)throw Error('Alpaca calendar '+r.status)
+  return r.data.map(x=>({date:x.date,close:x.close}))
+}
+const posMap=list=>Object.fromEntries((list??[]).filter(p=>ASSETS.includes(p.symbol)).map(p=>[p.symbol,+p.qty]))
+
+function journal(date,store=STORE){
+  const file=new URL(date+'.ndjson',store)
+  const rows=fs.existsSync(file)?fs.readFileSync(file,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[]
+  return {rows,add:r=>{fs.mkdirSync(store,{recursive:true});const row={at:new Date().toISOString(),...r};rows.push(row);fs.appendFileSync(file,JSON.stringify(row)+'\n');console.log(JSON.stringify(row))}}
+}
+const decisionsFile=store=>new URL('decisions.json',store)
+const readDecisions=store=>fs.existsSync(decisionsFile(store))?JSON.parse(fs.readFileSync(decisionsFile(store),'utf8')):{}
+
+// The decision that governs today, with its targets (stored ones first) and the orders it needs.
+export async function decide({api=paper(),yahoo=yahooDaily,sip=sipDaily,date=etDate(),store=STORE}={}){
+  const cal=await sessionsAround(api,date),gov=governing(date,cal.map(x=>x.date))
+  if(gov.action==='none')return {date,gov}
+  const stored=readDecisions(store)[gov.decision]
+  let tg=stored?.targets,cross=stored?.cross
+  if(!tg){const S={};for(const a of ASSETS)S[a]=await yahoo(a);tg=targets(S,gov)
+    try{const x=targets(await sip(date),gov);cross=ASSETS.filter((a,i)=>x[i].hold!==tg[i].hold).map(a=>({a,sip:x.find(t=>t.a===a).hold,yahoo:tg.find(t=>t.a===a).hold}))}
+    catch(e){cross={error:e.message}}}
+  const pos=await api.positions();if(!pos.ok)throw Error('Alpaca positions '+pos.status)
+  const positions=posMap(pos.data)
+  return {date,gov,targets:tg,cross,stored:!!stored,positions,orders:orders(tg,positions,date),cutoff:cutoffOf(date,cal.find(x=>x.date===date).close)}
+}
+
+export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Date.now(),date=etDate(now()),store=STORE}={}){
+  const J=journal(date,store)
+  if(J.rows.some(r=>r.type==='submitted'))return J.add({type:'skip',reason:'orders already sent today'})
+  const d=await decide({api,yahoo,sip,date,store})
+  if(d.gov.action==='none')return J.add({type:'skip',reason:d.gov.reason})
+  if(!d.stored){const all=readDecisions(store);all[d.gov.decision]={signalDate:d.gov.signalDate,firstUsed:date,targets:d.targets,cross:d.cross}
+    fs.mkdirSync(store,{recursive:true});fs.writeFileSync(decisionsFile(store),JSON.stringify(all,null,1))}
+  J.add({type:'decision',action:d.gov.action,decision:d.gov.decision,signalDate:d.gov.signalDate,next:d.gov.next,targets:d.targets,cross:d.cross,positions:d.positions})
+  if(!d.orders.length)return J.add({type:'done',reason:'holdings already match the targets'})
+  if(now()>=d.cutoff)return J.add({type:'skip',reason:'after the market-on-close cutoff; start before 15:45 ET'})
+  const sent=[]
+  for(const o of d.orders){const r=await api.submit(o)
+    sent.push({...o,ok:r.ok,status:r.status,id:r.data?.id??null,detail:r.ok?undefined:r.data?.message??r.data})}
+  J.add({type:'submitted',orders:sent})
+  return J.add({type:'done',sent:sent.filter(o=>o.ok).length,rejected:sent.filter(o=>!o.ok).length})
+}
+
+// ---- reconcile after the close -------------------------------------------------------------------------
+export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE}={}){
+  const J=journal(date,store),dec=J.rows.findLast(r=>r.type==='decision')
+  if(!dec)throw Error('no decision in the journal for '+date)
+  const sub=J.rows.find(r=>r.type==='submitted')?.orders??[]
+  const S={};for(const a of ASSETS)S[a]=await yahoo(a)
+  const replay=targets(S,{decision:dec.decision,signalDate:dec.signalDate})
+  const signalsMatch=replay.every(t=>t.hold===dec.targets.find(x=>x.a===t.a).hold)
+  const au=await getImpl(`https://data.alpaca.markets/v2/stocks/auctions?symbols=${ASSETS.join(',')}&start=${date}&end=${date}&feed=sip`)
+  const fills=[]
+  for(const o of sub){const r=await api.orderByClientId(o.client_order_id),q=r.ok?+r.data.filled_qty:0
+    const official=auctionPrices(au.auctions?.[o.symbol]?.[0]??{}).c,px=q?+r.data.filled_avg_price:null
+    fills.push({symbol:o.symbol,side:o.side,ordered:+o.qty,qty:q,price:px,status:r.data?.status??r.status,official,
+      slipBp:px&&official?+((o.side==='buy'?1:-1)*(px-official)/official*1e4).toFixed(2):null})}
+  const pos=posMap((await api.positions()).data)
+  const positionsMatch=dec.targets.every(t=>t.hold==null||(pos[t.a]??0)===t.qty)
+  const executed=sub.length>0||J.rows.some(r=>r.type==='done'&&r.reason==='holdings already match the targets')
+  const out={date,action:dec.action,executed,decision:dec.decision,signalDate:dec.signalDate,signalsMatch,replay:replay.map(t=>({a:t.a,hold:t.hold,prevClose:t.prevClose,mean:t.mean})),
+    cross:dec.cross,fills,positions:pos,positionsMatch}
+  // paper P&L since the first fill, at IBKR fees, marked at today's Yahoo close (reported, not a criterion)
+  const all=[...fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)&&f.slice(0,10)<date).map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[],out]
+  out.pnl=pnl(all.flatMap(r=>r.fills.filter(f=>f.qty>0).map(f=>({...f,date:r.date}))),S,date)
+  fs.mkdirSync(live,{recursive:true});fs.writeFileSync(new URL(date+'.json',live),JSON.stringify(out,null,1)+'\n')
+  return out
+}
+
+export function report({live=LIVE,today=etDate()}={}){
+  const days=fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[]
+  const fills=days.flatMap(d=>d.fills).filter(f=>f.qty>0&&f.slipBp!=null),abs=fills.map(f=>Math.abs(f.slipBp)).sort((a,b)=>a-b)
+  const ran=new Set(days.filter(d=>d.action==='rebalance'&&d.executed).map(d=>d.date))
+  const due=REQUIRED.filter(d=>d<today||ran.has(d))
+  const m={executions:days.length,fills:fills.length,medianSlipBp:abs.length?abs[abs.length>>1]:null,worstSlipBp:abs.at(-1)??null,
+    pnl:days.at(-1)?.pnl?.net??0,lastDate:days.at(-1)?.date??null,
+    unfilled:days.flatMap(d=>d.fills).filter(f=>f.qty<f.ordered).length}
+  const go={noMissed:due.every(d=>ran.has(d)),signalsMatch:days.every(d=>d.signalsMatch),positionsMatch:days.every(d=>d.positionsMatch),
+    fills:m.medianSlipBp!=null&&m.medianSlipBp<=5&&m.worstSlipBp<=20}
+  const complete=days.length>0&&REQUIRED.every(d=>ran.has(d)||d<today)
+  return {...m,required:REQUIRED,decision:!complete?'IN PROGRESS':Object.values(go).every(Boolean)?'PASS (paper only)':'FAIL',criteria:go}
+}
+
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+  const [cmd,arg]=process.argv.slice(2)
+  const go=async()=>{
+    if(cmd==='check')console.log(JSON.stringify(await decide(),null,1))
+    else if(cmd==='run')await run()
+    else if(cmd==='reconcile')console.log(JSON.stringify(await reconcile(arg??etDate()),null,1))
+    else if(cmd==='report')console.log(JSON.stringify(report(),null,1))
+    else console.log('Use: check | run | reconcile [DATE] | report')
+  }
+  go().catch(e=>{console.error(e);process.exit(1)})
+}

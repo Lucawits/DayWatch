@@ -23,7 +23,7 @@
    <p class="bubble" id="say" aria-live="polite">Loading…</p>
    <div class="actions">
     <button id="go" class="big go" hidden>Wake Penny up</button>
-    <button id="stop" class="big stop" hidden>Stop and cover everything</button>
+    <button id="stop" class="big stop" hidden>Stop and close day trades</button>
     <span id="err" class="err" role="alert"></span>
    </div>
   </div>
@@ -48,6 +48,14 @@
    <p class="big-num" id="equity">—</p>
    <p class="sub" id="equitySub">Alpaca paper</p>
   </article>
+ </section>
+
+ <section class="card wide" id="trend">
+  <h2>Monthly trend bot <span class="hint">5 ETFs · trades once a month · passed its 2007–2026 test</span></h2>
+  <p class="sub" id="trendNext">Next rebalance: —</p>
+  <ul class="chips" id="trendHold"></ul>
+  <ul class="checks" id="trendChecks"></ul>
+  <p class="sub" id="trendSub">Not started yet.</p>
  </section>
 
  <section class="card wide">
@@ -77,7 +85,7 @@
   </form>
  </section>
 
- <p class="fine">Penny trades fake money. No strategy here has shown a reliable edge yet, and past results do not promise future ones. Real money stays locked until a strategy passes its untouched holdout and its live paper test, and you approve it.</p>
+ <p class="fine">Penny trades fake money. No day-trading rule here has shown a reliable edge; one monthly rule (round 9) passed its untouched test, and past results do not promise future ones. Real money stays locked until a strategy passes its untouched holdout and its live paper test, and you approve it.</p>
 </main>
 </body>
 </html>

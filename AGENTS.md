@@ -24,8 +24,9 @@ overnight/PLAN.md) failed on stress: +$124k at base, −$76k at 2 bp a fill, Sha
 SPY's opening gap, exit at the close; DayDesk/research/spygap/PLAN.md) was chosen on 1998–2006 and lost −$39k in its
 2007–2026 test (7 of 20 years). SPY 1993–2026 daily data is now used. Round 9 (Faber's monthly 10-month trend
 rule on VTI, EFA, IEF, VNQ and GSG, 2007–2026; DayDesk/research/trend/PLAN.md) PASSED: +$90.8k on $100k at IBKR
-costs, 99% CI lower bound +$1.2k, 16 of 20 years, 9.4% drawdown. It is a monthly allocation rule, not day trading;
-a paper version needs the owner's approval. See the
+costs, 99% CI lower bound +$1.2k, 16 of 20 years, 9.4% drawdown. It is a monthly allocation rule, not day trading.
+The owner approved its paper test (DayDesk/research/trend/PAPER.md): Penny runs `trend-paper.mjs run`; after each
+execution, `trend-paper.mjs reconcile` after 16:20 ET and commit results/live; it ends with the 2027-01-29 rebalance. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after

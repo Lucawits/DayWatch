@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {EventEmitter} from 'node:events'
-import {BotService,BROKERS} from './service.mjs'
+import {BotService,BROKERS,nextRebalance} from './service.mjs'
 import {speech} from '../bot.js'
 
 const keysFile=new URL('../.automation/broker.json',import.meta.url)
@@ -29,25 +29,30 @@ test('start runs the paper runner until the close; stop kills it and closes pape
   const calls=[]
   const spawned=[]
   const bot=new BotService({now:()=>Date.parse('2026-12-21T14:20:00Z'),
-    fetchImpl:async(url,o)=>{calls.push([String(url),o?.method]);return ok(o?.method==='DELETE'?[{symbol:'X'}]:{equity:'1'})},
+    fetchImpl:async(url,o)=>{const u=String(url);calls.push([u,o?.method??'GET'])
+      if(u.includes('/v2/orders?status=open'))return ok([{id:'a',client_order_id:'g40c-2026-12-21-ABC'},{id:'b',client_order_id:'tr-2026-12-21-VNQ'}])
+      if(u.endsWith('/v2/positions')&&o?.method!=='DELETE')return ok([{symbol:'ABC',qty:'-10'},{symbol:'VNQ',qty:'207'}])
+      return ok(o?.method==='DELETE'?{}:{equity:'1'})},sleep:async()=>{},
     spawnImpl:(cmd,args,opts)=>{spawned.push({cmd,args,opts});const c=new EventEmitter();c.exitCode=null;c.stdout=new EventEmitter();c.stderr=new EventEmitter();c.kill=()=>{c.exitCode=0};return c}})
   assert.throws(()=>bot.start(),/keys first/)
   await bot.saveKeys({key:'PKTEST1234567890ABCD',secret:'s'.repeat(40)})
   bot.start()
-  assert.equal(spawned.length,3)
+  assert.equal(spawned.length,4)
   assert.match(spawned[0].args[0],/research\/paper\/short-paper\.mjs$/)
   assert.deepEqual(spawned[0].args.slice(1),['run','405'])
   assert.match(spawned[1].args[0],/research\/paper\/gap-paper\.mjs$/,'started before 09:50, so gapfade-40 runs too')
   assert.match(spawned[2].args[0],/research\/momentum\/momentum-paper\.mjs$/,'before 11:00, so momentum runs too')
   assert.deepEqual(spawned[2].args.slice(1),['run'])
+  assert.match(spawned[3].args[0],/research\/trend\/trend-paper\.mjs$/,'before 15:45, so the monthly trend rule runs too')
   assert.equal(spawned[1].opts.env.DAYWATCH_DATA_KEY,'PKTEST1234567890ABCD')
   assert.ok(bot.running())
   const r=await bot.stop()
   assert.ok(!bot.running());assert.equal(r.closed,1)
-  assert.deepEqual(calls.at(-1),['https://paper-api.alpaca.markets/v2/positions?cancel_orders=true','DELETE'])
+  const deletes=calls.filter(c=>c[1]==='DELETE').map(c=>c[0].replace('https://paper-api.alpaca.markets',''))
+  assert.deepEqual(deletes,['/v2/orders/a','/v2/positions/ABC'],'the trend holding (VNQ) and its MOC order stay')
   const late=new BotService({now:()=>Date.parse('2026-12-21T16:10:00Z'),fetchImpl:async()=>ok({equity:'1'}),spawnImpl:(cmd,args)=>{spawned.push({args});const c=new EventEmitter();c.exitCode=null;return c}})
   spawned.length=0;await late.saveKeys({key:'PKTEST1234567890ABCD',secret:'s'.repeat(40)});late.start()
-  assert.deepEqual(spawned.map(x=>x.args[0].split('/').at(-1)),['short-paper.mjs'],'11:10 ET: only fade-15-60 starts')
+  assert.deepEqual(spawned.map(x=>x.args[0].split('/').at(-1)),['short-paper.mjs','trend-paper.mjs'],'11:10 ET: fade-15-60 and the trend rule start')
   const closed=new BotService({now:()=>Date.parse('2026-12-19T15:00:00Z')})
   assert.throws(()=>closed.start(),/closed/)
 }))
@@ -59,4 +64,11 @@ test('Penny says what is happening',()=>{
   assert.equal(speech({...base,running:true,today:{...base.today,open:[{k:'ABC'}]}})[0],'holding')
   assert.equal(speech({...base,market:{phase:'after'},today:{...base.today,closed:[{}],realistic:-3}})[0],'sad')
   assert.ok(BROKERS.find(b=>b.id==='ibkr').status==='locked')
+})
+
+test('next rebalance is the last session of the month, or of the next month once it has passed',()=>{
+  assert.equal(nextRebalance('2026-12-21'),'2026-12-31')
+  assert.equal(nextRebalance('2026-12-31'),'2026-12-31')
+  assert.equal(nextRebalance('2027-01-01'),'2027-01-29')
+  assert.equal(nextRebalance('2027-12-31'),'2027-12-31')
 })
