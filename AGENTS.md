@@ -26,7 +26,10 @@ SPY's opening gap, exit at the close; DayDesk/research/spygap/PLAN.md) was chose
 rule on VTI, EFA, IEF, VNQ and GSG, 2007–2026; DayDesk/research/trend/PLAN.md) PASSED: +$90.8k on $100k at IBKR
 costs, 99% CI lower bound +$1.2k, 16 of 20 years, 9.4% drawdown. It is a monthly allocation rule, not day trading.
 The owner approved its paper test (DayDesk/research/trend/PAPER.md): Penny runs `trend-paper.mjs run`; after each
-execution, `trend-paper.mjs reconcile` after 16:20 ET and commit results/live; it ends with the 2027-01-29 rebalance. See the
+execution, `trend-paper.mjs reconcile` after 16:20 ET and commit results/live; it ends with the 2027-01-29 rebalance. Round 10 (Connors' RSI(2) pullback rule on nine
+sector ETFs, fills in the opening auction; DayDesk/research/meanrev/PLAN.md) PASSED its 2009–2026 test: +$61.5k on
+$100k at IBKR costs, 99% CI lower bound +$4.3k, 15 of 18 years, 10.7% drawdown, trades held about 5 days; sector-ETF
+daily data 1999–2026 is now used. A paper version needs the owner's approval. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after
