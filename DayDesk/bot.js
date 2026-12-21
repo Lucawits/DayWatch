@@ -14,9 +14,9 @@ export function speech(s){
   if(!s.keys.saved)return ['sleeping','Hi, I’m Penny! Connect your practice account below and I’ll trade fake money for you.']
   if(s.running&&t.open.length)return ['holding',`Holding ${t.open.length} position${t.open.length>1?'s':''}: ${t.open.map(p=>`${p.k} (${p.rule??'fade'})`).join(', ')}. Every one has an exit planned.`]
   if(s.running)return ['hunting',t.signals?`Still hunting. ${t.signals} setup${t.signals>1?'s':''} spotted today.`:'Watching small caps for gappers that pull back and break out, and for 15% spikes to fade…']
-  if(m.phase==='open'&&s.trend?.next===m.date)return ['hunting','Rebalance day for the monthly trend bot. Wake me up before 3:45 pm ET.']
+  if(m.phase==='open'&&s.trend?.next===m.date&&!s.cloud?.includes('trend'))return ['hunting','Rebalance day for the monthly trend bot. Wake me up before 3:45 pm ET.']
   if(m.phase==='open')return ['hunting','The market is open. Wake me up and I’ll start watching.']
-  if(m.phase==='before')return ['sleeping',`Market opens in ${until(m.opensAt-Date.now())}. Wake me before 9:27 am ET so the swing bot can place its opening orders.`]
+  if(m.phase==='before')return ['sleeping',`Market opens in ${until(m.opensAt-Date.now())}.${s.cloud?.includes('meanrev')?'':' Wake me before 9:27 am ET so the swing bot can place its opening orders.'}`]
   if(t.closed.length)return [t.realistic>=0?'happy':'sad',`Done for today: ${t.closed.length} trade${t.closed.length>1?'s':''}, ${usd(t.realistic)} after costs.`]
   return ['sleeping','Market’s closed. See you next session.']
 }
@@ -50,16 +50,16 @@ function render(s){
   chart(s.history)
   $('histTable').tBodies[0].replaceChildren(...s.history.map(h=>el('tr',{},el('td',{},h.date),el('td',{},String(h.trades)),el('td',{},usd(h.realistic)))))
 
-  trend(s.trend)
-  swing(s.swing)
+  trend(s.trend,s.cloud?.includes('trend'))
+  swing(s.swing,s.cloud?.includes('meanrev'))
   $('rounds').replaceChildren(...s.lab.rounds.map(x=>el('li',{},el('span',{class:'stamp '+x.verdict},x.verdict),el('div',{},el('b',{},`${x.name} · ${x.years}`),el('span',{},x.detail)))))
   $('brokers').replaceChildren(...s.brokers.map(b=>el('li',{},el('b',{},b.name,el('span',{class:'tag '+(b.status==='used now'?'used':b.status==='locked'?'locked':'no')},b.status)),el('p',{},`${b.role} · Canada: ${b.canada}. ${b.note}`))))
 }
 
-function trend(tr){
+function trend(tr,cloud){
   if(!tr)return
   const day=tr.next?new Date(tr.next+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):null
-  $('trendNext').textContent=day?`Next rebalance ${day} · wake Penny before 3:45 pm ET that day`:'Next rebalance: the exchange calendar here is verified through 2027 only'
+  $('trendNext').textContent=day?`Next rebalance ${day} · ${cloud?'runs from the cloud, nothing to do':'wake Penny before 3:45 pm ET that day'}`:'Next rebalance: the exchange calendar here is verified through 2027 only'
   $('trendHold').replaceChildren(...tr.holdings.map(h=>el('li',{class:h.hold?'on':h.hold===false?'off':''},
     `${h.a} · ${h.hold==null?'no decision yet':h.hold?`hold ${h.target}`:'cash'}${tr.known&&h.qty!==(h.target??0)?` (have ${h.qty})`:''}`)))
   const r=tr.report,labels={noMissed:'No missed rebalance',signalsMatch:'Signals match the model',positionsMatch:'Holdings match the targets',fills:'Fills within 5 bp of the close'}
@@ -71,12 +71,12 @@ function trend(tr){
     :'Not started yet. Wake Penny on any market day before 3:45 pm ET and it buys this month’s holdings at the close.'
 }
 
-function swing(sw){
+function swing(sw,cloud){
   if(!sw)return
   const t=sw.today,day=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
   $('swingToday').textContent=t?.sent?.length?`This morning: ${t.sent.map(o=>`${o.side==='buy'?'bought':'sold'} ${o.symbol} ${o.qty}${o.ok?'':' (rejected)'}`).join(', ')} at the open.`
     :t?.checked?'No signal at the last close: nothing to do this morning.'
-    :t?.skip?`Not run this morning: ${t.skip}.`:'Wake Penny before 9:27 am ET on market days: it checks the last close and places opening-auction orders.'
+    :t?.skip?`Not run this morning: ${t.skip}.`:cloud?'Runs from the cloud at 8:13 am ET on market days: nothing to do.':'Wake Penny before 9:27 am ET on market days: it checks the last close and places opening-auction orders.'
   $('swingHold').replaceChildren(...(sw.held.length?sw.held.map(h=>el('li',{class:'on'},`${h.k} · ${h.qty}${h.since?` since ${day(h.since)}`:''} · ${usd(h.pl)}`)):[el('li',{class:'off'},sw.known?'No positions':'Holdings unknown')]))
   const r=sw.report,labels={noMissed:'Every signal traded at the next open',signalsMatch:'Signals match the model',positionsMatch:'Holdings match the model',fills:'Fills within 5 bp of the opening print'}
   $('swingChecks').replaceChildren(...Object.entries(labels).map(([k,label])=>{

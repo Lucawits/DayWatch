@@ -1,0 +1,5 @@
+{
+ "bots": ["trend", "meanrev"],
+ "since": "2026-12-21",
+ "note": "These paper tests run from a Claude Code cloud session on scheduled tasks (08:13 ET run, 16:43 ET reconcile and commit). Penny leaves them alone while they are listed here."
+}

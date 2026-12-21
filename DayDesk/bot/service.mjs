@@ -38,8 +38,9 @@ export const BROKERS=[
 ]
 
 export class BotService{
-  constructor({spawnImpl=spawn,fetchImpl=fetch,now=()=>Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
-    Object.assign(this,{spawnImpl,fetchImpl,now,sleep});this.children=[];this.log=[]
+  // cloud: the bots a scheduled cloud session runs (bot/cloud-runs.json); Penny doesn't start those
+  constructor({spawnImpl=spawn,fetchImpl=fetch,now=()=>Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),cloud=()=>readJson('bot/cloud-runs.json')?.bots??[]}={}){
+    Object.assign(this,{spawnImpl,fetchImpl,now,sleep,cloud});this.children=[];this.log=[]
   }
   keys(){const k=readJson('.automation/broker.json');return k?.key&&k?.secret?k:null}
   async saveKeys({key,secret}){
@@ -77,9 +78,10 @@ export class BotService{
     // momentum buys pullback breakouts until 11:00 and is flat by 11:30;
     // the monthly trend rule sends its market-on-close orders, if any are due, before 15:45 ET;
     // the swing rule sends its market-on-open orders before 09:27 ET
+    const cloud=this.cloud()
     const early=this.now()<m.opensAt+20*60e3,morning=this.now()<m.opensAt+89*60e3,beforeCutoff=this.now()<m.closesAt-15*60e3,preOpen=this.now()<m.opensAt-3*60e3
     this.children=[['paper/short-paper.mjs','run',String(minutes)],...(early?[['paper/gap-paper.mjs','run']]:[]),...(morning?[['momentum/momentum-paper.mjs','run']]:[]),
-      ...(beforeCutoff?[['trend/trend-paper.mjs','run']]:[]),...(preOpen?[['meanrev/meanrev-paper.mjs','run']]:[])].map(([f,...args])=>{
+      ...(beforeCutoff&&!cloud.includes('trend')?[['trend/trend-paper.mjs','run']]:[]),...(preOpen&&!cloud.includes('meanrev')?[['meanrev/meanrev-paper.mjs','run']]:[])].map(([f,...args])=>{
       const c=this.spawnImpl(process.execPath,[fileURLToPath(at('research/'+f)),...args],{cwd:fileURLToPath(root),env,stdio:['ignore','pipe','pipe']})
       c.stdout?.on('data',keep);c.stderr?.on('data',keep);return c
     })
@@ -175,7 +177,7 @@ export class BotService{
   async state(){
     const k=this.keys(),acct=k?await this.alpaca('/v2/account'):null,pos=k?await this.alpaca('/v2/positions'):null
     let rep=null,mom=null;try{rep=report()}catch{};try{mom=momentumReport()}catch{}
-    return {market:this.market(),running:this.running(),log:this.log.slice(-8),
+    return {market:this.market(),running:this.running(),log:this.log.slice(-8),cloud:this.cloud(),
       keys:k?{saved:true,ends:k.key.slice(-4)}:{saved:false},
       account:acct?.ok?{equity:+acct.data.equity,lastEquity:+acct.data.last_equity,shorting:acct.data.shorting_enabled}:null,
       today:this.today(),history:this.history(),test:rep,momentum:mom,trend:this.trend(pos?.ok?pos.data:null),swing:this.swing(pos?.ok?pos.data:null),lab:this.lab(),brokers:BROKERS}

@@ -28,7 +28,7 @@ test('keys are checked against Alpaca paper only, stored privately and never ret
 test('start runs the paper runner until the close; stop kills it and closes paper positions',withoutKeys(async()=>{
   const calls=[]
   const spawned=[]
-  const bot=new BotService({now:()=>Date.parse('2026-12-21T14:20:00Z'),
+  const bot=new BotService({now:()=>Date.parse('2026-12-21T14:20:00Z'),cloud:()=>[],
     fetchImpl:async(url,o)=>{const u=String(url);calls.push([u,o?.method??'GET'])
       if(u.includes('/v2/orders?status=open'))return ok([{id:'a',client_order_id:'g40c-2026-12-21-ABC'},{id:'b',client_order_id:'tr-2026-12-21-VNQ'},{id:'c',client_order_id:'mr-2026-12-21-XLK'}])
       if(u.endsWith('/v2/positions')&&o?.method!=='DELETE')return ok([{symbol:'ABC',qty:'-10'},{symbol:'VNQ',qty:'207'},{symbol:'XLE',qty:'180'}])
@@ -51,9 +51,12 @@ test('start runs the paper runner until the close; stop kills it and closes pape
   assert.ok(!bot.running());assert.equal(r.closed,1)
   const deletes=calls.filter(c=>c[1]==='DELETE').map(c=>c[0].replace('https://paper-api.alpaca.markets',''))
   assert.deepEqual(deletes,['/v2/orders/a','/v2/positions/ABC'],'the trend (VNQ) and swing (XLE) holdings and their auction orders stay')
-  const late=new BotService({now:()=>Date.parse('2026-12-21T16:10:00Z'),fetchImpl:async()=>ok({equity:'1'}),spawnImpl:(cmd,args)=>{spawned.push({args});const c=new EventEmitter();c.exitCode=null;return c}})
+  const late=new BotService({now:()=>Date.parse('2026-12-21T16:10:00Z'),cloud:()=>[],fetchImpl:async()=>ok({equity:'1'}),spawnImpl:(cmd,args)=>{spawned.push({args});const c=new EventEmitter();c.exitCode=null;return c}})
   spawned.length=0;await late.saveKeys({key:'PKTEST1234567890ABCD',secret:'s'.repeat(40)});late.start()
   assert.deepEqual(spawned.map(x=>x.args[0].split('/').at(-1)),['short-paper.mjs','trend-paper.mjs'],'11:10 ET: fade-15-60 and the trend rule start')
+  const viaCloud=new BotService({now:()=>Date.parse('2026-12-21T14:20:00Z'),cloud:()=>['trend','meanrev'],fetchImpl:async()=>ok({equity:'1'}),spawnImpl:(cmd,args)=>{spawned.push({args});const c=new EventEmitter();c.exitCode=null;return c}})
+  spawned.length=0;await viaCloud.saveKeys({key:'PKTEST1234567890ABCD',secret:'s'.repeat(40)});viaCloud.start()
+  assert.deepEqual(spawned.map(x=>x.args[0].split('/').at(-1)),['short-paper.mjs','gap-paper.mjs','momentum-paper.mjs'],'bots run from the cloud are left alone')
   const closed=new BotService({now:()=>Date.parse('2026-12-19T15:00:00Z')})
   assert.throws(()=>closed.start(),/closed/)
 }))
