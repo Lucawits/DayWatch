@@ -18,7 +18,9 @@ filter, limit entry, trailing exit; DayDesk/research/momentum/DECISIONS.md) fail
 was positive at stress costs, so its 2017–2023 test was not run and those 1-minute bars remain unused. Round 6
 (ORB at IBKR Canada costs, the broker that fits a Canadian bank account; DayDesk/research/orb/ROUND6.md) failed
 in development: the half-spread at 09:35 is 16 bp (median) against a 4.7 bp gross edge, and the tight-spread subset
-is too small and positive only in 2026, so its 2016–2022 test was not run. See the
+is too small and positive only in 2026, so its 2016–2022 test was not run; stop exits fill a median 12.7 bp past
+the stop (results-effective.json). Round 7 (hold SPY overnight, auction to auction, 2007–2026; DayDesk/research/
+overnight/PLAN.md) failed on stress: +$124k at base, −$76k at 2 bp a fill, Sharpe below holding SPY. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after

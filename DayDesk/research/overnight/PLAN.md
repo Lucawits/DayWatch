@@ -79,3 +79,32 @@ return has not been studied.
   `time_in_force=opg` before 09:28 ET), offered to the owner for a 20-session paper test. It is switched on only
   with explicit approval, and real money stays locked until that paper test passes.
 - **Fail:** it is reported as a fail.
+
+## Result (2026-12-21): FAIL on the stress criterion
+
+From `results.json`, which was run once. 5,022 nights of SPY, 2007-01-03 to 2026-12-18. One closing print is taken
+from the SIP bar for lack of an auction print.
+
+| | SPY, IBKR base | Stress (2 bp a fill) | Holding SPY all the time (gross) | Daytime only (gross) |
+|---|---|---|---|---|
+| Net on $100,000 | **+$124,178** (CI +$21,677 to +$227,694) | **−$76,438** | +$232,716 | +$68,453 |
+| Sharpe (annualized) | 0.53 | — | 0.60 | 0.23 |
+| Worst drawdown | 24.5% | — | 62.9% | — |
+
+- **Pass checks:** net ✓, CI ✓, 17 of 20 years ✓, drawdown ✓, **stress ✗**. The losing years were 2008 (−$15,602),
+  2016 (−$5,265) and 2022 (−$13,700).
+- **Consistency:** 54.9% of nights, 58.3% of weeks and 65.4% of months are positive.
+- **The edge is about 2.5 bp a night** after IBKR costs. Two basis points of slippage on each auction fill would
+  erase it.
+  - Auction fills have no spread, so the stress case is harsh for 2016–2026.
+  - For 2007–2015, the Yahoo opens are not auction prints, so some error in the price source is real.
+  - The verdict stands as pre-registered.
+- **What it is:** market exposure taken at night. It earned about half of what holding SPY earned, with a lower
+  drawdown and a *lower* Sharpe ratio. The night/day split is less lopsided in 2007–2026 than in the published
+  sample: the daytime leg also made money in SPY. After the 2008 publication (from 2009), net is +$128,185 with a
+  Sharpe of 0.64.
+- **QQQ and IWM** (reported only): +$163,516 and +$177,081 at base, but negative at stress (−$37,201 and
+  −$23,700), with drawdowns of 31% and 30%.
+
+**Conclusion:** holding SPY overnight is not an edge. It is a cheaper-to-hold slice of the market's own return.
+It is not consistently profitable either: 45% of nights lose, and 3 of 20 years lost money.

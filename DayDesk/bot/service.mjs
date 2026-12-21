@@ -114,6 +114,9 @@ export class BotService{
     if(r6){const pub=r6.results['hany-s0.1-both'].ibkr.base,t=r6.results['h3-s0.1-both'].ibkr.base
       rounds.push({name:'Round 6: ORB at IBKR Canada costs',years:'2023–2026',verdict:r6.selected?'testing':'failed',
         detail:r6.selected?`${r6.selected} chosen; the 2016–2022 test decides.`:`Spreads at 09:35 (median ${r6.spreads.medianHalfSpreadBp} bp a side) eat the edge: the published rule makes ${usd(pub.net)} after real costs. Only tight-spread stocks profit (${usd(t.net)} over ${t.n} trades), too few and only in 2026, so the 2016–2022 test was not run.`})}
+    const on=readJson('research/overnight/results.json')
+    if(on)rounds.push({name:'Round 7: SPY overnight (auction to auction)',years:'2007–2026',verdict:on.pass.all?'passed':'failed',
+      detail:`${usd(on.SPY.base.net)} on $100k at IBKR costs, ${usd(on.SPY.stress.net)} with 2 bp slippage a fill. Sharpe ${on.SPY.base.sharpe}, below simply holding SPY (${on.SPY.gross.holdAllDay.sharpe}): market exposure taken at night, not an edge.`})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){
