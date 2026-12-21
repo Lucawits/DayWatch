@@ -29,7 +29,9 @@ The owner approved its paper test (DayDesk/research/trend/PAPER.md): Penny runs 
 execution, `trend-paper.mjs reconcile` after 16:20 ET and commit results/live; it ends with the 2027-01-29 rebalance. Round 10 (Connors' RSI(2) pullback rule on nine
 sector ETFs, fills in the opening auction; DayDesk/research/meanrev/PLAN.md) PASSED its 2009–2026 test: +$61.5k on
 $100k at IBKR costs, 99% CI lower bound +$4.3k, 15 of 18 years, 10.7% drawdown, trades held about 5 days; sector-ETF
-daily data 1999–2026 is now used. A paper version needs the owner's approval. See the
+daily data 1999–2026 is now used. The owner approved its paper test (DayDesk/research/meanrev/PAPER.md): Penny
+runs `meanrev-paper.mjs run` before 09:27 ET; reconcile every session after 16:20 ET (`meanrev-paper.mjs reconcile`)
+and commit results/live, for 20 sessions from the first run. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after

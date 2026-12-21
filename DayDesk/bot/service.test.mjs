@@ -30,14 +30,15 @@ test('start runs the paper runner until the close; stop kills it and closes pape
   const spawned=[]
   const bot=new BotService({now:()=>Date.parse('2026-12-21T14:20:00Z'),
     fetchImpl:async(url,o)=>{const u=String(url);calls.push([u,o?.method??'GET'])
-      if(u.includes('/v2/orders?status=open'))return ok([{id:'a',client_order_id:'g40c-2026-12-21-ABC'},{id:'b',client_order_id:'tr-2026-12-21-VNQ'}])
-      if(u.endsWith('/v2/positions')&&o?.method!=='DELETE')return ok([{symbol:'ABC',qty:'-10'},{symbol:'VNQ',qty:'207'}])
+      if(u.includes('/v2/orders?status=open'))return ok([{id:'a',client_order_id:'g40c-2026-12-21-ABC'},{id:'b',client_order_id:'tr-2026-12-21-VNQ'},{id:'c',client_order_id:'mr-2026-12-21-XLK'}])
+      if(u.endsWith('/v2/positions')&&o?.method!=='DELETE')return ok([{symbol:'ABC',qty:'-10'},{symbol:'VNQ',qty:'207'},{symbol:'XLE',qty:'180'}])
       return ok(o?.method==='DELETE'?{}:{equity:'1'})},sleep:async()=>{},
     spawnImpl:(cmd,args,opts)=>{spawned.push({cmd,args,opts});const c=new EventEmitter();c.exitCode=null;c.stdout=new EventEmitter();c.stderr=new EventEmitter();c.kill=()=>{c.exitCode=0};return c}})
   assert.throws(()=>bot.start(),/keys first/)
   await bot.saveKeys({key:'PKTEST1234567890ABCD',secret:'s'.repeat(40)})
   bot.start()
-  assert.equal(spawned.length,4)
+  assert.equal(spawned.length,5)
+  assert.match(spawned[4].args[0],/research\/meanrev\/meanrev-paper\.mjs$/,'09:20 ET, before the 09:27 cutoff, so the swing rule runs too')
   assert.match(spawned[0].args[0],/research\/paper\/short-paper\.mjs$/)
   assert.deepEqual(spawned[0].args.slice(1),['run','405'])
   assert.match(spawned[1].args[0],/research\/paper\/gap-paper\.mjs$/,'started before 09:50, so gapfade-40 runs too')
@@ -49,7 +50,7 @@ test('start runs the paper runner until the close; stop kills it and closes pape
   const r=await bot.stop()
   assert.ok(!bot.running());assert.equal(r.closed,1)
   const deletes=calls.filter(c=>c[1]==='DELETE').map(c=>c[0].replace('https://paper-api.alpaca.markets',''))
-  assert.deepEqual(deletes,['/v2/orders/a','/v2/positions/ABC'],'the trend holding (VNQ) and its MOC order stay')
+  assert.deepEqual(deletes,['/v2/orders/a','/v2/positions/ABC'],'the trend (VNQ) and swing (XLE) holdings and their auction orders stay')
   const late=new BotService({now:()=>Date.parse('2026-12-21T16:10:00Z'),fetchImpl:async()=>ok({equity:'1'}),spawnImpl:(cmd,args)=>{spawned.push({args});const c=new EventEmitter();c.exitCode=null;return c}})
   spawned.length=0;await late.saveKeys({key:'PKTEST1234567890ABCD',secret:'s'.repeat(40)});late.start()
   assert.deepEqual(spawned.map(x=>x.args[0].split('/').at(-1)),['short-paper.mjs','trend-paper.mjs'],'11:10 ET: fade-15-60 and the trend rule start')

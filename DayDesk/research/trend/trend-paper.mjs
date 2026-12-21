@@ -47,9 +47,9 @@ export function orders(tg,positions,date){
 // minutes before the session's close after which no order is sent (Alpaca rejects cls orders after 15:50 ET)
 export const cutoffOf=(date,close)=>easternTime(date,close)-CUTOFF_MIN*60e3
 // paper P&L from all fills, marked at `closes` (SYM -> Map date->close), with dividends at 85% and IBKR fees
-export function pnl(fills,S,asOf){
+export function pnl(fills,S,asOf,assets=ASSETS){
   let net=0;const held={}
-  for(const a of ASSETS){const f=fills.filter(x=>x.symbol===a).sort((x,y)=>x.date<y.date?-1:1);if(!f.length)continue
+  for(const a of assets){const f=fills.filter(x=>x.symbol===a).sort((x,y)=>x.date<y.date?-1:1);if(!f.length)continue
     let q=0
     for(const x of f){const s=x.side==='buy'?1:-1;net-=s*x.qty*x.price;net-=fees(x.side,x.qty,x.price,Date.parse(x.date+'T21:00:00Z'))}
     for(const [d,amt] of S[a]?.div??[])if(d<=asOf){const hq=f.filter(x=>x.date<d).reduce((s,x)=>s+(x.side==='buy'?x.qty:-x.qty),0);net+=hq*amt*WITHHOLD}

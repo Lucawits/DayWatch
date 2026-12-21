@@ -16,7 +16,7 @@ export function speech(s){
   if(s.running)return ['hunting',t.signals?`Still hunting. ${t.signals} setup${t.signals>1?'s':''} spotted today.`:'Watching small caps for gappers that pull back and break out, and for 15% spikes to fade…']
   if(m.phase==='open'&&s.trend?.next===m.date)return ['hunting','Rebalance day for the monthly trend bot. Wake me up before 3:45 pm ET.']
   if(m.phase==='open')return ['hunting','The market is open. Wake me up and I’ll start watching.']
-  if(m.phase==='before')return ['sleeping',`Market opens in ${until(m.opensAt-Date.now())}. Wake me up any time before then.`]
+  if(m.phase==='before')return ['sleeping',`Market opens in ${until(m.opensAt-Date.now())}. Wake me before 9:27 am ET so the swing bot can place its opening orders.`]
   if(t.closed.length)return [t.realistic>=0?'happy':'sad',`Done for today: ${t.closed.length} trade${t.closed.length>1?'s':''}, ${usd(t.realistic)} after costs.`]
   return ['sleeping','Market’s closed. See you next session.']
 }
@@ -51,6 +51,7 @@ function render(s){
   $('histTable').tBodies[0].replaceChildren(...s.history.map(h=>el('tr',{},el('td',{},h.date),el('td',{},String(h.trades)),el('td',{},usd(h.realistic)))))
 
   trend(s.trend)
+  swing(s.swing)
   $('rounds').replaceChildren(...s.lab.rounds.map(x=>el('li',{},el('span',{class:'stamp '+x.verdict},x.verdict),el('div',{},el('b',{},`${x.name} · ${x.years}`),el('span',{},x.detail)))))
   $('brokers').replaceChildren(...s.brokers.map(b=>el('li',{},el('b',{},b.name,el('span',{class:'tag '+(b.status==='used now'?'used':b.status==='locked'?'locked':'no')},b.status)),el('p',{},`${b.role} · Canada: ${b.canada}. ${b.note}`))))
 }
@@ -68,6 +69,21 @@ function trend(tr){
   }))
   $('trendSub').textContent=r?.executions?`Paper P&L since start ${usd(r.pnl)} after IBKR fees · ${r.executions} execution${r.executions>1?'s':''} · ${r.decision}`
     :'Not started yet. Wake Penny on any market day before 3:45 pm ET and it buys this month’s holdings at the close.'
+}
+
+function swing(sw){
+  if(!sw)return
+  const t=sw.today,day=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+  $('swingToday').textContent=t?.sent?.length?`This morning: ${t.sent.map(o=>`${o.side==='buy'?'bought':'sold'} ${o.symbol} ${o.qty}${o.ok?'':' (rejected)'}`).join(', ')} at the open.`
+    :t?.checked?'No signal at the last close: nothing to do this morning.'
+    :t?.skip?`Not run this morning: ${t.skip}.`:'Wake Penny before 9:27 am ET on market days: it checks the last close and places opening-auction orders.'
+  $('swingHold').replaceChildren(...(sw.held.length?sw.held.map(h=>el('li',{class:'on'},`${h.k} · ${h.qty}${h.since?` since ${day(h.since)}`:''} · ${usd(h.pl)}`)):[el('li',{class:'off'},sw.known?'No positions':'Holdings unknown')]))
+  const r=sw.report,labels={noMissed:'Every signal traded at the next open',signalsMatch:'Signals match the model',positionsMatch:'Holdings match the model',fills:'Fills within 5 bp of the opening print'}
+  $('swingChecks').replaceChildren(...Object.entries(labels).map(([k,label])=>{
+    const v=r?.criteria?.[k],state=!r?.sessions||v==null?'wait':v?'pass':'fail'
+    return el('li',{class:state},el('span',{class:'mark'},state==='pass'?'✓':state==='fail'?'✗':'…'),label)
+  }))
+  $('swingSub').textContent=r?.sessions?`Paper P&L since start ${usd(r.pnl)} after IBKR fees · session ${r.sessions} of 20 · ${r.fills} fill${r.fills===1?'':'s'} · ${r.decision}`:'Not started yet.'
 }
 
 function chart(hist){

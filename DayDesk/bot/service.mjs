@@ -8,6 +8,10 @@ import {PAPER_HOST,report} from '../research/paper/short-paper.mjs'
 import {report as momentumReport} from '../research/momentum/momentum-paper.mjs'
 import {report as trendReport,PREFIX as TREND_PREFIX} from '../research/trend/trend-paper.mjs'
 import {ASSETS as TREND_ASSETS} from '../research/trend/trend.mjs'
+import {report as swingReport,status as swingStatus,PREFIX as SWING_PREFIX} from '../research/meanrev/meanrev-paper.mjs'
+import {ETFS as SWING_ETFS} from '../research/meanrev/meanrev.mjs'
+// positions and orders of the slower bots, which Stop leaves alone
+const KEEP_SYMBOLS=[...TREND_ASSETS,...SWING_ETFS],KEEP_PREFIXES=[TREND_PREFIX,SWING_PREFIX]
 import {sessionFor} from '../quant/src/calendar.mjs'
 
 const root=new URL('../',import.meta.url)
@@ -71,10 +75,11 @@ export class BotService{
     const keep=d=>{this.log.push(...String(d).split('\n').filter(Boolean));this.log=this.log.slice(-50)}
     // fade-15-60 watches all day; gapfade-40 acts once just after 09:31 and covers market-on-close;
     // momentum buys pullback breakouts until 11:00 and is flat by 11:30;
-    // the monthly trend rule sends its market-on-close orders, if any are due, before 15:45 ET
-    const early=this.now()<m.opensAt+20*60e3,morning=this.now()<m.opensAt+89*60e3,beforeCutoff=this.now()<m.closesAt-15*60e3
+    // the monthly trend rule sends its market-on-close orders, if any are due, before 15:45 ET;
+    // the swing rule sends its market-on-open orders before 09:27 ET
+    const early=this.now()<m.opensAt+20*60e3,morning=this.now()<m.opensAt+89*60e3,beforeCutoff=this.now()<m.closesAt-15*60e3,preOpen=this.now()<m.opensAt-3*60e3
     this.children=[['paper/short-paper.mjs','run',String(minutes)],...(early?[['paper/gap-paper.mjs','run']]:[]),...(morning?[['momentum/momentum-paper.mjs','run']]:[]),
-      ...(beforeCutoff?[['trend/trend-paper.mjs','run']]:[])].map(([f,...args])=>{
+      ...(beforeCutoff?[['trend/trend-paper.mjs','run']]:[]),...(preOpen?[['meanrev/meanrev-paper.mjs','run']]:[])].map(([f,...args])=>{
       const c=this.spawnImpl(process.execPath,[fileURLToPath(at('research/'+f)),...args],{cwd:fileURLToPath(root),env,stdio:['ignore','pipe','pipe']})
       c.stdout?.on('data',keep);c.stderr?.on('data',keep);return c
     })
@@ -83,13 +88,13 @@ export class BotService{
   async stop({cover=true}={}){
     for(const c of this.children)if(c.exitCode===null)c.kill('SIGTERM')
     if(!cover)return {ok:true}
-    // close the day trades only: the monthly trend holdings and their market-on-close orders stay
+    // close the day trades only: the trend and swing holdings and their auction orders stay
     const k=this.keys(),ords=await this.alpaca('/v2/orders?status=open&limit=500')
-    const cancel=(Array.isArray(ords.data)?ords.data:[]).filter(o=>!String(o.client_order_id??'').startsWith(TREND_PREFIX))
+    const cancel=(Array.isArray(ords.data)?ords.data:[]).filter(o=>!KEEP_PREFIXES.some(x=>String(o.client_order_id??'').startsWith(x)))
     for(const o of cancel)await this.alpaca('/v2/orders/'+o.id,{...k,method:'DELETE'})
     if(cancel.length)await this.sleep(1000)
     const pos=await this.alpaca('/v2/positions');let closed=0
-    for(const p of (Array.isArray(pos.data)?pos.data:[]).filter(p=>!TREND_ASSETS.includes(p.symbol))){
+    for(const p of (Array.isArray(pos.data)?pos.data:[]).filter(p=>!KEEP_SYMBOLS.includes(p.symbol))){
       let r=await this.alpaca('/v2/positions/'+encodeURIComponent(p.symbol),{...k,method:'DELETE'})
       if(!r.ok){await this.sleep(1500);r=await this.alpaca('/v2/positions/'+encodeURIComponent(p.symbol),{...k,method:'DELETE'})}
       if(r.ok)closed++}
@@ -146,7 +151,7 @@ export class BotService{
       detail:`${usd(tr.base.net)} on $100k after IBKR costs (${usd(tr.stress.net)} stressed), ${tr.pass.positiveYears} of 20 years up, worst drawdown ${(tr.base.dd*100).toFixed(1)}%. Trades once a month, not a day trade. Its paper test runs through the 2027-01-29 rebalance (research/trend/PAPER.md).`})
     const mv=readJson('research/meanrev/results-test.json')
     if(mv)rounds.push({name:'Round 10: RSI(2) pullbacks in 9 sector ETFs',years:'2009–2026',verdict:mv.pass.all?'passed':'failed',
-      detail:`${usd(mv.base.net)} on $100k after IBKR costs (${usd(mv.stress.net)} stressed), ${mv.pass.positiveYears} of 18 years up, worst drawdown ${(mv.base.dd*100).toFixed(1)}%. ${mv.base.trades.toLocaleString('en-US')} trades held ${mv.base.avgDays} days on average, ${Math.round(mv.base.winRate*100)}% winners. A swing trade, not a day trade; a paper version needs your OK.`})
+      detail:`${usd(mv.base.net)} on $100k after IBKR costs (${usd(mv.stress.net)} stressed), ${mv.pass.positiveYears} of 18 years up, worst drawdown ${(mv.base.dd*100).toFixed(1)}%. ${mv.base.trades.toLocaleString('en-US')} trades held ${mv.base.avgDays} days on average, ${Math.round(mv.base.winRate*100)}% winners. A swing trade, not a day trade. Its paper test runs 20 sessions (research/meanrev/PAPER.md).`})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   // the monthly trend bot: holdings against the targets of the latest decision, next rebalance, paper-test checks
@@ -157,12 +162,19 @@ export class BotService{
     return {next:nextRebalance(etDate(this.now())),decision:last??null,known:Array.isArray(positions),
       holdings:TREND_ASSETS.map(a=>{const t=tg?.find(x=>x.a===a);return {a,qty:held[a]??0,hold:t?.hold??null,target:t?.qty??null}}),report:rep}
   }
+  // the swing bot: what it holds, since when, and what this morning's run sent
+  swing(positions){
+    let st=null,rep=null;try{st=swingStatus(etDate(this.now()))}catch{};try{rep=swingReport()}catch{}
+    const held=(Array.isArray(positions)?positions:[]).filter(p=>SWING_ETFS.includes(p.symbol))
+      .map(p=>({k:p.symbol,qty:+p.qty,entry:+p.avg_entry_price,since:st?.since?.[p.symbol]??null,pl:+p.unrealized_pl}))
+    return {known:Array.isArray(positions),held,today:st,report:rep}
+  }
   async state(){
     const k=this.keys(),acct=k?await this.alpaca('/v2/account'):null,pos=k?await this.alpaca('/v2/positions'):null
     let rep=null,mom=null;try{rep=report()}catch{};try{mom=momentumReport()}catch{}
     return {market:this.market(),running:this.running(),log:this.log.slice(-8),
       keys:k?{saved:true,ends:k.key.slice(-4)}:{saved:false},
       account:acct?.ok?{equity:+acct.data.equity,lastEquity:+acct.data.last_equity,shorting:acct.data.shorting_enabled}:null,
-      today:this.today(),history:this.history(),test:rep,momentum:mom,trend:this.trend(pos?.ok?pos.data:null),lab:this.lab(),brokers:BROKERS}
+      today:this.today(),history:this.history(),test:rep,momentum:mom,trend:this.trend(pos?.ok?pos.data:null),swing:this.swing(pos?.ok?pos.data:null),lab:this.lab(),brokers:BROKERS}
   }
 }

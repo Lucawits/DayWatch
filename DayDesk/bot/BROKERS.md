@@ -18,6 +18,11 @@ one day a month, so it does not need a broker API:
 - **By hand:** at any Canadian broker that sells US-listed ETFs and takes deposits and withdrawals from a Canadian
   bank account, for example IBKR Canada, Questrade or Wealthsimple.
 
+The swing rule (round 10, [../research/meanrev/PAPER.md](../research/meanrev/PAPER.md)) needs orders in the
+opening auction on the mornings after a signal, about six a month. IBKR's order types include opening-auction
+(market-on-open) orders. Confirm that with IBKR Canada before live use; it was not checked from here. By hand at
+another broker, a market order placed at the open is close to that price but is not the auction.
+
 Each needs Canadian dollars converted to US dollars. The conversion fee differs a lot between brokers, so check it
 before choosing one. The test's costs assume IBKR's commission.
 

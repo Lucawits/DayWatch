@@ -1,0 +1,59 @@
+# Round 10 paper test: the RSI(2) swing rule on Alpaca paper (pre-registered 2026-12-21)
+
+Written and committed before the first paper order. The rule passed its 2009–2026 test (PLAN.md). This test asks
+whether the bot can trade it as specified:
+- signals from each official close;
+- orders in the next opening auction;
+- no missed signals.
+
+Profit is not a criterion. At about 6 trades a month, a month of trades says nothing about a rule judged on 1,208.
+
+## The rule as the bot trades it (frozen)
+
+- **Rule.** `r10-rsi70` on XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV and XLY, one position per ETF.
+  - **Entry:** after a close above the 200-session average with Wilder RSI(2) < 10, buy at the next open.
+  - **Exit:** after a close with RSI(2) > 70, sell at the next open.
+- **Data.** Yahoo daily closes, the source of the test, using sessions before today only. Alpaca SIP daily closes
+  are a cross-check: disagreements are journaled, and Yahoo decides.
+- **Size.** floor($11,111 / the last close) shares.
+- **Orders.**
+  - Market-on-open (`time_in_force: opg`), sent by Penny when woken before 09:27 ET. Alpaca rejects `opg` orders
+    from 09:28 to 19:00 ET.
+  - Client order IDs are `mr-DATE-SYMBOL`, and a second start the same day sends nothing.
+- **Missed mornings.**
+  - An entry signal is used only for the next open.
+  - An exit that fired on any close since entry and was not acted on is sent the next morning the bot runs.
+- **Venue.** Alpaca paper; `paper()` refuses any other host. Costs are reported at IBKR Canada's rates, the
+  real-money venue funded from a Canadian bank account (bot/BROKERS.md). Dividends count at 85%.
+
+## Procedure
+
+- Penny starts `meanrev-paper.mjs run` when woken before 09:27 ET on a market day.
+- After 16:20 ET on **every** session in the window, including mornings Penny was not woken, run
+  `node research/meanrev/meanrev-paper.mjs reconcile` and commit `results/live/DATE.json`. It records:
+  - the model's orders for that open, replayed on final Yahoo closes;
+  - the orders sent;
+  - each fill against the official opening-auction print (Alpaca SIP auctions, condition O);
+  - holdings against the model;
+  - paper P&L since the start.
+
+## Window
+
+The window is 20 sessions from the first run. It is extended until at least 2 orders have filled, and ends after 60
+sessions at most.
+
+## Pass requires all of (`report`)
+
+1. **Every signal traded.** Every model order in the window was sent for that open.
+2. **Signals match the model.** The orders sent equal the replay's orders.
+3. **Holdings match the model** after every session.
+4. **Fills match the opening print.** The median |fill − official opening print| is ≤ 5 bp, the stress assumption of
+   the test, and no fill is more than 20 bp from the print.
+
+**Afterwards:**
+- **PASS:** the mechanics work on paper. Real money is still locked. It needs a broker funded from a Canadian bank
+  account that takes opening-auction orders (IBKR Canada, to be confirmed), a live check there, and the owner's
+  explicit approval.
+- **FAIL:** it is reported with its cause, and the rule is not re-selected.
+
+Caveat: Alpaca paper simulates fills, and a paper fill at the opening print does not prove a live one.

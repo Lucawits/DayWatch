@@ -33,6 +33,11 @@ export function rsi2(c){const out=new Array(c.length).fill(null);let g=0,l=0
   return out}
 export function sma(c,i,n){if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=c[j];return s/n}
 
+// The signal at the close of session i (r = rsi2(s.c)): 'sell' when held and the exit fires, 'buy' when flat and
+// the entry fires, else null. Acted on at the next open.
+export function signalAt(s,r,i,cand,held){
+  if(held)return (cand.exit==='sma5'?s.c[i]>sma(s.c,i,5):r[i]>70)?'sell':null
+  const m=sma(s.c,i,200);return m!=null&&r[i]!=null&&s.c[i]>m&&r[i]<cand.theta?'buy':null}
 // One ETF under candidate `cand`, fills `slip` worse than the official open. Returns daily nets and trades.
 export function simulate(s,cand,{from,to,slip}){
   const r=rsi2(s.c),days=new Map(),trades=[];let qty=0,pend=null,entry=null
@@ -48,8 +53,8 @@ export function simulate(s,cand,{from,to,slip}){
     else if(qty&&!s.splits.has(d))net+=qty*(s.c[i]-s.c[i-1])
     if(qty&&entry&&s.div.has(d)&&entry.d!==d)entry.div+=qty*s.div.get(d)*WITHHOLD
     // signals at the close, acted on at the next open
-    if(qty&&!pend){const x=cand.exit==='sma5'?s.c[i]>sma(s.c,i,5):r[i]>70;if(x)pend='sell'}
-    else if(!qty&&!pend&&d>=from&&d<to){const m=sma(s.c,i,200);if(m!=null&&r[i]!=null&&s.c[i]>m&&r[i]<cand.theta)pend='buy'}
+    if(qty&&!pend)pend=signalAt(s,r,i,cand,true)
+    else if(!qty&&!pend&&d>=from&&d<to)pend=signalAt(s,r,i,cand,false)
     if(d>=from)days.set(d,(days.get(d)??0)+net)}
   return {days,trades}
 }
