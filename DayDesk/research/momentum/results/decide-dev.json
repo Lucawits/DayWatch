@@ -1,0 +1,552 @@
+{
+ "note": "Development selection on 2024-2026 data read before; scores are walk-forward (trained on earlier quarters only).",
+ "period": [
+  "2024-07-01",
+  "2026-12-18"
+ ],
+ "features": [
+  "gapOpen",
+  "upNow",
+  "logRvol",
+  "minute",
+  "pbDepth",
+  "riskPct",
+  "vwapDist",
+  "logPbVolRatio",
+  "newHighs",
+  "barRange",
+  "logPrice",
+  "logDollarVol",
+  "prevRet",
+  "spyRet",
+  "iwmRet"
+ ],
+ "fit": {
+  "l2": 1,
+  "iters": 800,
+  "lr": 0.3
+ },
+ "winR": 0.5,
+ "diagnostics": {
+  "stop-fixed": {
+   "shadowTrades": 11909,
+   "winShare": 0.237,
+   "avgR": -0.137,
+   "outOfFoldAuc": 0.541,
+   "avgROutOfFold": {
+    "all": -0.147,
+    "top50": -0.138,
+    "top30": -0.129,
+    "top15": -0.087
+   },
+   "finalWeights": {
+    "gapOpen": -0.089,
+    "upNow": 0.127,
+    "logRvol": -0.032,
+    "minute": -0.113,
+    "pbDepth": -0.096,
+    "riskPct": -0.066,
+    "vwapDist": 0.03,
+    "logPbVolRatio": -0.021,
+    "newHighs": -0.059,
+    "barRange": 0.005,
+    "logPrice": 0.087,
+    "logDollarVol": -0.165,
+    "prevRet": -0.011,
+    "spyRet": -0.012,
+    "iwmRet": 0.006
+   }
+  },
+  "stop-trail": {
+   "shadowTrades": 11909,
+   "winShare": 0.329,
+   "avgR": -0.123,
+   "outOfFoldAuc": 0.54,
+   "avgROutOfFold": {
+    "all": -0.13,
+    "top50": -0.106,
+    "top30": -0.077,
+    "top15": -0.054
+   },
+   "finalWeights": {
+    "gapOpen": -0.022,
+    "upNow": 0.019,
+    "logRvol": -0.022,
+    "minute": -0.196,
+    "pbDepth": -0.041,
+    "riskPct": -0.068,
+    "vwapDist": 0.079,
+    "logPbVolRatio": -0.002,
+    "newHighs": -0.022,
+    "barRange": 0.024,
+    "logPrice": 0.066,
+    "logDollarVol": -0.112,
+    "prevRet": 0,
+    "spyRet": -0.029,
+    "iwmRet": -0.013
+   }
+  },
+  "limit-fixed": {
+   "shadowTrades": 113660,
+   "winShare": 0.212,
+   "avgR": -0.319,
+   "outOfFoldAuc": 0.537,
+   "avgROutOfFold": {
+    "all": -0.333,
+    "top50": -0.294,
+    "top30": -0.258,
+    "top15": -0.226
+   },
+   "finalWeights": {
+    "gapOpen": 0.009,
+    "upNow": -0.118,
+    "logRvol": -0.062,
+    "minute": -0.07,
+    "pbDepth": 0.04,
+    "riskPct": -0.001,
+    "vwapDist": 0.075,
+    "logPbVolRatio": 0.012,
+    "newHighs": -0.043,
+    "barRange": 0.01,
+    "logPrice": 0.052,
+    "logDollarVol": -0.117,
+    "prevRet": -0.023,
+    "spyRet": 0.002,
+    "iwmRet": -0.006
+   }
+  },
+  "limit-trail": {
+   "shadowTrades": 113660,
+   "winShare": 0.274,
+   "avgR": -0.301,
+   "outOfFoldAuc": 0.541,
+   "avgROutOfFold": {
+    "all": -0.312,
+    "top50": -0.229,
+    "top30": -0.181,
+    "top15": -0.133
+   },
+   "finalWeights": {
+    "gapOpen": 0.043,
+    "upNow": -0.143,
+    "logRvol": -0.074,
+    "minute": -0.085,
+    "pbDepth": 0.134,
+    "riskPct": -0.025,
+    "vwapDist": 0.077,
+    "logPbVolRatio": 0.01,
+    "newHighs": -0.03,
+    "barRange": 0.004,
+    "logPrice": 0.054,
+    "logDollarVol": -0.131,
+    "prevRet": -0.013,
+    "spyRet": -0.002,
+    "iwmRet": 0.011
+   }
+  }
+ },
+ "grid": [
+  {
+   "id": "stop-fixed-all",
+   "keep": null,
+   "base": {
+    "trades": 1178,
+    "net": -11127.51,
+    "ci95": [
+     -27567.74,
+     5939.49
+    ],
+    "winRate": 0.289,
+    "avgR": -0.045,
+    "positiveDays": 0.376,
+    "drawdownDollars": 17540.56,
+    "years": {
+     "2024": 5419.51,
+     "2025": -889.79,
+     "2026": -15657.23
+    }
+   },
+   "stress": {
+    "trades": 1181,
+    "net": -30506.34
+   }
+  },
+  {
+   "id": "stop-trail-all",
+   "keep": null,
+   "base": {
+    "trades": 1315,
+    "net": -22199.43,
+    "ci95": [
+     -36546.25,
+     -7318.01
+    ],
+    "winRate": 0.475,
+    "avgR": -0.076,
+    "positiveDays": 0.441,
+    "drawdownDollars": 27336.75,
+    "years": {
+     "2024": 4717.71,
+     "2025": -9839.31,
+     "2026": -17077.83
+    }
+   },
+   "stress": {
+    "trades": 1306,
+    "net": -43309.69
+   }
+  },
+  {
+   "id": "limit-fixed-all",
+   "keep": null,
+   "base": {
+    "trades": 1508,
+    "net": -26433.51,
+    "ci95": [
+     -37899.52,
+     -14469.32
+    ],
+    "winRate": 0.246,
+    "avgR": -0.254,
+    "positiveDays": 0.301,
+    "drawdownDollars": 27203.71,
+    "years": {
+     "2024": -6678.2,
+     "2025": -10681.32,
+     "2026": -9073.99
+    }
+   },
+   "stress": {
+    "trades": 1508,
+    "net": -46889.38
+   }
+  },
+  {
+   "id": "limit-trail-all",
+   "keep": null,
+   "base": {
+    "trades": 1591,
+    "net": -28253.18,
+    "ci95": [
+     -38575.31,
+     -17853.41
+    ],
+    "winRate": 0.333,
+    "avgR": -0.243,
+    "positiveDays": 0.34,
+    "drawdownDollars": 28497.39,
+    "years": {
+     "2024": -9319.59,
+     "2025": -11186.73,
+     "2026": -7746.86
+    }
+   },
+   "stress": {
+    "trades": 1587,
+    "net": -47337.29
+   }
+  },
+  {
+   "id": "stop-fixed-top50",
+   "keep": 0.5,
+   "base": {
+    "trades": 1057,
+    "net": -8960.48,
+    "ci95": [
+     -23160.2,
+     5932.87
+    ],
+    "winRate": 0.294,
+    "avgR": -0.06,
+    "positiveDays": 0.359,
+    "drawdownDollars": 10896.09,
+    "years": {
+     "2024": -216.38,
+     "2025": -1807.32,
+     "2026": -6936.78
+    }
+   },
+   "stress": {
+    "trades": 1057,
+    "net": -27948.76
+   }
+  },
+  {
+   "id": "stop-fixed-top30",
+   "keep": 0.3,
+   "base": {
+    "trades": 932,
+    "net": -3644.84,
+    "ci95": [
+     -15943.09,
+     8722.35
+    ],
+    "winRate": 0.294,
+    "avgR": -0.041,
+    "positiveDays": 0.352,
+    "drawdownDollars": 6439.13,
+    "years": {
+     "2024": 564.76,
+     "2025": 485.14,
+     "2026": -4694.74
+    }
+   },
+   "stress": {
+    "trades": 935,
+    "net": -20971.45
+   }
+  },
+  {
+   "id": "stop-fixed-top15",
+   "keep": 0.15,
+   "base": {
+    "trades": 673,
+    "net": 4032.19,
+    "ci95": [
+     -5797.9,
+     13955.18
+    ],
+    "winRate": 0.336,
+    "avgR": 0.043,
+    "positiveDays": 0.385,
+    "drawdownDollars": 2311.09,
+    "years": {
+     "2024": 2214.04,
+     "2025": 2948.11,
+     "2026": -1129.96
+    }
+   },
+   "stress": {
+    "trades": 674,
+    "net": -9105.49
+   }
+  },
+  {
+   "id": "stop-trail-top50",
+   "keep": 0.5,
+   "base": {
+    "trades": 1156,
+    "net": -15902.62,
+    "ci95": [
+     -29844.1,
+     -2073.46
+    ],
+    "winRate": 0.468,
+    "avgR": -0.091,
+    "positiveDays": 0.444,
+    "drawdownDollars": 19488.39,
+    "years": {
+     "2024": 2657.21,
+     "2025": -6022.5,
+     "2026": -12537.33
+    }
+   },
+   "stress": {
+    "trades": 1147,
+    "net": -36842.62
+   }
+  },
+  {
+   "id": "stop-trail-top30",
+   "keep": 0.3,
+   "base": {
+    "trades": 961,
+    "net": -5526.7,
+    "ci95": [
+     -17635.31,
+     6358.53
+    ],
+    "winRate": 0.49,
+    "avgR": -0.041,
+    "positiveDays": 0.463,
+    "drawdownDollars": 10518.59,
+    "years": {
+     "2024": 4762.85,
+     "2025": -2318.61,
+     "2026": -7970.94
+    }
+   },
+   "stress": {
+    "trades": 957,
+    "net": -22823.48
+   }
+  },
+  {
+   "id": "stop-trail-top15",
+   "keep": 0.15,
+   "base": {
+    "trades": 669,
+    "net": -820.16,
+    "ci95": [
+     -9915.94,
+     8487.63
+    ],
+    "winRate": 0.483,
+    "avgR": -0.039,
+    "positiveDays": 0.498,
+    "drawdownDollars": 4757.42,
+    "years": {
+     "2024": 1364.9,
+     "2025": -162.96,
+     "2026": -2022.1
+    }
+   },
+   "stress": {
+    "trades": 668,
+    "net": -13665.11
+   }
+  },
+  {
+   "id": "limit-fixed-top50",
+   "keep": 0.5,
+   "base": {
+    "trades": 1520,
+    "net": -18690.55,
+    "ci95": [
+     -29203.85,
+     -7791.98
+    ],
+    "winRate": 0.262,
+    "avgR": -0.208,
+    "positiveDays": 0.32,
+    "drawdownDollars": 20091.7,
+    "years": {
+     "2024": -4324.44,
+     "2025": -12341.02,
+     "2026": -2025.09
+    }
+   },
+   "stress": {
+    "trades": 1518,
+    "net": -38422.97
+   }
+  },
+  {
+   "id": "limit-fixed-top30",
+   "keep": 0.3,
+   "base": {
+    "trades": 1483,
+    "net": -11870.84,
+    "ci95": [
+     -22659.85,
+     -493.87
+    ],
+    "winRate": 0.276,
+    "avgR": -0.158,
+    "positiveDays": 0.337,
+    "drawdownDollars": 12536.39,
+    "years": {
+     "2024": -3885.26,
+     "2025": -7444.71,
+     "2026": -540.87
+    }
+   },
+   "stress": {
+    "trades": 1484,
+    "net": -30553.81
+   }
+  },
+  {
+   "id": "limit-fixed-top15",
+   "keep": 0.15,
+   "base": {
+    "trades": 1404,
+    "net": -8627.11,
+    "ci95": [
+     -19914.25,
+     2511.31
+    ],
+    "winRate": 0.271,
+    "avgR": -0.182,
+    "positiveDays": 0.322,
+    "drawdownDollars": 15488.03,
+    "years": {
+     "2024": -5616.04,
+     "2025": -8979.75,
+     "2026": 5968.68
+    }
+   },
+   "stress": {
+    "trades": 1406,
+    "net": -28378.36
+   }
+  },
+  {
+   "id": "limit-trail-top50",
+   "keep": 0.5,
+   "base": {
+    "trades": 1599,
+    "net": -23801.8,
+    "ci95": [
+     -33808.51,
+     -13246.2
+    ],
+    "winRate": 0.352,
+    "avgR": -0.19,
+    "positiveDays": 0.353,
+    "drawdownDollars": 25017.35,
+    "years": {
+     "2024": -6936.69,
+     "2025": -9151.77,
+     "2026": -7713.34
+    }
+   },
+   "stress": {
+    "trades": 1596,
+    "net": -43052.5
+   }
+  },
+  {
+   "id": "limit-trail-top30",
+   "keep": 0.3,
+   "base": {
+    "trades": 1598,
+    "net": -17234.16,
+    "ci95": [
+     -28564.66,
+     -5933.45
+    ],
+    "winRate": 0.372,
+    "avgR": -0.138,
+    "positiveDays": 0.376,
+    "drawdownDollars": 18133.98,
+    "years": {
+     "2024": -7097.1,
+     "2025": -6926.91,
+     "2026": -3210.15
+    }
+   },
+   "stress": {
+    "trades": 1591,
+    "net": -38078.91
+   }
+  },
+  {
+   "id": "limit-trail-top15",
+   "keep": 0.15,
+   "base": {
+    "trades": 1521,
+    "net": -10939.18,
+    "ci95": [
+     -23250.62,
+     1294.68
+    ],
+    "winRate": 0.383,
+    "avgR": -0.116,
+    "positiveDays": 0.397,
+    "drawdownDollars": 17401.77,
+    "years": {
+     "2024": -8813.62,
+     "2025": -5711.11,
+     "2026": 3585.55
+    }
+   },
+   "stress": {
+    "trades": 1512,
+    "net": -30856.74
+   }
+  }
+ ],
+ "chosen": null,
+ "verdict": "NO CANDIDATE: none had >= 300 trades and a positive stress result; no test is run"
+}

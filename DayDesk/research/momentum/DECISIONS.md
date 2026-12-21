@@ -80,3 +80,46 @@ Known at the close of the armed bar ([features.mjs](features.mjs); bars after th
   stays locked.
 - **Fail:** it is reported as a fail, and the bot keeps the current rules.
 - No parameter is changed after the test.
+
+## Development result (run once, 2026-12-21): no candidate qualified, so no test
+
+From [results/decide-dev.json](results/decide-dev.json). The grid was run on 2024-07-01 to 2026-12-18; scores are
+walk-forward, meaning each quarter was scored by a model trained only on earlier days.
+
+**Every filtered candidate loses money at stress costs,** so none passes the selection rule. As pre-registered,
+the round stops here. The 2017–2023 test was not run, and those 1-minute bars were never downloaded; they stay
+unused.
+
+| Candidate | Trades | Base net | 95% CI | Stress net |
+|---|---|---|---|---|
+| Current rules, no filter (reference) | 1,178 | −$11,128 | −$27,568 to +$5,939 | −$30,506 |
+| Current rules, top 15% of scores (best base) | 673 | **+$4,032** | −$5,798 to +$13,955 | **−$9,105** |
+| Current rules, top 30% | 932 | −$3,645 | −$15,943 to +$8,722 | −$20,971 |
+| Stop entry, trailing exit, top 15% | 669 | −$820 | −$9,916 to +$8,488 | −$13,665 |
+| Limit entry, 2R exit, top 15% | 1,404 | −$8,627 | −$19,914 to +$2,511 | −$28,378 |
+| Limit entry, trailing exit, top 15% | 1,521 | −$10,939 | −$23,251 to +$1,295 | −$30,857 |
+
+The other six candidates and the four unfiltered references all lost more; all 16 are in the JSON.
+
+**What this says:**
+- **The filter barely predicts.** Out-of-fold AUC is 0.54 for every combination; 0.50 is a coin flip.
+  - Even the setups it likes best lose on average after base costs: −0.09 R for the top 15% with the current
+    rules, against −0.15 R for all of them.
+  - Its largest weights favour smaller dollar volume, a bigger move so far, earlier minutes and shallower
+    pullbacks. These are plausible, and weak.
+- **Buying inside the pullback is much worse than buying the break:**
+  - −0.32 R a shadow trade with the limit entry, against −0.14 R with the stop entry.
+  - The limit fills on most pullbacks, including the ones that keep falling.
+- **The trailing exit raises the win rate,** to 47–49% with the stop entry, **but not the profit.** It gives up
+  the 2R winners.
+- **The best candidate,** the current rules with the top 15% of scores, makes +$4,032 on about two and a half
+  years at base costs.
+  - It loses $9,105 at stress costs: if the spread is the 0.5% round 3 measured on these stocks, not half of it.
+  - It was picked as the best of 12. On data it was not chosen on, it would be expected to do worse.
+
+**Conclusion:**
+- With the information available at the moment of entry, this playbook has no setups that reliably pay for the
+  spread.
+- Better decisions moved the average trade from −0.15 R toward −0.09 R. That is not far enough.
+- The paper bot keeps the current rules; nothing is switched.
+

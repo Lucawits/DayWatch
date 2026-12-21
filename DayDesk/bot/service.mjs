@@ -106,6 +106,10 @@ export class BotService{
     const usd=x=>`${x>=0?'+':'−'}$${Math.round(Math.abs(x)).toLocaleString('en-US')}`
     if(mr?.full)rounds.push({name:'Momentum (gap and go) replay',years:'2024–2026',verdict:'replay',
       detail:`Without the news filter: ${usd(mr.full.base.net)} over ${mr.full.base.trades.toLocaleString('en-US')} trades at base costs, ${usd(mr.full.stress.net)} at stress costs. With news (May–Dec 2026 only): ${usd(mr.newsPeriod.withNews.base.net)} over ${mr.newsPeriod.withNews.base.trades} trades. A replay on data used before, not proof; the paper test decides.`})
+    const dv=readJson('research/momentum/results/decide-dev.json')
+    if(dv){const best=dv.grid.filter(g=>g.keep!=null).sort((a,b)=>b.base.net-a.base.net)[0]
+      rounds.push({name:'Momentum v2: better decisions',years:'2024–2026',verdict:dv.chosen?'testing':'failed',
+        detail:dv.chosen?`${dv.chosen} chosen; the 2017–2023 test decides.`:`A learned filter and new entries and exits: all 12 versions lose at stress costs, so the 2017–2023 test was not run. Best: ${usd(best.base.net)} at base costs, ${usd(best.stress.net)} stressed. The filter is barely better than a coin flip.`})}
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){

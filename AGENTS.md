@@ -13,7 +13,10 @@ does not let you short; easy-to-borrow shorts lost money. Round 5 (market-neutra
 stocks, auction to auction, at Alpaca's real costs) failed both its tests: −$57k on SIP 2021–2026 and −$24k on
 Yahoo 2000–2015, which is now used too. The retail momentum playbook (gap and go: scanner, pullback break above
 VWAP, 2:1 bracket) was built as a paper bot; its one-time replay on 2024–2026 SIP data loses after costs (−$7.6k
-base, 1,409 trades; −$4.8k with the news filter, May–Dec 2026). See the results table in [DayDesk/research/README.md](DayDesk/research/README.md).
+base, 1,409 trades; −$4.8k with the news filter, May–Dec 2026). A pre-registered "better decisions" round (learned
+filter, limit entry, trailing exit; DayDesk/research/momentum/DECISIONS.md) failed in development: no candidate
+was positive at stress costs, so its 2017–2023 test was not run and those 1-minute bars remain unused. See the
+results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after
 16:20 ET, results in research/momentum/results/live). Reconcile each session after the close and commit the results. Do not
