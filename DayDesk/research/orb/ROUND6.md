@@ -189,3 +189,14 @@ Only 5.8% of picks are at or under 3 bp, and 1.4% at or under 1.5 bp. The gross 
 - The narrow set of stocks whose spread is small enough trades too rarely, and too unevenly across years, to count
   as an edge.
 - 2016–2022 one-minute data remains unused for ORB.
+
+**Caveat on the cost measure (post hoc, read after the result).**
+- The quoted NBBO at 09:35 overstates what a marketable order often pays. In three $200–500 picks checked by hand
+  (VEEV 2025-06-02, CEG 2025-06-03, LNG 2025-06-09), the displayed spread was up to $1 wide or flickering, while
+  trades printed well inside it, on exchanges (hidden orders) and off-exchange.
+  - CEG was quoted 333.14 / 334.16, and trades printed at 333.65–333.98.
+  - A median over quote updates also gives weight to brief wide quotes.
+- The true cost is therefore somewhere between the gross case and the base case.
+- This does not change the conclusion. The published rule's gross edge is 4.84 bp a round trip, so it breaks even
+  at about 2.4 bp a side all-in. IBKR's commission alone is about 0.7 bp a side at the average fill. Even if the
+  effective half-spread were a fifth of the quoted one (about 3 bp), the edge would be gone.
