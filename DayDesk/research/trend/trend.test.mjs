@@ -25,3 +25,15 @@ test('verdict: 99% interval, stress, 14 of 20 years, drawdown',()=>{
   assert.equal(verdict({net:5,ci99:[1,9],years,dd:.2},{net:-1}).all,false)
   assert.equal(ASSETS.length,5)
 })
+test('delay diagnostic: +1 trades a session after month end; -1 reads the signal a session early',()=>{
+  const days=[];for(let m=1;m<=12;m++){days.push(`2006-${String(m).padStart(2,'0')}-10`,`2006-${String(m).padStart(2,'0')}-27`)}
+  days.push('2007-01-03','2007-01-04','2007-01-05')
+  const mk=f=>({close:new Map(days.map((d,i)=>[d,f(i)])),div:new Map(),splits:new Set()})
+  const S={VTI:mk(i=>100+i),EFA:mk(()=>50),IEF:mk(()=>50),VNQ:mk(()=>50),GSG:mk(()=>50)}
+  const late=simulate(S,{from:'2007-01-03',to:'2007-01-05',delay:1}),q=Math.floor(20000/124)
+  assert.ok(late.days[0].net<0&&late.days[0].net>-1.1,'bought at the 2007-01-03 close: only the fee that day')
+  assert.equal(late.days[1].net,q*1)
+  // VTI's last close before month end (2006-12-10, 122) against the 10-month mean: still above, so it is held
+  const early=simulate(S,{from:'2007-01-03',to:'2007-01-04',delay:-1})
+  assert.equal(early.days[1].net,Math.floor(20000/122)*1,"bought at the 2006-12-10 close")
+})

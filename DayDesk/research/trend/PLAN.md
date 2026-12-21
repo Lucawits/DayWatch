@@ -109,3 +109,20 @@ From `results.json`, which was run once. 2007-01-03 to 2026-12-18, on a $100,000
 **Next step (owner's decision):** a paper version trades five ETFs once a month, by market-on-close on the last
 session. That needs the owner's explicit approval before it runs. Real money stays locked until a paper period
 also passes.
+
+### Diagnostic after the test: can it be traded as tested? (post hoc, selects nothing)
+
+The tested rule, like Faber's, reads the month-end close and trades at that same close. No order can do that
+exactly. `delay.mjs` reruns the same rule on the same data with two schedules a bot can actually follow.
+Results are in `results-delay.json`.
+
+| Schedule | Net | 95% CI | 99% CI | Stress | Years up | Drawdown | Sharpe |
+|---|---|---|---|---|---|---|---|
+| As tested: signal and trade at the month-end close | +$90,750 | +$23,696 to +$156,875 | **+$1,202** to +$179,326 | +$88,527 | 16 | 9.4% | 0.60 |
+| Signal one session early, trade at the month-end close (MOC) | +$85,438 | +$18,303 to +$151,415 | **−$4,918** to +$174,827 | +$83,218 | 14 | 9.6% | 0.56 |
+| Signal at the month-end close, trade at the next session's close | +$79,052 | +$12,487 to +$145,778 | **−$11,776** to +$166,618 | +$76,824 | 15 | 10.8% | 0.52 |
+
+Both tradable schedules stay profitable, with small drawdowns, at 95% confidence. **Neither clears the 99% bar
+the test required.** Part of the pass depends on trading at the same close that produced the signal. A paper
+version would use the early-signal schedule (MOC orders by 15:50 ET), so the honest expectation is about
+$4,000–4,500 a year on $100,000, with a real chance it is less.

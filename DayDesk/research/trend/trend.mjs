@@ -27,17 +27,22 @@ export function signal(closes,me,k){if(k<9)return null;let s=0;for(let j=k-9;j<=
 
 // Daily book: positions set at each month-end close, starting at the last month-end before `from`.
 // stress: every fill worse by that fraction. rule 'hold': every asset held at 20% (comparison).
-export function simulate(S,{stress=0,from=FROM,to=TO,rule='trend'}={}){
+// delay (post hoc diagnostic, default 0 as tested): 1 = trade at the next session's close; -1 = signal from the
+// close one session before month end (in place of the month-end close), traded at the month-end close.
+export function simulate(S,{stress=0,from=FROM,to=TO,rule='trend',delay=0}={}){
   const days=[...S[ASSETS[0]].close.keys()].sort(),ends=monthEnds(days),start=ends.filter(d=>d<from).at(-1)
   const meOf=Object.fromEntries(ASSETS.map(a=>[a,monthEnds(days.filter(d=>S[a].close.has(d)))]))
-  const isEnd=new Set(ends),pos=Object.fromEntries(ASSETS.map(a=>[a,0])),byAsset=Object.fromEntries(ASSETS.map(a=>[a,0])),out=[]
+  const at=new Map(days.map((d,i)=>[d,i])),execOf=new Map(ends.map(e=>[days[at.get(e)+delay],e]).filter(([x])=>x))
+  const sig=(a,e,k)=>{if(delay>=0)return signal(S[a].close,meOf[a],k)
+    const p=S[a].close.get(days[at.get(e)-1]);if(k<9||!p)return null;let m=p;for(let j=k-9;j<k;j++)m+=S[a].close.get(meOf[a][j]);return p>m/10}
+  const isEnd=new Set(execOf.keys()),pos=Object.fromEntries(ASSETS.map(a=>[a,0])),byAsset=Object.fromEntries(ASSETS.map(a=>[a,0])),out=[]
   let prev=null,carry=0
   for(const d of days){if(d>to)break
     let net=carry;carry=0
     if(prev)for(const a of ASSETS){const q=pos[a],c0=S[a].close.get(prev),c1=S[a].close.get(d);if(!q||!(c0&&c1)||S[a].splits.has(d))continue
       const p=q*(c1-c0)+(S[a].div.get(d)??0)*q*WITHHOLD;net+=p;byAsset[a]+=p}
-    if(isEnd.has(d)&&d>=start&&d<to)for(const a of ASSETS){const c=S[a].close.get(d),k=c?meOf[a].indexOf(d):-1
-      const hold=k<0?false:rule==='hold'?true:signal(S[a].close,meOf[a],k)===true,target=hold?Math.floor(SLOT/c):0,dq=target-pos[a]
+    if(isEnd.has(d)&&execOf.get(d)>=start&&execOf.get(d)<to)for(const a of ASSETS){const e=execOf.get(d),c=S[a].close.get(d),k=c?meOf[a].indexOf(e):-1
+      const hold=k<0?false:rule==='hold'?true:sig(a,e,k)===true,target=hold?Math.floor(SLOT/c):0,dq=target-pos[a]
       if(dq){const cost=fees(dq>0?'buy':'sell',Math.abs(dq),c*(1+Math.sign(dq)*stress),ts(d))+Math.abs(dq)*c*stress;net-=cost;byAsset[a]-=cost}
       pos[a]=target}
     if(d>=from)out.push({d,net:money(net)});else carry=net
