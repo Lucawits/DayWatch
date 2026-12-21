@@ -56,3 +56,17 @@ test('report: 20 sessions from the first run, extended until 2 fills; all four c
   const r=report({live});assert.equal(r.decision,'PASS (paper only)');assert.equal(r.sessions,SESSIONS+1);assert.equal(r.worstSlipBp,4)
   w(3,{missed:['XLK buy']});assert.equal(report({live}).decision,'FAIL')
 })
+test('another machine: an order already at Alpaca is not sent again; reconcile recovers it without the journal',async()=>{
+  const {reconcile}=await import('./meanrev-paper.mjs')
+  const S=book(),date=S.XLK.d[221],yahoo=async k=>S[k],sip=async()=>({}),orders={},{api,sent}=fakeApi()
+  api.submit=async o=>{sent.push(o);orders[o.client_order_id]={id:'id-'+o.symbol,client_order_id:o.client_order_id,side:o.side,qty:o.qty,status:'new',filled_qty:'0'};return {ok:true,status:200,data:orders[o.client_order_id]}}
+  api.orderByClientId=async cid=>orders[cid]?{ok:true,data:orders[cid]}:{ok:false,status:404,data:{}}
+  const now=()=>Date.parse(date+'T13:00:00Z')
+  await run({api,yahoo,sip,now,date,store:tmp()});await run({api,yahoo,sip,now,date,store:tmp()})
+  assert.equal(sent.length,1,'the second machine finds the mr- order and sends nothing')
+  const o=orders[`mr-${date}-XLK`];Object.assign(o,{status:'filled',filled_qty:o.qty,filled_avg_price:'90'})
+  api.positions=async()=>({ok:true,data:[{symbol:'XLK',qty:o.qty}]})
+  const out=await reconcile(date,{api,yahoo,getImpl:async()=>({}),store:tmp(),live:tmp()})
+  assert.equal(out.ran,true);assert.equal(out.recovered,true);assert.deepEqual(out.missed,[])
+  assert.deepEqual(out.fills.map(f=>[f.symbol,f.side,f.qty]),[['XLK','buy',+o.qty]])
+})

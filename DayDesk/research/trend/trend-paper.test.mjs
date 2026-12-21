@@ -76,3 +76,21 @@ test('report: in progress until the last required month end, then all four check
   w(REQUIRED[1],{action:'rebalance',fills:[{qty:5,ordered:5,slipBp:25}]})
   assert.equal(report({live,today:'2027-02-01'}).criteria.fills,false,'one fill 25 bp from the close')
 })
+test('another machine: an order already at Alpaca is not sent again; reconcile rebuilds a lost journal',async()=>{
+  const {reconcile}=await import('./trend-paper.mjs')
+  const orders={},{api,sent}=fakeApi()
+  api.submit=async o=>{sent.push(o);orders[o.client_order_id]={id:'id-'+o.symbol,client_order_id:o.client_order_id,side:o.side,qty:o.qty,status:'new',filled_qty:'0'};return {ok:true,status:200,data:orders[o.client_order_id]}}
+  api.orderByClientId=async cid=>orders[cid]?{ok:true,data:orders[cid]}:{ok:false,status:404,data:{}}
+  const now=()=>Date.parse('2026-12-21T15:00:00Z')
+  await run({api,yahoo,sip:async()=>({}),now,date:'2026-12-21',store:tmp()})
+  await run({api,yahoo,sip:async()=>({}),now,date:'2026-12-21',store:tmp()})
+  assert.equal(sent.length,1,'the second machine finds tr-2026-12-21-VNQ and sends nothing')
+  // the close: filled; reconcile on a third machine with an empty journal
+  const q=String(Math.floor(20000/111));Object.assign(orders['tr-2026-12-21-VNQ'],{status:'filled',filled_qty:q,filled_avg_price:'111.02'})
+  api.positions=async()=>({ok:true,data:[{symbol:'VNQ',qty:q}]})
+  const live=tmp(),out=await reconcile('2026-12-21',{api,yahoo,getImpl:async()=>({auctions:{VNQ:[{c:[{p:111,x:'P',c:['M']}]}]}}),store:tmp(),live})
+  assert.equal(out.recovered,true);assert.equal(out.executed,true);assert.equal(out.positionsMatch,true)
+  assert.deepEqual(out.fills.map(f=>[f.symbol,f.side,f.qty]),[['VNQ','buy',+q]])
+  const none=await reconcile('2026-12-26',{api,yahoo,getImpl:async()=>({}),store:tmp(),live})
+  assert.equal(none.action,'none','no session, no file');assert.ok(!fs.existsSync(new URL('2026-12-26.json',live)))
+})

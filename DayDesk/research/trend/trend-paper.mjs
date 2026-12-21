@@ -12,7 +12,8 @@ import {paper} from '../paper/short-paper.mjs'
 import {get} from '../daily/fetch.mjs'
 import {easternTime} from '../../quant/feed.mjs'
 
-const STORE=new URL('../../.automation/trend-paper/',import.meta.url),LIVE=new URL('results/live/',import.meta.url)
+// the journal is committed with the results, so a run on one machine can be reconciled on another
+const LIVE=new URL('results/live/',import.meta.url),STORE=new URL('journal/',LIVE)
 export const REQUIRED=['2026-12-31','2027-01-29'],CUTOFF_MIN=15,PREFIX='tr-'
 const money=x=>Math.round(x*100)/100
 const ET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}),etDate=(t=Date.now())=>ET.format(new Date(t))
@@ -114,18 +115,36 @@ export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Dat
   if(!d.orders.length)return J.add({type:'done',reason:'holdings already match the targets'})
   if(now()>=d.cutoff)return J.add({type:'skip',reason:'after the market-on-close cutoff; start before 15:45 ET'})
   const sent=[]
-  for(const o of d.orders){const r=await api.submit(o)
+  for(const o of d.orders){const ex=await existing(api,o.client_order_id)
+    if(ex){sent.push({...o,ok:true,status:ex.status,id:ex.id,existing:true});continue}
+    const r=await api.submit(o)
     sent.push({...o,ok:r.ok,status:r.status,id:r.data?.id??null,detail:r.ok?undefined:r.data?.message??r.data})}
   J.add({type:'submitted',orders:sent})
   return J.add({type:'done',sent:sent.filter(o=>o.ok).length,rejected:sent.filter(o=>!o.ok).length})
 }
 
+// an order this bot already sent under this client ID (from any machine), or null
+export async function existing(api,cid){
+  if(!api.orderByClientId)return null
+  const r=await api.orderByClientId(cid);return r.ok&&r.data?.client_order_id===cid?{id:r.data.id,status:r.data.status}:null
+}
+// orders sent for `date` under this bot's client IDs, read back from Alpaca when the journal lacks them
+export async function recoverOrders(api,date,symbols,prefix){const out=[]
+  for(const k of symbols){const cid=`${prefix}${date}-${k}`,r=await api.orderByClientId(cid)
+    if(r.ok&&r.data?.client_order_id===cid)out.push({symbol:k,qty:String(r.data.qty),side:r.data.side,client_order_id:cid,ok:true,id:r.data.id,recovered:true})}
+  return out}
+
 // ---- reconcile after the close -------------------------------------------------------------------------
 export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE}={}){
-  const J=journal(date,store),dec=J.rows.findLast(r=>r.type==='decision')
-  if(!dec)throw Error('no decision in the journal for '+date)
-  const sub=J.rows.find(r=>r.type==='submitted')?.orders??[]
+  const J=journal(date,store)
   const S={};for(const a of ASSETS)S[a]=await yahoo(a)
+  let dec=J.rows.findLast(r=>r.type==='decision')
+  if(!dec){// no run journaled here: rebuild the governing decision; its targets are the stored ones or the replay
+    const cal=await sessionsAround(api,date),gov=governing(date,cal.map(x=>x.date))
+    if(gov.action==='none')return {date,action:'none',reason:gov.reason}
+    const st=readDecisions(store)[gov.decision]
+    dec={action:gov.action,decision:gov.decision,signalDate:gov.signalDate,targets:st?.targets??targets(S,gov),cross:st?.cross??null,recovered:true}}
+  const sub=J.rows.find(r=>r.type==='submitted')?.orders??await recoverOrders(api,date,ASSETS,PREFIX)
   const replay=targets(S,{decision:dec.decision,signalDate:dec.signalDate})
   const signalsMatch=replay.every(t=>t.hold===dec.targets.find(x=>x.a===t.a).hold)
   const au=await getImpl(`https://data.alpaca.markets/v2/stocks/auctions?symbols=${ASSETS.join(',')}&start=${date}&end=${date}&feed=sip`)
@@ -136,8 +155,8 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
       slipBp:px&&official?+((o.side==='buy'?1:-1)*(px-official)/official*1e4).toFixed(2):null})}
   const pos=posMap((await api.positions()).data)
   const positionsMatch=dec.targets.every(t=>t.hold==null||(pos[t.a]??0)===t.qty)
-  const executed=sub.length>0||J.rows.some(r=>r.type==='done'&&r.reason==='holdings already match the targets')
-  const out={date,action:dec.action,executed,decision:dec.decision,signalDate:dec.signalDate,signalsMatch,replay:replay.map(t=>({a:t.a,hold:t.hold,prevClose:t.prevClose,mean:t.mean})),
+  const executed=sub.length>0||J.rows.some(r=>r.type==='done'&&r.reason==='holdings already match the targets')||(!!dec.recovered&&positionsMatch)
+  const out={date,action:dec.action,executed,recovered:!!dec.recovered||sub.some(o=>o.recovered),decision:dec.decision,signalDate:dec.signalDate,signalsMatch,replay:replay.map(t=>({a:t.a,hold:t.hold,prevClose:t.prevClose,mean:t.mean})),
     cross:dec.cross,fills,positions:pos,positionsMatch}
   // paper P&L since the first fill, at IBKR fees, marked at today's Yahoo close (reported, not a criterion)
   const all=[...fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)&&f.slice(0,10)<date).map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[],out]

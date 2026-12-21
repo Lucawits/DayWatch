@@ -8,12 +8,13 @@ import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {ETFS,GRID,SLOT,seriesOf,rsi2,sma,signalAt} from './meanrev.mjs'
 import {auctionPrices} from '../overnight/overnight.mjs'
-import {pnl as markPnl} from '../trend/trend-paper.mjs'
+import {pnl as markPnl,existing,recoverOrders} from '../trend/trend-paper.mjs'
 import {paper} from '../paper/short-paper.mjs'
 import {get} from '../daily/fetch.mjs'
 import {easternTime} from '../../quant/feed.mjs'
 
-const STORE=new URL('../../.automation/meanrev-paper/',import.meta.url),LIVE=new URL('results/live/',import.meta.url)
+// the journal is committed with the results, so a run on one machine can be reconciled on another
+const LIVE=new URL('results/live/',import.meta.url),STORE=new URL('journal/',LIVE)
 export const CAND=GRID.find(g=>g.id==='r10-rsi70'),PREFIX='mr-',SESSIONS=20,MIN_FILLS=2,MAX_SESSIONS=60
 const money=x=>Math.round(x*100)/100
 const ET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}),etDate=(t=Date.now())=>ET.format(new Date(t))
@@ -91,14 +92,17 @@ export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Dat
   if(!d.orders.length)return J.add({type:'done',reason:'no signal at the last close'})
   if(now()>=d.cutoff)return J.add({type:'skip',reason:'after 09:27 ET: opening-auction orders are no longer accepted'})
   const sent=[]
-  for(const o of d.orders){const r=await api.submit(o);sent.push({...o,ok:r.ok,status:r.status,id:r.data?.id??null,detail:r.ok?undefined:r.data?.message??r.data})}
+  for(const o of d.orders){const ex=await existing(api,o.client_order_id)
+    if(ex){sent.push({...o,ok:true,status:ex.status,id:ex.id,existing:true});continue}
+    const r=await api.submit(o);sent.push({...o,ok:r.ok,status:r.status,id:r.data?.id??null,detail:r.ok?undefined:r.data?.message??r.data})}
   J.add({type:'submitted',orders:sent})
   return J.add({type:'done',sent:sent.filter(o=>o.ok).length,rejected:sent.filter(o=>!o.ok).length})
 }
 
 // ---- reconcile after the close: one file per session, with or without a run ----------------------------
 export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE}={}){
-  const J=journal(date,store),pl=J.rows.findLast(r=>r.type==='plan'),sub=J.rows.find(r=>r.type==='submitted')?.orders??[]
+  const J=journal(date,store),pl=J.rows.findLast(r=>r.type==='plan')
+  const sub=J.rows.find(r=>r.type==='submitted')?.orders??(pl&&!pl.orders.length?[]:await recoverOrders(api,date,ETFS,PREFIX))
   const prev=fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)&&f.slice(0,10)<date).sort().map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[]
   const positionsBefore=pl?.positions??prev.at(-1)?.positionsAfter??{}
   const S={};for(const k of ETFS)S[k]=await yahoo(k)
@@ -112,7 +116,7 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
   const positionsAfter=posMap((await api.positions()).data)
   const expected={...positionsBefore};for(const o of model.orders)expected[o.symbol]=o.side==='buy'?+o.qty:0
   const sentModel=sub.filter(o=>o.ok)
-  const out={date,ran:!!pl,signalsMatch:!pl||same(model.orders,pl.orders),model:model.orders.map(o=>({symbol:o.symbol,side:o.side,qty:+o.qty})),
+  const out={date,ran:!!pl||sub.length>0,recovered:sub.some(o=>o.recovered),signalsMatch:!pl||same(model.orders,pl.orders),model:model.orders.map(o=>({symbol:o.symbol,side:o.side,qty:+o.qty})),
     missed:model.orders.filter(o=>!sentModel.some(x=>x.symbol===o.symbol&&x.side===o.side)).map(o=>o.symbol+' '+o.side),
     fills,positionsBefore,positionsAfter,
     positionsMatch:ETFS.every(k=>(positionsAfter[k]??0)===(sentModel.some(x=>x.symbol===k)?(fills.find(f=>f.symbol===k)?.qty===+sentModel.find(x=>x.symbol===k).qty?(expected[k]??0):-1):(positionsBefore[k]??0))),

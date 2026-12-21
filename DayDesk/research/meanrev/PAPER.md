@@ -57,3 +57,12 @@ sessions at most.
 - **FAIL:** it is reported with its cause, and the rule is not re-selected.
 
 Caveat: Alpaca paper simulates fills, and a paper fill at the opening print does not prove a live one.
+
+## Operations (added 2026-12-21, before the first order; the rule and the criteria are unchanged)
+
+The runs are scheduled from a Claude Code cloud session on the owner's Alpaca paper account, so the
+owner's local Penny should leave this bot off. The journal is committed with the results
+(`results/live/journal/`), so a run on one machine can be reconciled on another. Before it sends an order,
+the bot asks Alpaca for its client ID, and it doesn't send an order that already exists. When a day's
+journal is missing, reconcile reads that day's orders back from Alpaca by client ID and marks the file
+`recovered`.

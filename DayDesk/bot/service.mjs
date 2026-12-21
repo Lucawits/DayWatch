@@ -159,7 +159,7 @@ export class BotService{
   }
   // the monthly trend bot: holdings against the targets of the latest decision, next rebalance, paper-test checks
   trend(positions){
-    const dec=readJson('.automation/trend-paper/decisions.json')??{},last=Object.keys(dec).sort().at(-1),tg=last?dec[last].targets:null
+    const dec=readJson('research/trend/results/live/journal/decisions.json')??{},last=Object.keys(dec).sort().at(-1),tg=last?dec[last].targets:null
     let rep=null;try{rep=trendReport()}catch{}
     const held=Object.fromEntries((Array.isArray(positions)?positions:[]).filter(p=>TREND_ASSETS.includes(p.symbol)).map(p=>[p.symbol,+p.qty]))
     return {next:nextRebalance(etDate(this.now())),decision:last??null,known:Array.isArray(positions),
