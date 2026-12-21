@@ -31,7 +31,9 @@ sector ETFs, fills in the opening auction; DayDesk/research/meanrev/PLAN.md) PAS
 $100k at IBKR costs, 99% CI lower bound +$4.3k, 15 of 18 years, 10.7% drawdown, trades held about 5 days; sector-ETF
 daily data 1999–2026 is now used. The owner approved its paper test (DayDesk/research/meanrev/PAPER.md): Penny
 runs `meanrev-paper.mjs run` before 09:27 ET; reconcile every session after 16:20 ET (`meanrev-paper.mjs reconcile`)
-and commit results/live, for 20 sessions from the first run. See the
+and commit results/live, for 20 sessions from the first run. Round 11 (both rules, frozen, on 17 country ETFs,
+2001–2026; DayDesk/research/replicate/PLAN.md) FAILED on consistency: both are profitable with 99% intervals above zero
+(swing +$59k, trend +$171k) but each is positive in only 17 of 26 years (18 required). Country-ETF data is now used. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after

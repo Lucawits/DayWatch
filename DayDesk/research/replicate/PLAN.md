@@ -69,3 +69,39 @@ Also reported, not criteria:
   mechanics. The failure is reported prominently: it means the round 9 or round 10 pass may have been luck or
   specific to its universe, and real money should wait for more evidence.
 - **Either way:** nothing is tuned afterwards, and the country ETFs count as used.
+
+## Result (2026-12-21): FAIL, both rules, on consistency
+
+From `results.json`, which was run once. 2001-01-02 to 2026-12-18, on a $100,000 book.
+
+**Data check:** all 17 funds have 7,740 sessions from 1996-03-18, and no move over 30% from 2001 on, including
+across the 2016-11-07 reverse splits. Three funds have more than 5% stale opens: EWK 5.9%, EWM 6.6% and EWS 5.2%.
+
+| | Swing rule (r10-rsi70) | Monthly trend rule (tradable schedule) | Holding the 17 funds |
+|---|---|---|---|
+| Net, base | **+$59,473** | **+$170,654** | +$259,245 |
+| 95% CI | +$15,507 to +$104,409 | +$63,020 to +$279,388 | — |
+| 99% CI | **+$1,613** to +$118,495 ✓ | **+$28,061** to +$310,561 ✓ | — |
+| Net, stress (10 bp a fill) | +$35,066 ✓ | +$165,731 ✓ | — |
+| Years positive (18 needed) | **17 of 26 ✗** | **17 of 26 ✗** | — |
+| Worst drawdown | 5.9% ✓ | 12.7% ✓ | 58.8% |
+| Sharpe | 0.51 | 0.60 | 0.32 |
+| Weeks / months positive | 43% / 56% | 50% / 55% | — |
+
+- **Swing:** 2,594 trades, 67.2% winners. Every one of the 17 funds is positive, from EWM +$503 to EWD +$8,743. Its
+  losing years are 2001, 2002, 2008, 2010, 2018, 2020, 2022, 2024 and 2026.
+- **Trend:** every one of the 17 funds is positive, from EWJ +$7,263 to EWO +$18,226. Its losing years are 2001,
+  2002, 2008, 2011, 2014, 2015, 2016, 2018 and 2022.
+- **Without the three stale-open funds:** swing +$53,082 and trend +$140,821 at base.
+
+**What this means:**
+- Both rules made money on 17 markets they had never seen. Their 99% intervals are above zero, and they hold up
+  under costs five times higher than in round 10. So the edges are not a fluke of the sector or asset-class ETFs.
+- Neither is consistent from year to year. Each loses money in about one year in three, which is short of the
+  pre-registered 70%. The owner's goal is consistent profit, and this is the honest answer to it: these rules
+  make money over decades, not every year, let alone every week.
+- **Post hoc, descriptive only:** adding the two rules together still gives 17 of 26 positive years. Their losing
+  years overlap in 2001, 2002, 2008, 2018 and 2022, so combining them does not fix it.
+
+The paper bots keep running; their tests are about mechanics and were approved. No rule is changed. The country
+ETFs are now used.

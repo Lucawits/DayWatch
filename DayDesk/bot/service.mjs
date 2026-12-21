@@ -152,6 +152,9 @@ export class BotService{
     const mv=readJson('research/meanrev/results-test.json')
     if(mv)rounds.push({name:'Round 10: RSI(2) pullbacks in 9 sector ETFs',years:'2009–2026',verdict:mv.pass.all?'passed':'failed',
       detail:`${usd(mv.base.net)} on $100k after IBKR costs (${usd(mv.stress.net)} stressed), ${mv.pass.positiveYears} of 18 years up, worst drawdown ${(mv.base.dd*100).toFixed(1)}%. ${mv.base.trades.toLocaleString('en-US')} trades held ${mv.base.avgDays} days on average, ${Math.round(mv.base.winRate*100)}% winners. A swing trade, not a day trade. Its paper test runs 20 sessions (research/meanrev/PAPER.md).`})
+    const rp=readJson('research/replicate/results.json')
+    if(rp)rounds.push({name:'Round 11: both rules on 17 country ETFs',years:'2001–2026',verdict:rp.pass.swing.all&&rp.pass.trend.all?'passed':'failed',
+      detail:`Unchanged, on markets they never saw: swing ${usd(rp.swing.base.net)}, trend ${usd(rp.trend.base.net)} on $100k, both with 99% intervals above zero. But each made money in only ${rp.pass.swing.positiveYears} and ${rp.pass.trend.positiveYears} of 26 years (18 needed): real edges, not consistent every year.`})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   // the monthly trend bot: holdings against the targets of the latest decision, next rebalance, paper-test checks
