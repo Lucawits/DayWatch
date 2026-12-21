@@ -152,3 +152,40 @@ committed, no 2016–2022 one-minute data is downloaded, and no test is run.
 - `results-round6-dev.json`, `results-round6-test.json`
 - `orb.mjs`: `trade()` gains `stopMult` and `fill`, and the stores are parameterized. The defaults are unchanged,
   and `orb.mjs run-ticks` reproduces the committed `results-ticks.json` byte for byte.
+
+## Development result (2026-12-21): FAIL, no candidate qualified, so no test was run
+
+`results-round6-dev.json`: 995 days, 19,888 picks, quotes for all but 12. All results are at IBKR costs.
+
+**The spread at 09:35 is the problem.** Measured half-spreads of the picks at 09:35:
+
+| Statistic | Half-spread of the mid |
+|---|---|
+| 10th percentile | 4.2 bp |
+| Median | 16.2 bp |
+| 90th percentile | 52.8 bp |
+
+Only 5.8% of picks are at or under 3 bp, and 1.4% at or under 1.5 bp. The gross edge is about 4.7 bp a round trip.
+
+| Candidate | Trades | Gross | Base | Stress | Base by year (2023 / 2024 / 2025 / 2026) | Base 95% CI |
+|---|---|---|---|---|---|---|
+| hany-s0.1-both (published) | 15,828 | +$152,880 | **−$1,443,689** | −$2,652,981 | −250k / −279k / −441k / −474k | −1.55M to −1.33M |
+| h3-s0.1-both | 944 | +$33,824 | +$15,406 | +$102 | +1,056 / −1,270 / −3,002 / +18,621 | −5,086 to +38,651 |
+| h3-s0.25-long | 483 | +$24,158 | +$16,941 | +$11,838 | +7,468 / −225 / −4,070 / +13,768 | −928 to +36,896 |
+| h1.5-s0.1-both | 227 | +$10,911 | +$6,143 | +$3,118 | +1,557 / −724 / −772 / +6,082 | −4,635 to +19,823 |
+
+- **No spread limit:** every candidate loses heavily at both IBKR and Alpaca costs. The published rule loses
+  about 46 bp a trade after costs.
+- **Spread limit of 3 bp or less:** every candidate is positive at base costs and most at stress. But each has
+  fewer than the pre-registered 1,000 trades (944 at most).
+  - The profit is in 2026. Over 2023–2025 combined, h3-s0.1-both loses $3,215 at base costs.
+  - Every CI includes zero.
+  - These are not consistent profits. Relaxing the minimum after seeing them would mean choosing on one year.
+- **Shorts by borrow status** (diagnostic, published rule): easy-to-borrow shorts lost $641,369 over 7,186 trades,
+  and the others lost $97,089 over 479.
+
+**Conclusion:**
+- A stop-order breakout bought in the first minutes after 09:35 pays a spread that is several times the edge.
+- The narrow set of stocks whose spread is small enough trades too rarely, and too unevenly across years, to count
+  as an edge.
+- 2016–2022 one-minute data remains unused for ORB.

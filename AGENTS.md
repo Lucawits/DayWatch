@@ -4,7 +4,7 @@
 
 When the user resumes the research, begin with the prompt above. This handoff is specific to that investigation. Follow the user's current request for other work.
 
-Status on 2026-12-20: config 88 and three pre-registered search rounds failed their holdouts; all Alpaca SIP
+Status on 2026-12-21: config 88 and three pre-registered search rounds failed their holdouts; all Alpaca SIP
 history (2016–2026) has been used. Two published strategies were also tested out of sample: intraday momentum
 fails before costs; 5-minute ORB on Stocks in Play makes +$127k gross on 2024–2026 but loses after costs
 (break-even 2.7 bp a side). Round 4 (short attention stocks in the opening auction, cover in the closing auction)
@@ -15,7 +15,10 @@ Yahoo 2000–2015, which is now used too. The retail momentum playbook (gap and 
 VWAP, 2:1 bracket) was built as a paper bot; its one-time replay on 2024–2026 SIP data loses after costs (−$7.6k
 base, 1,409 trades; −$4.8k with the news filter, May–Dec 2026). A pre-registered "better decisions" round (learned
 filter, limit entry, trailing exit; DayDesk/research/momentum/DECISIONS.md) failed in development: no candidate
-was positive at stress costs, so its 2017–2023 test was not run and those 1-minute bars remain unused. See the
+was positive at stress costs, so its 2017–2023 test was not run and those 1-minute bars remain unused. Round 6
+(ORB at IBKR Canada costs, the broker that fits a Canadian bank account; DayDesk/research/orb/ROUND6.md) failed
+in development: the half-spread at 09:35 is 16 bp (median) against a 4.7 bp gross edge, and the tight-spread subset
+is too small and positive only in 2026, so its 2016–2022 test was not run. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after

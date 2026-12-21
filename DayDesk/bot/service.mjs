@@ -110,6 +110,10 @@ export class BotService{
     if(dv){const best=dv.grid.filter(g=>g.keep!=null).sort((a,b)=>b.base.net-a.base.net)[0]
       rounds.push({name:'Momentum v2: better decisions',years:'2024–2026',verdict:dv.chosen?'testing':'failed',
         detail:dv.chosen?`${dv.chosen} chosen; the 2017–2023 test decides.`:`A learned filter and new entries and exits: all 12 versions lose at stress costs, so the 2017–2023 test was not run. Best: ${usd(best.base.net)} at base costs, ${usd(best.stress.net)} stressed. The filter is barely better than a coin flip.`})}
+    const r6=readJson('research/orb/results-round6-dev.json')
+    if(r6){const pub=r6.results['hany-s0.1-both'].ibkr.base,t=r6.results['h3-s0.1-both'].ibkr.base
+      rounds.push({name:'Round 6: ORB at IBKR Canada costs',years:'2023–2026',verdict:r6.selected?'testing':'failed',
+        detail:r6.selected?`${r6.selected} chosen; the 2016–2022 test decides.`:`Spreads at 09:35 (median ${r6.spreads.medianHalfSpreadBp} bp a side) eat the edge: the published rule makes ${usd(pub.net)} after real costs. Only tight-spread stocks profit (${usd(t.net)} over ${t.n} trades), too few and only in 2026, so the 2016–2022 test was not run.`})}
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){

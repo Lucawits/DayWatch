@@ -1,0 +1,1304 @@
+{
+ "period": {
+  "from": "2023-01-03",
+  "to": "2026-12-18",
+  "root": "file:///home/user/DayWatch/DayDesk/.automation/orb/"
+ },
+ "primary": "ibkr",
+ "grid": [
+  "hany-s0.1-both",
+  "hany-s0.1-long",
+  "hany-s0.25-both",
+  "hany-s0.25-long",
+  "h3-s0.1-both",
+  "h3-s0.1-long",
+  "h3-s0.25-both",
+  "h3-s0.25-long",
+  "h1.5-s0.1-both",
+  "h1.5-s0.1-long",
+  "h1.5-s0.25-both",
+  "h1.5-s0.25-long"
+ ],
+ "selected": null,
+ "shortsByCurrentBorrowFlag": {
+  "candidate": "hany-s0.1-both",
+  "not-etb": {
+   "n": 479,
+   "net": -97088.91
+  },
+  "etb": {
+   "n": 7186,
+   "net": -641369.06
+  }
+ },
+ "spreads": {
+  "n": 19888,
+  "medianHalfSpreadBp": 16.23,
+  "share": {
+   "le1_5": 0.014,
+   "le3": 0.058
+  }
+ },
+ "results": {
+  "hany-s0.1-both": {
+   "ibkr": {
+    "gross": {
+     "n": 15828,
+     "net": 152880.3,
+     "perTrade": 9.66,
+     "years": {
+      "2023": 23064.87,
+      "2024": 90039.54,
+      "2025": 16286.94,
+      "2026": 23488.95
+     },
+     "dd": 0.1416,
+     "positiveDays": 0.41,
+     "stoppedInEntryBar": 3873,
+     "unresolved": 1
+    },
+    "base": {
+     "n": 15828,
+     "net": -1443688.53,
+     "perTrade": -91.21,
+     "years": {
+      "2023": -249690.05,
+      "2024": -278660.02,
+      "2025": -441429.82,
+      "2026": -473908.64
+     },
+     "dd": 14.4369,
+     "positiveDays": 0.125,
+     "stoppedInEntryBar": 7938,
+     "ci95": [
+      -1553896.38,
+      -1334389.17
+     ],
+     "unresolved": 1,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 0
+     },
+     "bp": -45.71,
+     "peakDayNotional": 399684
+    },
+    "stress": {
+     "n": 15827,
+     "net": -2652981.37,
+     "perTrade": -167.62,
+     "years": {
+      "2023": -492832.77,
+      "2024": -561538.86,
+      "2025": -736454.4,
+      "2026": -862155.34
+     },
+     "dd": 26.5298,
+     "positiveDays": 0.039,
+     "stoppedInEntryBar": 11322,
+     "unresolved": 1
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 15828,
+     "net": -1327563.11,
+     "perTrade": -83.87,
+     "years": {
+      "2023": -222030.97,
+      "2024": -251284,
+      "2025": -411084.96,
+      "2026": -443163.18
+     },
+     "dd": 13.2756,
+     "positiveDays": 0.14,
+     "stoppedInEntryBar": 7938,
+     "ci95": [
+      -1437836.41,
+      -1218401.89
+     ],
+     "unresolved": 1,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 0
+     },
+     "bp": -42.04,
+     "peakDayNotional": 399684
+    },
+    "stress": {
+     "n": 15827,
+     "net": -2536818.91,
+     "perTrade": -160.28,
+     "years": {
+      "2023": -465169.59,
+      "2024": -534147.28,
+      "2025": -706106.7,
+      "2026": -831395.34
+     },
+     "dd": 25.3682,
+     "positiveDays": 0.041,
+     "stoppedInEntryBar": 11322,
+     "unresolved": 1
+    }
+   }
+  },
+  "hany-s0.1-long": {
+   "ibkr": {
+    "gross": {
+     "n": 8163,
+     "net": 66398.53,
+     "perTrade": 8.13,
+     "years": {
+      "2023": 17371.8,
+      "2024": 39053.41,
+      "2025": -1040.78,
+      "2026": 11014.1
+     },
+     "dd": 0.118,
+     "positiveDays": 0.343,
+     "stoppedInEntryBar": 2050,
+     "unresolved": 1
+    },
+    "base": {
+     "n": 8163,
+     "net": -705230.56,
+     "perTrade": -86.39,
+     "years": {
+      "2023": -120531.73,
+      "2024": -134449.71,
+      "2025": -218133.49,
+      "2026": -232115.63
+     },
+     "dd": 7.0523,
+     "positiveDays": 0.121,
+     "stoppedInEntryBar": 4192,
+     "ci95": [
+      -773878.94,
+      -634675.09
+     ],
+     "unresolved": 1,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 7665
+     },
+     "bp": -43.29,
+     "peakDayNotional": 339305
+    },
+    "stress": {
+     "n": 8163,
+     "net": -1285541.55,
+     "perTrade": -157.48,
+     "years": {
+      "2023": -233069.71,
+      "2024": -265631.3,
+      "2025": -365068.94,
+      "2026": -421771.6
+     },
+     "dd": 12.8554,
+     "positiveDays": 0.062,
+     "stoppedInEntryBar": 5944,
+     "unresolved": 1
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 8163,
+     "net": -648028.3,
+     "perTrade": -79.39,
+     "years": {
+      "2023": -107043.77,
+      "2024": -120700.29,
+      "2025": -203132.05,
+      "2026": -217152.19
+     },
+     "dd": 6.4803,
+     "positiveDays": 0.131,
+     "stoppedInEntryBar": 4192,
+     "ci95": [
+      -716447.4,
+      -577353.67
+     ],
+     "unresolved": 1,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 7665
+     },
+     "bp": -39.78,
+     "peakDayNotional": 339305
+    },
+    "stress": {
+     "n": 8163,
+     "net": -1228496.43,
+     "perTrade": -150.5,
+     "years": {
+      "2023": -219607.03,
+      "2024": -251910.84,
+      "2025": -350113.66,
+      "2026": -406864.9
+     },
+     "dd": 12.285,
+     "positiveDays": 0.064,
+     "stoppedInEntryBar": 5944,
+     "unresolved": 1
+    }
+   }
+  },
+  "hany-s0.25-both": {
+   "ibkr": {
+    "gross": {
+     "n": 15828,
+     "net": 221804.49,
+     "perTrade": 14.01,
+     "years": {
+      "2023": 18940.74,
+      "2024": 108057.45,
+      "2025": 69250.08,
+      "2026": 25556.22
+     },
+     "dd": 0.2499,
+     "positiveDays": 0.448,
+     "stoppedInEntryBar": 929,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 15828,
+     "net": -1355937.46,
+     "perTrade": -85.67,
+     "years": {
+      "2023": -259749.81,
+      "2024": -247780.77,
+      "2025": -377094.37,
+      "2026": -471312.51
+     },
+     "dd": 13.4972,
+     "positiveDays": 0.213,
+     "stoppedInEntryBar": 2086,
+     "ci95": [
+      -1517686.1,
+      -1187255.42
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 0
+     },
+     "bp": -43.04,
+     "peakDayNotional": 399684
+    },
+    "stress": {
+     "n": 15827,
+     "net": -2796050.93,
+     "perTrade": -176.66,
+     "years": {
+      "2023": -503685.81,
+      "2024": -550243.32,
+      "2025": -783265.24,
+      "2026": -958856.56
+     },
+     "dd": 27.9605,
+     "positiveDays": 0.11,
+     "stoppedInEntryBar": 4299,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 15828,
+     "net": -1240760.22,
+     "perTrade": -78.39,
+     "years": {
+      "2023": -232241.65,
+      "2024": -220626.05,
+      "2025": -346964.91,
+      "2026": -440927.61
+     },
+     "dd": 12.3398,
+     "positiveDays": 0.223,
+     "stoppedInEntryBar": 2086,
+     "ci95": [
+      -1402110.11,
+      -1072733.19
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 0
+     },
+     "bp": -39.39,
+     "peakDayNotional": 399684
+    },
+    "stress": {
+     "n": 15827,
+     "net": -2680842.23,
+     "perTrade": -169.38,
+     "years": {
+      "2023": -476174.35,
+      "2024": -523077,
+      "2025": -753132.34,
+      "2026": -928458.54
+     },
+     "dd": 26.8084,
+     "positiveDays": 0.119,
+     "stoppedInEntryBar": 4299,
+     "unresolved": 0
+    }
+   }
+  },
+  "hany-s0.25-long": {
+   "ibkr": {
+    "gross": {
+     "n": 8163,
+     "net": 138267.21,
+     "perTrade": 16.94,
+     "years": {
+      "2023": 24152.4,
+      "2024": 65622.34,
+      "2025": 14966.53,
+      "2026": 33525.94
+     },
+     "dd": 0.147,
+     "positiveDays": 0.42,
+     "stoppedInEntryBar": 494,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 8163,
+     "net": -628343.08,
+     "perTrade": -76.97,
+     "years": {
+      "2023": -120035.59,
+      "2024": -100399.69,
+      "2025": -188267.62,
+      "2026": -219640.18
+     },
+     "dd": 6.2871,
+     "positiveDays": 0.245,
+     "stoppedInEntryBar": 1116,
+     "ci95": [
+      -748579.3,
+      -505833.55
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 7665
+     },
+     "bp": -38.64,
+     "peakDayNotional": 339305
+    },
+    "stress": {
+     "n": 8163,
+     "net": -1343239.03,
+     "perTrade": -164.55,
+     "years": {
+      "2023": -241691.48,
+      "2024": -237488.9,
+      "2025": -399531.31,
+      "2026": -464527.34
+     },
+     "dd": 13.4324,
+     "positiveDays": 0.151,
+     "stoppedInEntryBar": 2286,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 8163,
+     "net": -571421.02,
+     "perTrade": -70,
+     "years": {
+      "2023": -106572.97,
+      "2024": -86713.71,
+      "2025": -173342.8,
+      "2026": -204791.54
+     },
+     "dd": 5.7195,
+     "positiveDays": 0.253,
+     "stoppedInEntryBar": 1116,
+     "ci95": [
+      -691767.21,
+      -449160.5
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 0,
+      "short": 7665
+     },
+     "bp": -35.14,
+     "peakDayNotional": 339305
+    },
+    "stress": {
+     "n": 8163,
+     "net": -1286469.89,
+     "perTrade": -157.6,
+     "years": {
+      "2023": -228253.38,
+      "2024": -223831,
+      "2025": -384651.75,
+      "2026": -449733.76
+     },
+     "dd": 12.8647,
+     "positiveDays": 0.152,
+     "stoppedInEntryBar": 2286,
+     "unresolved": 0
+    }
+   }
+  },
+  "h3-s0.1-both": {
+   "ibkr": {
+    "gross": {
+     "n": 944,
+     "net": 33823.97,
+     "perTrade": 35.83,
+     "years": {
+      "2023": 7551.68,
+      "2024": 3804.31,
+      "2025": 1873.97,
+      "2026": 20594.01
+     },
+     "dd": 0.0337,
+     "positiveDays": 0.187,
+     "stoppedInEntryBar": 182,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 944,
+     "net": 15405.55,
+     "perTrade": 16.32,
+     "years": {
+      "2023": 1056.06,
+      "2024": -1269.97,
+      "2025": -3001.55,
+      "2026": 18621.01
+     },
+     "dd": 0.0753,
+     "positiveDays": 0.162,
+     "stoppedInEntryBar": 210,
+     "ci95": [
+      -5085.85,
+      38650.82
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 0
+     },
+     "bp": 8.18,
+     "peakDayNotional": 119882
+    },
+    "stress": {
+     "n": 944,
+     "net": 101.55,
+     "perTrade": 0.11,
+     "years": {
+      "2023": -4043.23,
+      "2024": -4756.79,
+      "2025": -6166.89,
+      "2026": 15068.46
+     },
+     "dd": 0.1648,
+     "positiveDays": 0.14,
+     "stoppedInEntryBar": 264,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 944,
+     "net": 20038.43,
+     "perTrade": 21.23,
+     "years": {
+      "2023": 2707.58,
+      "2024": -113.69,
+      "2025": -2064.21,
+      "2026": 19508.75
+     },
+     "dd": 0.057,
+     "positiveDays": 0.162,
+     "stoppedInEntryBar": 210,
+     "ci95": [
+      -436.16,
+      43243.49
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 0
+     },
+     "bp": 10.63,
+     "peakDayNotional": 119882
+    },
+    "stress": {
+     "n": 944,
+     "net": 4734.23,
+     "perTrade": 5.02,
+     "years": {
+      "2023": -2391.81,
+      "2024": -3600.61,
+      "2025": -5229.53,
+      "2026": 15956.18
+     },
+     "dd": 0.1269,
+     "positiveDays": 0.141,
+     "stoppedInEntryBar": 264,
+     "unresolved": 0
+    }
+   }
+  },
+  "h3-s0.1-long": {
+   "ibkr": {
+    "gross": {
+     "n": 483,
+     "net": 20238.32,
+     "perTrade": 41.9,
+     "years": {
+      "2023": 7998.32,
+      "2024": 2530.49,
+      "2025": -2669.12,
+      "2026": 12378.63
+     },
+     "dd": 0.0295,
+     "positiveDays": 0.171,
+     "stoppedInEntryBar": 98,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 483,
+     "net": 11619.88,
+     "perTrade": 24.06,
+     "years": {
+      "2023": 3961.3,
+      "2024": 49.6,
+      "2025": -3775.05,
+      "2026": 11384.03
+     },
+     "dd": 0.0532,
+     "positiveDays": 0.154,
+     "stoppedInEntryBar": 113,
+     "ci95": [
+      -3186.4,
+      29014.94
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 461
+     },
+     "bp": 12.05,
+     "peakDayNotional": 99905
+    },
+    "stress": {
+     "n": 483,
+     "net": 4056.59,
+     "perTrade": 8.4,
+     "years": {
+      "2023": 628.02,
+      "2024": -1797.27,
+      "2025": -4648.78,
+      "2026": 9874.62
+     },
+     "dd": 0.0914,
+     "positiveDays": 0.133,
+     "stoppedInEntryBar": 141,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 483,
+     "net": 13949.92,
+     "perTrade": 28.88,
+     "years": {
+      "2023": 4797.72,
+      "2024": 609.46,
+      "2025": -3285.91,
+      "2026": 11828.65
+     },
+     "dd": 0.0449,
+     "positiveDays": 0.154,
+     "stoppedInEntryBar": 113,
+     "ci95": [
+      -903.35,
+      31337.21
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 461
+     },
+     "bp": 14.47,
+     "peakDayNotional": 99905
+    },
+    "stress": {
+     "n": 483,
+     "net": 6385.61,
+     "perTrade": 13.22,
+     "years": {
+      "2023": 1464.08,
+      "2024": -1237.73,
+      "2025": -4159.84,
+      "2026": 10319.1
+     },
+     "dd": 0.0769,
+     "positiveDays": 0.136,
+     "stoppedInEntryBar": 141,
+     "unresolved": 0
+    }
+   }
+  },
+  "h3-s0.25-both": {
+   "ibkr": {
+    "gross": {
+     "n": 944,
+     "net": 28720.8,
+     "perTrade": 30.42,
+     "years": {
+      "2023": 8522.93,
+      "2024": -2616.33,
+      "2025": 2162.55,
+      "2026": 20651.65
+     },
+     "dd": 0.0869,
+     "positiveDays": 0.322,
+     "stoppedInEntryBar": 39,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 944,
+     "net": 12283.24,
+     "perTrade": 13.01,
+     "years": {
+      "2023": 1951.7,
+      "2024": -5873.41,
+      "2025": -655.01,
+      "2026": 16859.96
+     },
+     "dd": 0.1208,
+     "positiveDays": 0.298,
+     "stoppedInEntryBar": 50,
+     "ci95": [
+      -12286.46,
+      39056.93
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 0
+     },
+     "bp": 6.52,
+     "peakDayNotional": 119882
+    },
+    "stress": {
+     "n": 944,
+     "net": 524.23,
+     "perTrade": 0.56,
+     "years": {
+      "2023": -2650.63,
+      "2024": -8392.03,
+      "2025": -2851.72,
+      "2026": 14418.61
+     },
+     "dd": 0.1703,
+     "positiveDays": 0.283,
+     "stoppedInEntryBar": 58,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 944,
+     "net": 16915.22,
+     "perTrade": 17.92,
+     "years": {
+      "2023": 3602.32,
+      "2024": -4717.13,
+      "2025": 282.33,
+      "2026": 17747.7
+     },
+     "dd": 0.1058,
+     "positiveDays": 0.305,
+     "stoppedInEntryBar": 50,
+     "ci95": [
+      -7668.99,
+      43666.11
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 0
+     },
+     "bp": 8.98,
+     "peakDayNotional": 119882
+    },
+    "stress": {
+     "n": 944,
+     "net": 5156.01,
+     "perTrade": 5.46,
+     "years": {
+      "2023": -1000.11,
+      "2024": -7235.85,
+      "2025": -1914.36,
+      "2026": 15306.33
+     },
+     "dd": 0.1428,
+     "positiveDays": 0.285,
+     "stoppedInEntryBar": 58,
+     "unresolved": 0
+    }
+   }
+  },
+  "h3-s0.25-long": {
+   "ibkr": {
+    "gross": {
+     "n": 483,
+     "net": 24157.51,
+     "perTrade": 50.02,
+     "years": {
+      "2023": 10755.98,
+      "2024": 1601.2,
+      "2025": -2968.16,
+      "2026": 14768.49
+     },
+     "dd": 0.0395,
+     "positiveDays": 0.331,
+     "stoppedInEntryBar": 22,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 483,
+     "net": 16941.04,
+     "perTrade": 35.07,
+     "years": {
+      "2023": 7467.56,
+      "2024": -224.63,
+      "2025": -4070.08,
+      "2026": 13768.19
+     },
+     "dd": 0.0614,
+     "positiveDays": 0.312,
+     "stoppedInEntryBar": 29,
+     "ci95": [
+      -927.63,
+      36896.32
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 461
+     },
+     "bp": 17.59,
+     "peakDayNotional": 99905
+    },
+    "stress": {
+     "n": 483,
+     "net": 11838.38,
+     "perTrade": 24.51,
+     "years": {
+      "2023": 5733.74,
+      "2024": -1407.03,
+      "2025": -5107.6,
+      "2026": 12619.27
+     },
+     "dd": 0.0812,
+     "positiveDays": 0.298,
+     "stoppedInEntryBar": 33,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 483,
+     "net": 19270.18,
+     "perTrade": 39.9,
+     "years": {
+      "2023": 8303.08,
+      "2024": 335.23,
+      "2025": -3580.94,
+      "2026": 14212.81
+     },
+     "dd": 0.0519,
+     "positiveDays": 0.317,
+     "stoppedInEntryBar": 29,
+     "ci95": [
+      1384.56,
+      39287.22
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 18733,
+      "short": 461
+     },
+     "bp": 20,
+     "peakDayNotional": 99905
+    },
+    "stress": {
+     "n": 483,
+     "net": 14166.5,
+     "perTrade": 29.33,
+     "years": {
+      "2023": 6568.9,
+      "2024": -847.49,
+      "2025": -4618.66,
+      "2026": 13063.75
+     },
+     "dd": 0.0709,
+     "positiveDays": 0.298,
+     "stoppedInEntryBar": 33,
+     "unresolved": 0
+    }
+   }
+  },
+  "h1.5-s0.1-both": {
+   "ibkr": {
+    "gross": {
+     "n": 227,
+     "net": 10911.41,
+     "perTrade": 48.07,
+     "years": {
+      "2023": 3345.76,
+      "2024": 885.49,
+      "2025": 286.01,
+      "2026": 6394.15
+     },
+     "dd": 0.014,
+     "positiveDays": 0.165,
+     "stoppedInEntryBar": 40,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 227,
+     "net": 6142.76,
+     "perTrade": 27.06,
+     "years": {
+      "2023": 1556.72,
+      "2024": -723.69,
+      "2025": -771.77,
+      "2026": 6081.5
+     },
+     "dd": 0.0487,
+     "positiveDays": 0.126,
+     "stoppedInEntryBar": 45,
+     "ci95": [
+      -4634.81,
+      19822.85
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 0
+     },
+     "bp": 13.56,
+     "peakDayNotional": 39994
+    },
+    "stress": {
+     "n": 227,
+     "net": 3117.92,
+     "perTrade": 13.74,
+     "years": {
+      "2023": 691.09,
+      "2024": -1052.2,
+      "2025": -1553.57,
+      "2026": 5032.6
+     },
+     "dd": 0.063,
+     "positiveDays": 0.107,
+     "stoppedInEntryBar": 57,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 227,
+     "net": 6940.24,
+     "perTrade": 30.57,
+     "years": {
+      "2023": 1877.88,
+      "2024": -545.45,
+      "2025": -607.79,
+      "2026": 6215.6
+     },
+     "dd": 0.0434,
+     "positiveDays": 0.126,
+     "stoppedInEntryBar": 45,
+     "ci95": [
+      -3829.05,
+      20626.62
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 0
+     },
+     "bp": 15.33,
+     "peakDayNotional": 39994
+    },
+    "stress": {
+     "n": 227,
+     "net": 3915.34,
+     "perTrade": 17.25,
+     "years": {
+      "2023": 1012.21,
+      "2024": -874,
+      "2025": -1389.61,
+      "2026": 5166.74
+     },
+     "dd": 0.0577,
+     "positiveDays": 0.107,
+     "stoppedInEntryBar": 57,
+     "unresolved": 0
+    }
+   }
+  },
+  "h1.5-s0.1-long": {
+   "ibkr": {
+    "gross": {
+     "n": 108,
+     "net": 6807.94,
+     "perTrade": 63.04,
+     "years": {
+      "2023": 5020.81,
+      "2024": -449.97,
+      "2025": -1369.27,
+      "2026": 3606.37
+     },
+     "dd": 0.0218,
+     "positiveDays": 0.149,
+     "stoppedInEntryBar": 26,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 108,
+     "net": 5243.52,
+     "perTrade": 48.55,
+     "years": {
+      "2023": 4015.81,
+      "2024": -638.95,
+      "2025": -1582.56,
+      "2026": 3449.22
+     },
+     "dd": 0.0307,
+     "positiveDays": 0.119,
+     "stoppedInEntryBar": 28,
+     "ci95": [
+      -3157.95,
+      17776.68
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 119
+     },
+     "bp": 24.34,
+     "peakDayNotional": 39940
+    },
+    "stress": {
+     "n": 108,
+     "net": 3466.74,
+     "perTrade": 32.1,
+     "years": {
+      "2023": 3458.92,
+      "2024": -786.04,
+      "2025": -1761.56,
+      "2026": 2555.42
+     },
+     "dd": 0.0367,
+     "positiveDays": 0.099,
+     "stoppedInEntryBar": 33,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 108,
+     "net": 5612.3,
+     "perTrade": 51.97,
+     "years": {
+      "2023": 4148.01,
+      "2024": -560.67,
+      "2025": -1491.04,
+      "2026": 3516
+     },
+     "dd": 0.0283,
+     "positiveDays": 0.119,
+     "stoppedInEntryBar": 28,
+     "ci95": [
+      -2790.7,
+      18138.6
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 119
+     },
+     "bp": 26.05,
+     "peakDayNotional": 39940
+    },
+    "stress": {
+     "n": 108,
+     "net": 3835.42,
+     "perTrade": 35.51,
+     "years": {
+      "2023": 3591.08,
+      "2024": -707.8,
+      "2025": -1670.06,
+      "2026": 2622.2
+     },
+     "dd": 0.0339,
+     "positiveDays": 0.099,
+     "stoppedInEntryBar": 33,
+     "unresolved": 0
+    }
+   }
+  },
+  "h1.5-s0.25-both": {
+   "ibkr": {
+    "gross": {
+     "n": 227,
+     "net": 4653.94,
+     "perTrade": 20.5,
+     "years": {
+      "2023": 766.25,
+      "2024": -2656.75,
+      "2025": 181.61,
+      "2026": 6362.83
+     },
+     "dd": 0.0515,
+     "positiveDays": 0.291,
+     "stoppedInEntryBar": 10,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 227,
+     "net": 859.7,
+     "perTrade": 3.79,
+     "years": {
+      "2023": -746.88,
+      "2024": -3114.67,
+      "2025": -205.23,
+      "2026": 4926.48
+     },
+     "dd": 0.0659,
+     "positiveDays": 0.262,
+     "stoppedInEntryBar": 12,
+     "ci95": [
+      -9762.56,
+      12662.63
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 0
+     },
+     "bp": 1.9,
+     "peakDayNotional": 39994
+    },
+    "stress": {
+     "n": 227,
+     "net": -988.03,
+     "perTrade": -4.35,
+     "years": {
+      "2023": -1368.05,
+      "2024": -3507.33,
+      "2025": -706.51,
+      "2026": 4593.86
+     },
+     "dd": 0.0777,
+     "positiveDays": 0.252,
+     "stoppedInEntryBar": 15,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 227,
+     "net": 1656.28,
+     "perTrade": 7.3,
+     "years": {
+      "2023": -426.62,
+      "2024": -2936.43,
+      "2025": -41.25,
+      "2026": 5060.58
+     },
+     "dd": 0.0616,
+     "positiveDays": 0.262,
+     "stoppedInEntryBar": 12,
+     "ci95": [
+      -8947.17,
+      13471.25
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 0
+     },
+     "bp": 3.66,
+     "peakDayNotional": 39994
+    },
+    "stress": {
+     "n": 227,
+     "net": -191.51,
+     "perTrade": -0.84,
+     "years": {
+      "2023": -1047.83,
+      "2024": -3329.13,
+      "2025": -542.55,
+      "2026": 4728
+     },
+     "dd": 0.0721,
+     "positiveDays": 0.252,
+     "stoppedInEntryBar": 15,
+     "unresolved": 0
+    }
+   }
+  },
+  "h1.5-s0.25-long": {
+   "ibkr": {
+    "gross": {
+     "n": 108,
+     "net": 3694.74,
+     "perTrade": 34.21,
+     "years": {
+      "2023": 3355.38,
+      "2024": -1768.07,
+      "2025": -940.3,
+      "2026": 3047.73
+     },
+     "dd": 0.0324,
+     "positiveDays": 0.297,
+     "stoppedInEntryBar": 7,
+     "unresolved": 0
+    },
+    "base": {
+     "n": 108,
+     "net": 2791.05,
+     "perTrade": 25.84,
+     "years": {
+      "2023": 3050.02,
+      "2024": -1995.71,
+      "2025": -1153.95,
+      "2026": 2890.69
+     },
+     "dd": 0.0382,
+     "positiveDays": 0.297,
+     "stoppedInEntryBar": 9,
+     "ci95": [
+      -4391.34,
+      11828.88
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 119
+     },
+     "bp": 13.01,
+     "peakDayNotional": 39940
+    },
+    "stress": {
+     "n": 108,
+     "net": 1872.74,
+     "perTrade": 17.34,
+     "years": {
+      "2023": 2772.88,
+      "2024": -2139.25,
+      "2025": -1486.18,
+      "2026": 2725.29
+     },
+     "dd": 0.0442,
+     "positiveDays": 0.287,
+     "stoppedInEntryBar": 10,
+     "unresolved": 0
+    }
+   },
+   "alpaca": {
+    "base": {
+     "n": 108,
+     "net": 3158.93,
+     "perTrade": 29.25,
+     "years": {
+      "2023": 3181.32,
+      "2024": -1917.43,
+      "2025": -1062.43,
+      "2026": 2957.47
+     },
+     "dd": 0.0359,
+     "positiveDays": 0.297,
+     "stoppedInEntryBar": 9,
+     "ci95": [
+      -4032.46,
+      12204.39
+     ],
+     "unresolved": 0,
+     "skip": {
+      "noBars": 9,
+      "noQuote": 12,
+      "spread": 19606,
+      "short": 119
+     },
+     "bp": 14.72,
+     "peakDayNotional": 39940
+    },
+    "stress": {
+     "n": 108,
+     "net": 2240.52,
+     "perTrade": 20.75,
+     "years": {
+      "2023": 2904.14,
+      "2024": -2061.01,
+      "2025": -1394.68,
+      "2026": 2792.07
+     },
+     "dd": 0.0419,
+     "positiveDays": 0.287,
+     "stoppedInEntryBar": 10,
+     "unresolved": 0
+    }
+   }
+  }
+ }
+}
