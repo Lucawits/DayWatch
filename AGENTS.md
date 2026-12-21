@@ -25,13 +25,16 @@ SPY's opening gap, exit at the close; DayDesk/research/spygap/PLAN.md) was chose
 2007–2026 test (7 of 20 years). SPY 1993–2026 daily data is now used. Round 9 (Faber's monthly 10-month trend
 rule on VTI, EFA, IEF, VNQ and GSG, 2007–2026; DayDesk/research/trend/PLAN.md) PASSED: +$90.8k on $100k at IBKR
 costs, 99% CI lower bound +$1.2k, 16 of 20 years, 9.4% drawdown. It is a monthly allocation rule, not day trading.
-The owner approved its paper test (DayDesk/research/trend/PAPER.md): Penny runs `trend-paper.mjs run`; after each
-execution, `trend-paper.mjs reconcile` after 16:20 ET and commit results/live; it ends with the 2027-01-29 rebalance. Round 10 (Connors' RSI(2) pullback rule on nine
+The owner approved its paper test (DayDesk/research/trend/PAPER.md); it ends with the 2027-01-29 rebalance. Round 10 (Connors' RSI(2) pullback rule on nine
 sector ETFs, fills in the opening auction; DayDesk/research/meanrev/PLAN.md) PASSED its 2009–2026 test: +$61.5k on
 $100k at IBKR costs, 99% CI lower bound +$4.3k, 15 of 18 years, 10.7% drawdown, trades held about 5 days; sector-ETF
-daily data 1999–2026 is now used. The owner approved its paper test (DayDesk/research/meanrev/PAPER.md): Penny
-runs `meanrev-paper.mjs run` before 09:27 ET; reconcile every session after 16:20 ET (`meanrev-paper.mjs reconcile`)
-and commit results/live, for 20 sessions from the first run. Round 11 (both rules, frozen, on 17 country ETFs,
+daily data 1999–2026 is now used. The owner approved its paper test (DayDesk/research/meanrev/PAPER.md), 20 sessions from the first run.
+From 2026-12-21, both paper tests run from a Claude Code cloud session on scheduled tasks:
+- 08:13 ET on weekdays: `meanrev-paper.mjs run`, then `trend-paper.mjs run`.
+- 16:43 ET: reconcile, then commit results/live with its journal.
+
+Leave these two bots off in a local Penny. Client-ID checks stop doubled orders, but they don't stop two
+machines from both journaling. Round 11 (both rules, frozen, on 17 country ETFs,
 2001–2026; DayDesk/research/replicate/PLAN.md) FAILED on consistency: both are profitable with 99% intervals above zero
 (swing +$59k, trend +$171k) but each is positive in only 17 of 26 years (18 required). Country-ETF data is now used. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
