@@ -8,27 +8,28 @@ import {get,load as loadDaily,etDate,openUtc} from '../daily/fetch.mjs'
 
 const STORE=new URL('../../.automation/orb/',import.meta.url),BOOK=100000
 const money=x=>Math.round(x*100)/100,DAY=86400000
-const save=(n,v)=>{const f=new URL(n,STORE);fs.mkdirSync(new URL('.',f),{recursive:true});fs.writeFileSync(f,zlib.gzipSync(JSON.stringify(v)))}
-const load=n=>JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(n,STORE))))
-const has=n=>fs.existsSync(new URL(n,STORE))
+export const save=(n,v,root=STORE)=>{const f=new URL(n,root);fs.mkdirSync(new URL('.',f),{recursive:true});fs.writeFileSync(f,zlib.gzipSync(JSON.stringify(v)))}
+export const load=(n,root=STORE)=>JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(n,root))))
+export const has=(n,root=STORE)=>fs.existsSync(new URL(n,root))
+export {STORE,BOOK}
 const iso=t=>new Date(t).toISOString()
 
-async function pages(url){const out={};let token=''
+export async function pages(url){const out={};let token=''
   do{const j=await get(url+(token?'&page_token='+token:''));for(const [k,v] of Object.entries(j.bars??{}))(out[k]??=[]).push(...v);token=j.next_page_token}while(token)
   return out}
 
 // ---- daily bars: raw open/close and split-adjusted OHLCV ---------------------------------------------
-async function daily(){
+export async function daily({root=STORE,start='2022-10-01',end='2026-12-18'}={}){
   const list=loadDaily('symbols.json.gz')
   for(let i=0;i<list.length;i+=200){
-    const name=`daily/${String(i/200).padStart(3,'0')}.json.gz`;if(has(name))continue
-    const q=a=>`https://data.alpaca.markets/v2/stocks/bars?symbols=${list.slice(i,i+200).join(',')}&timeframe=1Day&start=2022-10-01&end=2026-12-18&adjustment=${a}&feed=sip&limit=10000`
+    const name=`daily/${String(i/200).padStart(3,'0')}.json.gz`;if(has(name,root))continue
+    const q=a=>`https://data.alpaca.markets/v2/stocks/bars?symbols=${list.slice(i,i+200).join(',')}&timeframe=1Day&start=${start}&end=${end}&adjustment=${a}&feed=sip&limit=10000`
     const raw=await pages(q('raw')),sp=await pages(q('split')),out={}
     for(const [k,bars] of Object.entries(raw)){const s=new Map((sp[k]??[]).map(b=>[b.t,b])),x={d:[],ro:[],rc:[],o:[],h:[],l:[],c:[],v:[]}
       for(const b of bars){const a=s.get(b.t);if(!a||!(b.o>0&&b.c>0&&a.o>0&&a.h>0&&a.l>0&&a.c>0))continue
         x.d.push(etDate(Date.parse(b.t)));x.ro.push(b.o);x.rc.push(b.c);x.o.push(a.o);x.h.push(a.h);x.l.push(a.l);x.c.push(a.c);x.v.push(a.v)}
       if(x.d.length)out[k]=x}
-    save(name,out);console.log(name,i+200)
+    save(name,out,root);console.log(name,i+200)
   }
 }
 
@@ -44,27 +45,27 @@ export function universeOf(k,x){
   }
   return out
 }
-export function universe(){
-  if(has('universe.json.gz'))return load('universe.json.gz')
+export function universe(root=STORE){
+  if(has('universe.json.gz',root))return load('universe.json.gz',root)
   const u={}
-  for(const f of fs.readdirSync(new URL('daily/',STORE)).sort())for(const [k,x] of Object.entries(load('daily/'+f)))
+  for(const f of fs.readdirSync(new URL('daily/',root)).sort())for(const [k,x] of Object.entries(load('daily/'+f,root)))
     for(const [d,...r] of universeOf(k,x))(u[d]??=[]).push(r)
-  save('universe.json.gz',u);return u
+  save('universe.json.gz',u,root);return u
 }
 
 // ---- 09:30-09:35 bar for every symbol that is in the universe within the next 20 sessions ------------
-async function open(){
-  const u=universe(),dates=Object.keys(u).sort().filter(d=>d>='2022-12-01')
+export async function open({root=STORE,from='2022-12-01',to='9999'}={}){
+  const u=universe(root),dates=Object.keys(u).sort().filter(d=>d>=from&&d<=to)
   const byMonth={}
   dates.forEach((d,i)=>{const s=new Set();for(const e of dates.slice(i,i+21))for(const r of u[e])s.add(r[0]);(byMonth[d.slice(0,7)]??={})[d]=[...s].sort()})
   for(const [m,days] of Object.entries(byMonth)){
-    const name=`open/${m}.json.gz`;if(has(name))continue
+    const name=`open/${m}.json.gz`;if(has(name,root))continue
     const out={},t0=Date.now()
     for(const [d,syms] of Object.entries(days)){const o=openUtc(d),day={}
       for(let i=0;i<syms.length;i+=400){const got=await pages(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms.slice(i,i+400).join(',')}&timeframe=5Min&start=${iso(o)}&end=${iso(o+299e3)}&adjustment=split&feed=sip&limit=10000`)
         for(const [k,b] of Object.entries(got))if(Date.parse(b[0].t)===o)day[k]=b[0].v}
       out[d]=day}
-    save(name,out);console.log(name,Object.keys(days).length,'days',((Date.now()-t0)/1000).toFixed(0)+'s')
+    save(name,out,root);console.log(name,Object.keys(days).length,'days',((Date.now()-t0)/1000).toFixed(0)+'s')
   }
 }
 
@@ -79,18 +80,18 @@ export function inPlay(u,opens){
     out[d]=rows.sort((a,b)=>b.rv-a.rv||(a.k<b.k?-1:1)).slice(0,20)})
   return out
 }
-function allOpens(){const o={};for(const f of fs.readdirSync(new URL('open/',STORE)).sort())Object.assign(o,load('open/'+f));return o}
+export function allOpens(root=STORE){const o={};for(const f of fs.readdirSync(new URL('open/',root)).sort())Object.assign(o,load('open/'+f,root));return o}
 
-async function minute(){
-  const picks=inPlay(universe(),allOpens()),cal=new Map(load('../im/calendar.json.gz').map(x=>[x.date,x.close]))
-  const byMonth={};for(const [d,r] of Object.entries(picks))if(r.length)(byMonth[d.slice(0,7)]??={})[d]=r.map(x=>x.k)
+export async function minute({root=STORE,from='',to='9999'}={}){
+  const picks=inPlay(universe(root),allOpens(root))
+  const byMonth={};for(const [d,r] of Object.entries(picks))if(r.length&&d>=from&&d<=to)(byMonth[d.slice(0,7)]??={})[d]=r.map(x=>x.k)
   for(const [m,days] of Object.entries(byMonth)){
-    const name=`minute/${m}.json.gz`;if(has(name))continue
+    const name=`minute/${m}.json.gz`;if(has(name,root))continue
     const out={}
     for(const [d,syms] of Object.entries(days)){const o=openUtc(d)
       const got=await pages(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms.join(',')}&timeframe=1Min&start=${iso(o)}&end=${iso(o+390*60e3)}&adjustment=raw&feed=sip&limit=10000`)
       out[d]={};for(const [k,b] of Object.entries(got))out[d][k]=b.map(x=>[(Date.parse(x.t)-o)/60e3,x.o,x.h,x.l,x.c])}
-    save(name,out);console.log(name)
+    save(name,out,root);console.log(name)
   }
 }
 
@@ -127,11 +128,14 @@ export function resolve(p,e,sgn,trig,stop){
   for(let k=j;k<p.length;k++)if(sgn>0?p[k]<=stop:p[k]>=stop)return 'stopped'
   return 'clear'
 }
-export function trade(bars,atr,close,closeMin,date,{stress=1,ticks}={}){
+// Round 6 options (ROUND6.md): stopMult = stop distance in ATRs (published 0.1); fill = {side(p), close(p), fees(side,
+// qty,price,ts)}: adverse amount per share on entry/stop fills, on the close fill, and the fees of one fill. Without
+// fill the original stress model applies unchanged.
+export function trade(bars,atr,close,closeMin,date,{stress=1,ticks,stopMult=.1,fill}={}){
   const or=bars.filter(b=>b[0]>=0&&b[0]<5);if(!or.length)return null
   const hi=Math.max(...or.map(b=>b[2])),lo=Math.min(...or.map(b=>b[3])),o0=or[0][1],c0=or.at(-1)[4]
   const sgn=Math.sign(c0-o0);if(!sgn)return null
-  const slip=p=>stress?Math.max(.01,.0005*p)*stress:0,sd=.1*atr
+  const slip=fill?fill.side:p=>stress?Math.max(.01,.0005*p)*stress:0,sd=stopMult*atr
   const later=bars.filter(b=>b[0]>=5&&b[0]<closeMin)
   const i=later.findIndex(b=>sgn>0?b[2]>=hi:b[3]<=lo);if(i<0)return null
   const e=later[i],ref=sgn>0?Math.max(hi,e[1]):Math.min(lo,e[1]),entry=ref+sgn*slip(ref)
@@ -142,9 +146,9 @@ export function trade(bars,atr,close,closeMin,date,{stress=1,ticks}={}){
     if(b===e&&res==='clear')continue
     if(sgn>0?b[3]<=stop:b[2]>=stop){const r=b===e?stop:sgn>0?Math.min(stop,b[1]):Math.max(stop,b[1]);exit=r-sgn*slip(r);how=b===e?'stop-entry-bar':'stop';xm=b[0]+1;break}
   }
-  exit??=close
+  exit??=fill?close-sgn*fill.close(close):close
   const o=openUtc(date),te=o+(e[0]+1)*60e3,tx=o+xm*60e3
-  const fees=stress?cost.fees(sgn>0?'buy':'sell',qty,entry,te)+cost.fees(sgn>0?'sell':'buy',qty,exit,tx)+(sgn<0?cost.borrow(qty*entry,tx-te):0):0
+  const fees=fill?fill.fees(sgn>0?'buy':'sell',qty,entry,te)+fill.fees(sgn>0?'sell':'buy',qty,exit,tx):stress?cost.fees(sgn>0?'buy':'sell',qty,entry,te)+cost.fees(sgn>0?'sell':'buy',qty,exit,tx)+(sgn<0?cost.borrow(qty*entry,tx-te):0):0
   return {side:sgn>0?'long':'short',qty,entry:+entry.toFixed(4),exit:+exit.toFixed(4),how,em:e[0],amb,...(res&&{res}),net:money(sgn*qty*(exit-entry)-fees)}
 }
 
