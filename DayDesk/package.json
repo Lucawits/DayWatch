@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node desk.mjs",
-    "test": "node --test workspace.test.cjs automation/automation.test.mjs research/*.test.mjs research/forward/*.test.mjs research/search/*.test.mjs research/paper/*.test.mjs research/daily/*.test.mjs research/orb/*.test.mjs research/auction/*.test.mjs research/longshort/*.test.mjs research/momentum/*.test.mjs research/overnight/*.test.mjs research/spygap/*.test.mjs research/trend/*.test.mjs bot/*.test.mjs"
+    "test": "node --test workspace.test.cjs automation/automation.test.mjs research/*.test.mjs research/forward/*.test.mjs research/search/*.test.mjs research/paper/*.test.mjs research/daily/*.test.mjs research/orb/*.test.mjs research/auction/*.test.mjs research/longshort/*.test.mjs research/momentum/*.test.mjs research/overnight/*.test.mjs research/spygap/*.test.mjs research/trend/*.test.mjs research/meanrev/*.test.mjs bot/*.test.mjs"
   },
   "dependencies": {
     "motion": "11.11.13"
