@@ -200,3 +200,33 @@ Only 5.8% of picks are at or under 3 bp, and 1.4% at or under 1.5 bp. The gross 
 - This does not change the conclusion. The published rule's gross edge is 4.84 bp a round trip, so it breaks even
   at about 2.4 bp a side all-in. IBKR's commission alone is about 0.7 bp a side at the average fill. Even if the
   effective half-spread were a fifth of the quoted one (about 3 bp), the edge would be gone.
+
+**Diagnostics after the result (development years only, post hoc, `effective.mjs` → `results-effective.json`).**
+
+**1. What a stop-market order actually meets.** This uses a fixed random sample of 400 published-rule trades
+(seed 20261221). For each trade it finds the first SIP print through the trigger (and, for stopped trades, through
+the stop) and reads the NBBO prevailing at that print.
+
+| Side of the trade | Cost against the trigger or stop (median) | Mean | 75th percentile |
+|---|---|---|---|
+| Entry, at the ask or bid | 0.8 bp | 4.9 bp (one bad quote excluded) | 7.1 bp |
+| Stop exit, at the bid or ask | 12.7 bp | 32.8 bp | 40.6 bp |
+
+- Entry is cheap. The stop exit is not: when a stop is hit the market is moving fast and the spread is wide.
+- 84% of trades end at the stop, against a gross edge of 4.84 bp a round trip.
+- Some of the exit figure is already in the gross model, which fills stops at the bar's open on a gap, so this is
+  an upper estimate of the extra cost. It is still several times the edge.
+
+**2. The breakout held to the close with no stop.** Exiting in the closing auction pays no spread. The average
+return is +7 bp a trade (longs +5.7, shorts +9.0) but not reliable:
+
+| Year | Average | t |
+|---|---|---|
+| 2023 | −0.2 bp | −0.0 |
+| 2024 | +21.7 bp | 2.0 |
+| 2025 | −5.3 bp | −0.5 |
+| 2026 | +13.1 bp | 1.2 |
+
+The t values ignore same-day correlation, so they overstate the evidence. Not a candidate.
+
+**ORB is closed.** Its payoff depends on the stop, and the stop costs more to execute than the strategy earns.

@@ -149,7 +149,7 @@ export function trade(bars,atr,close,closeMin,date,{stress=1,ticks,stopMult=.1,f
   exit??=fill?close-sgn*fill.close(close):close
   const o=openUtc(date),te=o+(e[0]+1)*60e3,tx=o+xm*60e3
   const fees=fill?fill.fees(sgn>0?'buy':'sell',qty,entry,te)+fill.fees(sgn>0?'sell':'buy',qty,exit,tx):stress?cost.fees(sgn>0?'buy':'sell',qty,entry,te)+cost.fees(sgn>0?'sell':'buy',qty,exit,tx)+(sgn<0?cost.borrow(qty*entry,tx-te):0):0
-  return {side:sgn>0?'long':'short',qty,entry:+entry.toFixed(4),exit:+exit.toFixed(4),how,em:e[0],amb,...(res&&{res}),net:money(sgn*qty*(exit-entry)-fees)}
+  return {side:sgn>0?'long':'short',qty,entry:+entry.toFixed(4),exit:+exit.toFixed(4),how,em:e[0],xm,trig:sgn>0?hi:lo,stop:+stop.toFixed(4),amb,...(res&&{res}),net:money(sgn*qty*(exit-entry)-fees)}
 }
 
 export function stats(trades,{boot=0}={}){
