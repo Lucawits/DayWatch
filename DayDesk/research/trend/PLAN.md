@@ -75,3 +75,37 @@ The first signal is the end of December 2006, so the first held month is January
 - **Pass:** this is reported to the owner as a monthly allocation rule, not a day-trading bot. A paper version is
   built only if the owner asks for it.
 - **Fail:** it is reported as a fail.
+
+## Result (2026-12-21): PASS
+
+From `results.json`, which was run once. 2007-01-03 to 2026-12-18, on a $100,000 book at IBKR costs.
+
+| | Trend rule, base | Trend rule, stress (5 bp a fill) | Holding the same five ETFs (with fees) |
+|---|---|---|---|
+| Net | **+$90,750** | **+$88,527** | +$110,960 |
+| 95% CI | +$23,696 to +$156,875 | — | — |
+| **99% CI** | **+$1,202** to +$179,326 | — | — |
+| Worst drawdown | **9.4%** | — | 56.7% |
+| Sharpe | 0.60 | — | 0.39 |
+| Positive months | 61.3% | — | 62.9% |
+
+- **Pass checks:** net ✓, 99% CI ✓ (just), stress ✓, 16 of 20 years ✓, drawdown ✓.
+- **Losing years:** 2012 (−$865), 2015 (−$3,404), 2018 (−$839), 2022 (−$1,819). The best year was 2021 (+$19,444).
+- **By asset:** VTI +$36,419, EFA +$19,511, VNQ +$14,366, GSG +$14,980, IEF +$5,474.
+- **Days and weeks:** 53% of days and 55% of weeks are positive.
+
+**What the pass means:**
+- Over 20 years the rule earned about $4,500 a year on $100,000, about 4.5% a year simple, with cash earning
+  nothing. Its worst drawdown was 9.4%.
+- It made somewhat less than holding the five ETFs, but with a sixth of the drawdown, so a better risk-adjusted
+  return.
+- The 99% interval only just clears zero. This is a modest, well-known effect, not a large one.
+
+**What it is not:**
+- It is not day trading.
+- It does not make money every week: 45% of weeks lose. It makes money in most years.
+- Its future returns can be lower than its past ones, as every published rule's can.
+
+**Next step (owner's decision):** a paper version trades five ETFs once a month, by market-on-close on the last
+session. That needs the owner's explicit approval before it runs. Real money stays locked until a paper period
+also passes.

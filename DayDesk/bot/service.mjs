@@ -120,6 +120,9 @@ export class BotService{
     const sg=readJson('research/spygap/results-test.json')
     if(sg)rounds.push({name:'Round 8: fade SPY gaps (to the close)',years:'2007–2026',verdict:sg.pass.all?'passed':'failed',
       detail:`Chosen on 1998–2006 (${sg.selected}); the 2007–2026 test lost ${usd(sg.base.net)} over ${sg.base.n} trades, ${sg.pass.positiveYears} of 20 years positive.`})
+    const tr=readJson('research/trend/results.json')
+    if(tr)rounds.push({name:'Round 9: monthly trend rule on 5 ETFs',years:'2007–2026',verdict:tr.pass.all?'passed':'failed',
+      detail:`${usd(tr.base.net)} on $100k after IBKR costs (${usd(tr.stress.net)} stressed), ${tr.pass.positiveYears} of 20 years up, worst drawdown ${(tr.base.dd*100).toFixed(1)}%. Trades once a month, not a day trade; a paper version needs your OK.`})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){
