@@ -230,3 +230,16 @@ return is +7 bp a trade (longs +5.7, shorts +9.0) but not reliable:
 The t values ignore same-day correlation, so they overstate the evidence. Not a candidate.
 
 **ORB is closed.** Its payoff depends on the stop, and the stop costs more to execute than the strategy earns.
+
+**3. Continuation from a fixed time to the close, no stop (2026-12-21, development years only).** Enter in the
+direction of the move since the open, at the last price before 09:35, 10:00 or 10:30, and hold to the closing
+auction. Results are averaged per day, then across days:
+
+| Entry time | Overall | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|
+| 09:35 | +8.9 bp (t 2.0) | +0.9 | +16.5 | −3.1 | +21.6 |
+| 10:00 | +5.0 bp (t 1.3) | −0.8 | +15.9 | −5.0 | +10.0 |
+| 10:30 | +0.3 bp (t 0.1) | −3.3 | +3.5 | −3.2 | +4.2 |
+
+Two of four years are flat or negative in every version, so none was pre-registered. The 2016–2022 minute data
+of this universe stays unused, because no development candidate is consistent enough to spend it on.
