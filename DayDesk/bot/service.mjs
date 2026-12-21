@@ -117,6 +117,9 @@ export class BotService{
     const on=readJson('research/overnight/results.json')
     if(on)rounds.push({name:'Round 7: SPY overnight (auction to auction)',years:'2007–2026',verdict:on.pass.all?'passed':'failed',
       detail:`${usd(on.SPY.base.net)} on $100k at IBKR costs, ${usd(on.SPY.stress.net)} with 2 bp slippage a fill. Sharpe ${on.SPY.base.sharpe}, below simply holding SPY (${on.SPY.gross.holdAllDay.sharpe}): market exposure taken at night, not an edge.`})
+    const sg=readJson('research/spygap/results-test.json')
+    if(sg)rounds.push({name:'Round 8: fade SPY gaps (to the close)',years:'2007–2026',verdict:sg.pass.all?'passed':'failed',
+      detail:`Chosen on 1998–2006 (${sg.selected}); the 2007–2026 test lost ${usd(sg.base.net)} over ${sg.base.n} trades, ${sg.pass.positiveYears} of 20 years positive.`})
     return {rounds,edge:rounds.some(r=>r.verdict==='passed')}
   }
   async state(){

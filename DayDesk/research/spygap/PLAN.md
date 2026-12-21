@@ -78,3 +78,26 @@ from being luck, the test requires the **99%** day-bootstrap interval to be abov
 - **Pass:** a SPY gap-fade paper bot on Alpaca paper, offered for a 20-session paper test. It is switched on only
   with the owner's approval.
 - **Fail:** it is reported as a fail.
+
+## Result (2026-12-21): FAIL
+
+**Development (1998–2006, `results-dev.json`):** `g0.5-long` was selected. It made +$12,896 at base costs and
++$2,697 at stress over 255 trades, with 8 of 9 years positive. `g1-long` made more (+$23,660) but had only 76
+trades, under the 100-trade minimum.
+
+**Test (2007–2026, run once, `results-test.json`):**
+
+| | g0.5-long |
+|---|---|
+| Trades | 716 |
+| Base net | **−$39,337** (95% CI −$113,687 to +$37,644; 99% CI −$136,836 to +$61,363) |
+| Stress net | −$67,934 |
+| Positive years | 7 of 20 |
+| Worst drawdown | 61% |
+| Sharpe | −0.60 |
+| From 2013 | +$5,870 |
+
+- Positive shares: 50% of trading days, 50% of weeks, 55% of months.
+- Every grid candidate lost money in the test. The two-sided versions lost between $53k and $140k at base.
+- **Fade the gap in SPY was positive in 1998–2006 and negative in 2007–2026.** That is the pattern of a historical
+  fluke or a decayed effect, not an edge.
