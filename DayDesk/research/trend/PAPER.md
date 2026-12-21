@@ -67,3 +67,36 @@ owner's local Penny should leave this bot off. The journal is committed with the
 the bot asks Alpaca for its client ID, and it doesn't send an order that already exists. When a day's
 journal is missing, reconcile reads that day's orders back from Alpaca by client ID and marks the file
 `recovered`.
+
+## Amendment, 2026-12-21 after the close: paper orders change from market-on-close to near-close market orders
+
+**What happened.** The first execution, a catch-up on 2026-12-21, sent two market-on-close (`cls`) orders at
+12:31 ET: buy 207 VNQ and buy 614 GSG. Alpaca's paper account accepted both, then **expired both unfilled at
+16:01 ET**. The official closing prints were VNQ $95.44 and GSG $32.21. The account ended the day with no
+positions.
+
+**Under the original method, that execution fails** the "holdings match the targets" check. It is kept in
+`results/live/2026-12-21.json`, and `report` lists it under `original`.
+
+**Why.** Users on Alpaca's forum report that paper accounts don't fill auction orders reliably. Market-on-close
+orders go unfilled or partly filled and then expire, or fill at the quote instead of the auction price; the same
+orders fill in live trading. Alpaca's documentation describes `cls` without paper-specific rules. Sources:
+- [Paper MOC orders partially fill, remainder expires](https://forum.alpaca.markets/t/paper-moc-orders-partially-fill-remainder-expires-same-setup-on-live-works/19155)
+- [MOC orders getting cancelled](https://forum.alpaca.markets/t/moc-orders-getting-cancelled/1693)
+- [Opening and closing market prices in paper trading](https://forum.alpaca.markets/t/opening-and-closing-market-prices-in-paper-trading/11664)
+- [Alpaca: time in force](https://docs.alpaca.markets/us/docs/orders-at-alpaca.md)
+
+So the original paper method can't test this rule on this venue.
+
+**Amended paper method, from 2026-12-22.** Settled before any order under it:
+- Same rule, signals, targets, client IDs and criteria.
+- Orders are plain market orders (`time_in_force: day`), sent only from 8 to 2 minutes before the close
+  (15:52–15:58 ET on full days), from a scheduled cloud task at 15:52 ET.
+- Fills are still measured against the official closing auction print: median ≤ 5 bp and none worse than 20 bp.
+  If near-close market orders miss that, the test fails.
+- `report` counts days from 2026-12-22 and lists the earlier ones under `original`.
+- With real money at IBKR, the bot would use real market-on-close orders, which IBKR supports. This paper test
+  can't check those fills.
+
+**A fix in reconcile.** The auction query used `end=DATE`, which the free data plan refuses within 15 minutes of
+now ("subscription does not permit querying recent SIP data"). It now ends 20 minutes before the current time.

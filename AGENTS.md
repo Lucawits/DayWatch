@@ -30,8 +30,13 @@ sector ETFs, fills in the opening auction; DayDesk/research/meanrev/PLAN.md) PAS
 $100k at IBKR costs, 99% CI lower bound +$4.3k, 15 of 18 years, 10.7% drawdown, trades held about 5 days; sector-ETF
 daily data 1999–2026 is now used. The owner approved its paper test (DayDesk/research/meanrev/PAPER.md), 20 sessions from the first run.
 From 2026-12-21, both paper tests run from a Claude Code cloud session on scheduled tasks:
-- 08:13 ET on weekdays: `meanrev-paper.mjs run`, then `trend-paper.mjs run`.
+- 08:13 ET on weekdays: `meanrev-paper.mjs run`, which sends day market orders before the open.
+- 15:52 ET: `trend-paper.mjs run`, which sends market orders from 8 to 2 minutes before the close.
 - 16:43 ET: reconcile, then commit results/live with its journal.
+
+The trend bot's first market-on-close orders, on 2026-12-21, expired unfilled: Alpaca paper doesn't fill
+auction orders reliably. Under the original method that execution fails its holdings check. The amended
+method (both PAPER.md files) counts from 2026-12-22.
 
 Leave these two bots off in a local Penny. Client-ID checks stop doubled orders, but they don't stop two
 machines from both journaling. Round 11 (both rules, frozen, on 17 country ETFs,

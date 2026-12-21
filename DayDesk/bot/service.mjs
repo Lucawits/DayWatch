@@ -76,12 +76,12 @@ export class BotService{
     const keep=d=>{this.log.push(...String(d).split('\n').filter(Boolean));this.log=this.log.slice(-50)}
     // fade-15-60 watches all day; gapfade-40 acts once just after 09:31 and covers market-on-close;
     // momentum buys pullback breakouts until 11:00 and is flat by 11:30;
-    // the monthly trend rule sends its market-on-close orders, if any are due, before 15:45 ET;
-    // the swing rule sends its market-on-open orders before 09:27 ET
+    // the monthly trend rule waits for its send window (8 to 2 minutes before the close) and sends market orders if any are due;
+    // the swing rule sends its orders for the open before 09:27 ET
     const cloud=this.cloud()
-    const early=this.now()<m.opensAt+20*60e3,morning=this.now()<m.opensAt+89*60e3,beforeCutoff=this.now()<m.closesAt-15*60e3,preOpen=this.now()<m.opensAt-3*60e3
+    const early=this.now()<m.opensAt+20*60e3,morning=this.now()<m.opensAt+89*60e3,beforeCutoff=this.now()<m.closesAt-2*60e3,preOpen=this.now()<m.opensAt-3*60e3
     this.children=[['paper/short-paper.mjs','run',String(minutes)],...(early?[['paper/gap-paper.mjs','run']]:[]),...(morning?[['momentum/momentum-paper.mjs','run']]:[]),
-      ...(beforeCutoff&&!cloud.includes('trend')?[['trend/trend-paper.mjs','run']]:[]),...(preOpen&&!cloud.includes('meanrev')?[['meanrev/meanrev-paper.mjs','run']]:[])].map(([f,...args])=>{
+      ...(beforeCutoff&&!cloud.includes('trend')?[['trend/trend-paper.mjs','run','--wait']]:[]),...(preOpen&&!cloud.includes('meanrev')?[['meanrev/meanrev-paper.mjs','run']]:[])].map(([f,...args])=>{
       const c=this.spawnImpl(process.execPath,[fileURLToPath(at('research/'+f)),...args],{cwd:fileURLToPath(root),env,stdio:['ignore','pipe','pipe']})
       c.stdout?.on('data',keep);c.stderr?.on('data',keep);return c
     })

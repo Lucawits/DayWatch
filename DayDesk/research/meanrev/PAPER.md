@@ -66,3 +66,22 @@ owner's local Penny should leave this bot off. The journal is committed with the
 the bot asks Alpaca for its client ID, and it doesn't send an order that already exists. When a day's
 journal is missing, reconcile reads that day's orders back from Alpaca by client ID and marks the file
 `recovered`.
+
+## Amendment, 2026-12-21 after the close: paper orders change from opening-auction orders to day orders sent before the open
+
+**What happened.** On 2026-12-21 the trend bot's market-on-close orders on this same Alpaca paper account expired
+unfilled (research/trend/PAPER.md, amendment of the same date). Users on Alpaca's forum report the same for
+opening-auction orders on paper: they go unfilled, or partly fill and then expire.
+[Source](https://www.quantconnect.com/forum/discussion/9463/paper-trading-alpaca-market-order-opg-not-executing/);
+see also the sources in the trend amendment.
+
+This bot has sent no orders yet. On 2026-12-21 the run came after 09:27 ET, logged a skip, and had no signal.
+That day is kept in `results/live/2026-12-21.json` and listed under `original` in `report`.
+
+**Amended paper method, from 2026-12-22.** Settled before any order:
+- Same rule, signals, sizes, client IDs and criteria.
+- Orders are plain market orders (`time_in_force: day`), still sent by 09:27 ET. Alpaca holds an order sent
+  before the open and fills it once the market opens.
+- Fills are still measured against the official opening auction print: median ≤ 5 bp and none worse than 20 bp.
+- The 20-session window starts at the first run from 2026-12-22.
+- With real money at IBKR, the bot would use real market-on-open orders, which this paper test can't check.

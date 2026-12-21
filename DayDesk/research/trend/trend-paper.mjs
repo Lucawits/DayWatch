@@ -14,7 +14,11 @@ import {easternTime} from '../../quant/feed.mjs'
 
 // the journal is committed with the results, so a run on one machine can be reconciled on another
 const LIVE=new URL('results/live/',import.meta.url),STORE=new URL('journal/',LIVE)
-export const REQUIRED=['2026-12-31','2027-01-29'],CUTOFF_MIN=15,PREFIX='tr-'
+export const REQUIRED=['2026-12-31','2027-01-29'],PREFIX='tr-'
+// Alpaca paper does not fill market-on-close orders (2026-12-21: both expired unfilled; PAPER.md amendment), so on
+// paper the bot sends plain market orders from 8 to 2 minutes before the close. Days before AMENDED ran the original
+// method and are reported apart.
+export const WINDOW_MIN=[8,2],AMENDED='2026-12-22'
 const money=x=>Math.round(x*100)/100
 const ET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}),etDate=(t=Date.now())=>ET.format(new Date(t))
 const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400e3).toISOString().slice(0,10)
@@ -43,10 +47,12 @@ export function targets(S,{decision,signalDate}){
 // orders that move the current positions ({SYM: qty}) to the targets; a null signal leaves the asset alone
 export function orders(tg,positions,date){
   return tg.filter(t=>t.hold!=null).map(t=>({symbol:t.a,dq:t.qty-(positions[t.a]??0)})).filter(o=>o.dq)
-    .map(o=>({symbol:o.symbol,qty:String(Math.abs(o.dq)),side:o.dq>0?'buy':'sell',type:'market',time_in_force:'cls',client_order_id:`${PREFIX}${date}-${o.symbol}`}))
+    .map(o=>({symbol:o.symbol,qty:String(Math.abs(o.dq)),side:o.dq>0?'buy':'sell',type:'market',time_in_force:'day',client_order_id:`${PREFIX}${date}-${o.symbol}`}))
 }
-// minutes before the session's close after which no order is sent (Alpaca rejects cls orders after 15:50 ET)
-export const cutoffOf=(date,close)=>easternTime(date,close)-CUTOFF_MIN*60e3
+// the send window: from 8 to 2 minutes before the session's close, early closes included
+export const windowOf=(date,close)=>({from:easternTime(date,close)-WINDOW_MIN[0]*60e3,to:easternTime(date,close)-WINDOW_MIN[1]*60e3})
+// today's auction prices; the free data plan refuses the last 15 minutes of SIP data
+export const auctionsUrl=(symbols,date,now=Date.now())=>`https://data.alpaca.markets/v2/stocks/auctions?symbols=${symbols.join(',')}&start=${date}&end=${new Date(Math.min(easternTime(date,'20:00'),now-20*60e3)).toISOString()}&feed=sip`
 // paper P&L from all fills, marked at `closes` (SYM -> Map date->close), with dividends at 85% and IBKR fees
 export function pnl(fills,S,asOf,assets=ASSETS){
   let net=0;const held={}
@@ -101,19 +107,22 @@ export async function decide({api=paper(),yahoo=yahooDaily,sip=sipDaily,date=etD
     catch(e){cross={error:e.message}}}
   const pos=await api.positions();if(!pos.ok)throw Error('Alpaca positions '+pos.status)
   const positions=posMap(pos.data)
-  return {date,gov,targets:tg,cross,stored:!!stored,positions,orders:orders(tg,positions,date),cutoff:cutoffOf(date,cal.find(x=>x.date===date).close)}
+  return {date,gov,targets:tg,cross,stored:!!stored,positions,orders:orders(tg,positions,date),window:windowOf(date,cal.find(x=>x.date===date).close)}
 }
 
-export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Date.now(),date=etDate(now()),store=STORE}={}){
+// wait: started before the send window (Penny), sleep until it opens instead of skipping
+export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Date.now(),date=etDate(now()),store=STORE,wait=false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
   const J=journal(date,store)
   if(J.rows.some(r=>r.type==='submitted'))return J.add({type:'skip',reason:'orders already sent today'})
-  const d=await decide({api,yahoo,sip,date,store})
+  let d=await decide({api,yahoo,sip,date,store})
+  if(wait&&d.window&&now()<d.window.from){await sleep(d.window.from-now());d=await decide({api,yahoo,sip,date,store})}
   if(d.gov.action==='none')return J.add({type:'skip',reason:d.gov.reason})
   if(!d.stored){const all=readDecisions(store);all[d.gov.decision]={signalDate:d.gov.signalDate,firstUsed:date,targets:d.targets,cross:d.cross}
     fs.mkdirSync(store,{recursive:true});fs.writeFileSync(decisionsFile(store),JSON.stringify(all,null,1))}
   J.add({type:'decision',action:d.gov.action,decision:d.gov.decision,signalDate:d.gov.signalDate,next:d.gov.next,targets:d.targets,cross:d.cross,positions:d.positions})
   if(!d.orders.length)return J.add({type:'done',reason:'holdings already match the targets'})
-  if(now()>=d.cutoff)return J.add({type:'skip',reason:'after the market-on-close cutoff; start before 15:45 ET'})
+  if(now()<d.window.from)return J.add({type:'skip',reason:'before the send window (8 to 2 minutes before the close)'})
+  if(now()>=d.window.to)return J.add({type:'skip',reason:'after the send window (8 to 2 minutes before the close)'})
   const sent=[]
   for(const o of d.orders){const ex=await existing(api,o.client_order_id)
     if(ex){sent.push({...o,ok:true,status:ex.status,id:ex.id,existing:true});continue}
@@ -147,7 +156,7 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
   const sub=J.rows.find(r=>r.type==='submitted')?.orders??await recoverOrders(api,date,ASSETS,PREFIX)
   const replay=targets(S,{decision:dec.decision,signalDate:dec.signalDate})
   const signalsMatch=replay.every(t=>t.hold===dec.targets.find(x=>x.a===t.a).hold)
-  const au=await getImpl(`https://data.alpaca.markets/v2/stocks/auctions?symbols=${ASSETS.join(',')}&start=${date}&end=${date}&feed=sip`)
+  const au=await getImpl(auctionsUrl(ASSETS,date))
   const fills=[]
   for(const o of sub){const r=await api.orderByClientId(o.client_order_id),q=r.ok?+r.data.filled_qty:0
     const official=auctionPrices(au.auctions?.[o.symbol]?.[0]??{}).c,px=q?+r.data.filled_avg_price:null
@@ -165,25 +174,29 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
   return out
 }
 
-export function report({live=LIVE,today=etDate()}={}){
-  const days=fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[]
+export function report({live=LIVE,today=etDate(),from=AMENDED}={}){
+  const every=fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[]
+  const days=every.filter(d=>d.date>=from)
   const fills=days.flatMap(d=>d.fills).filter(f=>f.qty>0&&f.slipBp!=null),abs=fills.map(f=>Math.abs(f.slipBp)).sort((a,b)=>a-b)
   const ran=new Set(days.filter(d=>d.action==='rebalance'&&d.executed).map(d=>d.date))
   const due=REQUIRED.filter(d=>d<today||ran.has(d))
   const m={executions:days.length,fills:fills.length,medianSlipBp:abs.length?abs[abs.length>>1]:null,worstSlipBp:abs.at(-1)??null,
-    pnl:days.at(-1)?.pnl?.net??0,lastDate:days.at(-1)?.date??null,
+    pnl:every.at(-1)?.pnl?.net??0,lastDate:every.at(-1)?.date??null,
     unfilled:days.flatMap(d=>d.fills).filter(f=>f.qty<f.ordered).length}
   const go={noMissed:due.every(d=>ran.has(d)),signalsMatch:days.every(d=>d.signalsMatch),positionsMatch:days.every(d=>d.positionsMatch),
     fills:m.medianSlipBp!=null&&m.medianSlipBp<=5&&m.worstSlipBp<=20}
   const complete=days.length>0&&REQUIRED.every(d=>ran.has(d)||d<today)
-  return {...m,required:REQUIRED,decision:!complete?'IN PROGRESS':Object.values(go).every(Boolean)?'PASS (paper only)':'FAIL',criteria:go}
+  // the original method (market-on-close, before `from`): reported, never dropped
+  const original=every.filter(d=>d.date<from).map(d=>({date:d.date,action:d.action,positionsMatch:d.positionsMatch,signalsMatch:d.signalsMatch,
+    fills:d.fills.map(f=>`${f.side} ${f.symbol} ${f.qty}/${f.ordered} ${f.status}`)}))
+  return {...m,from,required:REQUIRED,decision:!complete?'IN PROGRESS':Object.values(go).every(Boolean)?'PASS (paper only)':'FAIL',criteria:go,original}
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const [cmd,arg]=process.argv.slice(2)
   const go=async()=>{
     if(cmd==='check')console.log(JSON.stringify(await decide(),null,1))
-    else if(cmd==='run')await run()
+    else if(cmd==='run')await run({wait:arg==='--wait'})
     else if(cmd==='reconcile')console.log(JSON.stringify(await reconcile(arg??etDate()),null,1))
     else if(cmd==='report')console.log(JSON.stringify(report(),null,1))
     else console.log('Use: check | run | reconcile [DATE] | report')

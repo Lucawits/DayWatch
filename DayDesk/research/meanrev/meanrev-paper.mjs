@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {ETFS,GRID,SLOT,seriesOf,rsi2,sma,signalAt} from './meanrev.mjs'
 import {auctionPrices} from '../overnight/overnight.mjs'
-import {pnl as markPnl,existing,recoverOrders} from '../trend/trend-paper.mjs'
+import {pnl as markPnl,existing,recoverOrders,auctionsUrl,AMENDED} from '../trend/trend-paper.mjs'
 import {paper} from '../paper/short-paper.mjs'
 import {get} from '../daily/fetch.mjs'
 import {easternTime} from '../../quant/feed.mjs'
@@ -21,7 +21,8 @@ const ET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}),etDate=(
 const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400e3).toISOString().slice(0,10)
 
 // ---- pure pieces (tested) ---------------------------------------------------------------------------
-// opg orders are rejected from 09:28 ET; a minute of margin
+// Alpaca paper does not fill auction orders reliably (PAPER.md amendment of 2026-12-21), so on paper the bot sends
+// day market orders before the open; Alpaca queues them and fills them once the market opens. Sent by 09:27 ET.
 export const cutoffOf=date=>easternTime(date,'09:27')
 // sessions before `date` only
 export const before=(s,date)=>{const n=s.d.findIndex(d=>d>=date),k=n<0?s.d.length:n;return {...s,d:s.d.slice(0,k),o:s.o.slice(0,k),c:s.c.slice(0,k)}}
@@ -34,7 +35,7 @@ export function plan(S,positions,date,since={}){
     if(held){for(let j=Math.max(0,s.d.indexOf(since[k]??s.d[i]));j<=i;j++)if(j>=0&&signalAt(s,r,j,CAND,true)==='sell'){sig='sell';break}}
     else sig=signalAt(s,r,i,CAND,false)
     rows.push({k,asOf:s.d[i],close:s.c[i],rsi:r[i]==null?null:+r[i].toFixed(2),sma200:sma(s.c,i,200)==null?null:+sma(s.c,i,200).toFixed(4),held,signal:sig})
-    if(sig)orders.push({symbol:k,qty:String(sig==='sell'?positions[k]:Math.floor(SLOT/s.c[i])),side:sig,type:'market',time_in_force:'opg',client_order_id:`${PREFIX}${date}-${k}`})}
+    if(sig)orders.push({symbol:k,qty:String(sig==='sell'?positions[k]:Math.floor(SLOT/s.c[i])),side:sig,type:'market',time_in_force:'day',client_order_id:`${PREFIX}${date}-${k}`})}
   return {rows,orders:orders.filter(o=>+o.qty>0)}
 }
 // first session of each current holding, from the journals' buy orders (no later sell)
@@ -85,12 +86,12 @@ export async function decide({api=paper(),yahoo=yahooDaily,sip=sipDaily,date=etD
 export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Date.now(),date=etDate(now()),store=STORE}={}){
   const J=journal(date,store)
   if(J.rows.some(r=>r.type==='submitted'))return J.add({type:'skip',reason:'orders already sent today'})
-  if(now()>=cutoffOf(date))return J.add({type:'skip',reason:'after 09:27 ET: opening-auction orders are no longer accepted'})
+  if(now()>=cutoffOf(date))return J.add({type:'skip',reason:'after 09:27 ET: the orders must be in before the open'})
   const d=await decide({api,yahoo,sip,date,store})
   if(!d.session)return J.add({type:'skip',reason:'not a session'})
   J.add({type:'plan',rows:d.rows,orders:d.orders,positions:d.positions,since:d.since,cross:d.cross})
   if(!d.orders.length)return J.add({type:'done',reason:'no signal at the last close'})
-  if(now()>=d.cutoff)return J.add({type:'skip',reason:'after 09:27 ET: opening-auction orders are no longer accepted'})
+  if(now()>=d.cutoff)return J.add({type:'skip',reason:'after 09:27 ET: the orders must be in before the open'})
   const sent=[]
   for(const o of d.orders){const ex=await existing(api,o.client_order_id)
     if(ex){sent.push({...o,ok:true,status:ex.status,id:ex.id,existing:true});continue}
@@ -109,7 +110,7 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
   const positionsBefore=pl?.positions??prev.at(-1)?.positionsAfter??{}
   const S={};for(const k of ETFS)S[k]=await yahoo(k)
   const model=plan(S,positionsBefore,date,pl?.since??holdingSince(journals(store,date)))
-  const au=await getImpl(`https://data.alpaca.markets/v2/stocks/auctions?symbols=${ETFS.join(',')}&start=${date}&end=${date}&feed=sip`)
+  const au=await getImpl(auctionsUrl(ETFS,date))
   const fills=[]
   for(const o of sub.filter(o=>o.ok)){const r=await api.orderByClientId(o.client_order_id),q=r.ok?+r.data.filled_qty:0
     const official=auctionPrices(au.auctions?.[o.symbol]?.[0]??{}).o,px=q?+r.data.filled_avg_price:null
@@ -129,8 +130,11 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
   return out
 }
 
-export function report({live=LIVE}={}){
-  const all=fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[]
+export function report({live=LIVE,from=AMENDED}={}){
+  const every=fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[]
+  const all=every.filter(d=>d.date>=from)
+  // the original method (opening-auction orders, before `from`): reported, never dropped
+  const original=every.filter(d=>d.date<from).map(d=>({date:d.date,ran:d.ran,model:d.model,missed:d.missed,positionsMatch:d.positionsMatch}))
   // the window: 20 sessions from the first run, extended until at least 2 fills, at most 60 sessions
   const first=all.findIndex(d=>d.ran),days=[];let complete=false
   if(first>=0)for(const d of all.slice(first)){days.push(d);const n=days.flatMap(x=>x.fills).filter(f=>f.qty>0).length
@@ -140,7 +144,7 @@ export function report({live=LIVE}={}){
     fills:fills.length,medianSlipBp:abs.length?abs[abs.length>>1]:null,worstSlipBp:abs.at(-1)??null,pnl:days.at(-1)?.pnl?.net??0}
   const go={noMissed:m.missed.length===0,signalsMatch:days.every(d=>d.signalsMatch),positionsMatch:days.every(d=>d.positionsMatch),
     fills:m.fills===0?null:m.medianSlipBp<=5&&m.worstSlipBp<=20}
-  return {...m,decision:!complete?'IN PROGRESS':Object.values(go).every(x=>x===true)?'PASS (paper only)':'FAIL',criteria:go}
+  return {...m,from,decision:!complete?'IN PROGRESS':Object.values(go).every(x=>x===true)?'PASS (paper only)':'FAIL',criteria:go,original}
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){

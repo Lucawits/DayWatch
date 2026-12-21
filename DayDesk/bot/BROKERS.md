@@ -23,6 +23,11 @@ opening auction on the mornings after a signal, about six a month. IBKR's order 
 (market-on-open) orders. Confirm that with IBKR Canada before live use; it was not checked from here. By hand at
 another broker, a market order placed at the open is close to that price but is not the auction.
 
+On Alpaca paper, auction orders don't fill reliably: the first market-on-close orders, on 2026-12-21, expired
+unfilled. So the paper tests use plain market orders. Trend orders go 8 to 2 minutes before the close. Swing orders
+are day orders sent before the open. Both are measured against the official auction price. With real money, the
+bots would use real auction orders at IBKR, which this paper test can't check.
+
 Each needs Canadian dollars converted to US dollars. The conversion fee differs a lot between brokers, so check it
 before choosing one. The test's costs assume IBKR's commission.
 

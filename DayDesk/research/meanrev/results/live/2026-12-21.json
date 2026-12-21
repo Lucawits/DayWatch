@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-21",
+ "ran": false,
+ "recovered": false,
+ "signalsMatch": true,
+ "model": [],
+ "missed": [],
+ "fills": [],
+ "positionsBefore": {},
+ "positionsAfter": {},
+ "positionsMatch": true,
+ "rows": [
+  {
+   "k": "XLB",
+   "asOf": "2026-12-18",
+   "close": 48.959999084472656,
+   "rsi": 76.42,
+   "sma200": 51.027,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLE",
+   "asOf": "2026-12-18",
+   "close": 60.04999923706055,
+   "rsi": 87.54,
+   "sma200": 60.2971,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLF",
+   "asOf": "2026-12-18",
+   "close": 54.90999984741211,
+   "rsi": 87.51,
+   "sma200": 54.3457,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLI",
+   "asOf": "2026-12-18",
+   "close": 165.97999572753906,
+   "rsi": 88.64,
+   "sma200": 172.3873,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLK",
+   "asOf": "2026-12-18",
+   "close": 168.27000427246094,
+   "rsi": 94.99,
+   "sma200": 173.1446,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLP",
+   "asOf": "2026-12-18",
+   "close": 89.13999938964844,
+   "rsi": 83.41,
+   "sma200": 85.2496,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLU",
+   "asOf": "2026-12-18",
+   "close": 42.970001220703125,
+   "rsi": 89.14,
+   "sma200": 44.0693,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLV",
+   "asOf": "2026-12-18",
+   "close": 178.0399932861328,
+   "rsi": 70.12,
+   "sma200": 163.1786,
+   "held": false,
+   "signal": null
+  },
+  {
+   "k": "XLY",
+   "asOf": "2026-12-18",
+   "close": 117.66999816894531,
+   "rsi": 90.55,
+   "sma200": 115.4254,
+   "held": false,
+   "signal": null
+  }
+ ],
+ "pnl": {
+  "net": 0,
+  "held": {}
+ }
+}

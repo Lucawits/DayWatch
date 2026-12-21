@@ -19,7 +19,7 @@ test('plan: an entry from the last close only, sized at $11,111 / that close, ma
   const S=book(),date=S.XLK.d[221]
   assert.equal(before(S.XLK,date).d.at(-1),S.XLK.d[220],'sessions before today only')
   const p=plan(S,{},date)
-  assert.deepEqual(p.orders,[{symbol:'XLK',qty:String(Math.floor(SLOT/S.XLK.c[220])),side:'buy',type:'market',time_in_force:'opg',client_order_id:`mr-${date}-XLK`}])
+  assert.deepEqual(p.orders,[{symbol:'XLK',qty:String(Math.floor(SLOT/S.XLK.c[220])),side:'buy',type:'market',time_in_force:'day',client_order_id:`mr-${date}-XLK`}])
   assert.equal(p.rows.find(r=>r.k==='XLB').signal,null,'a rising ETF has RSI(2) of 100: no entry')
   const r=rsi2(S.XLK.c),m=r.findIndex((x,i)=>i>221&&x>=10)
   assert.equal(plan(S,{},S.XLK.d[m+1]).orders.length,0,'only the last close counts: RSI(2) back above 10, no entry')
@@ -42,7 +42,7 @@ function fakeApi(positions=[]){const sent=[]
 test('run: sends before 09:27 ET once a day; nothing late or on a holiday',async()=>{
   const S=book(),date=S.XLK.d[221],yahoo=async k=>S[k],sip=async()=>({}),store=tmp(),{api,sent}=fakeApi()
   await run({api,yahoo,sip,now:()=>Date.parse(date+'T13:00:00Z'),date,store})
-  assert.deepEqual(sent.map(o=>[o.symbol,o.side,o.time_in_force]),[['XLK','buy','opg']])
+  assert.deepEqual(sent.map(o=>[o.symbol,o.side,o.time_in_force]),[['XLK','buy','day']])
   await run({api,yahoo,sip,now:()=>Date.parse(date+'T13:05:00Z'),date,store});assert.equal(sent.length,1,'a second start the same day sends nothing')
   const late=fakeApi();await run({api:late.api,yahoo,sip,now:()=>Date.parse(date+'T14:28:00Z'),date,store:tmp()});assert.equal(late.sent.length,0)
   const hol=fakeApi();await run({api:hol.api,yahoo,sip,now:()=>Date.parse('2026-12-26T13:00:00Z'),date:'2026-12-26',store:tmp()});assert.equal(hol.sent.length,0)
@@ -54,6 +54,8 @@ test('report: 20 sessions from the first run, extended until 2 fills; all four c
   assert.equal(report({live}).decision,'IN PROGRESS','one fill so far: the window extends')
   w(SESSIONS,{model:[{}],fills:[{qty:5,slipBp:-4}]})
   const r=report({live});assert.equal(r.decision,'PASS (paper only)');assert.equal(r.sessions,SESSIONS+1);assert.equal(r.worstSlipBp,4)
+  fs.writeFileSync(new URL('2026-12-21.json',live),JSON.stringify({date:'2026-12-21',ran:false,signalsMatch:true,positionsMatch:true,model:[],missed:[],fills:[],pnl:{net:0}}))
+  const r2=report({live});assert.equal(r2.sessions,SESSIONS+1,'the original-method day is reported apart');assert.deepEqual(r2.original.map(d=>d.date),['2026-12-21'])
   w(3,{missed:['XLK buy']});assert.equal(report({live}).decision,'FAIL')
 })
 test('another machine: an order already at Alpaca is not sent again; reconcile recovers it without the journal',async()=>{
