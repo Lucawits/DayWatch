@@ -31,8 +31,8 @@ export function earlySignal(closes,me,k,prevClose){if(k<9||!prevClose)return nul
 // stress: every fill worse by that fraction. rule 'hold': every asset held at 20% (comparison).
 // delay (post hoc diagnostic, default 0 as tested): 1 = trade at the next session's close; -1 = signal from the
 // close one session before month end (in place of the month-end close), traded at the month-end close.
-export function simulate(S,{stress=0,from=FROM,to=TO,rule='trend',delay=0}={}){
-  const days=[...S[ASSETS[0]].close.keys()].sort(),ends=monthEnds(days),start=ends.filter(d=>d<from).at(-1)
+export function simulate(S,{stress=0,from=FROM,to=TO,rule='trend',delay=0,assets=ASSETS,slot=SLOT}={}){
+  const ASSETS=assets,SLOT=slot,days=[...S[ASSETS[0]].close.keys()].sort(),ends=monthEnds(days),start=ends.filter(d=>d<from).at(-1)
   const meOf=Object.fromEntries(ASSETS.map(a=>[a,monthEnds(days.filter(d=>S[a].close.has(d)))]))
   const at=new Map(days.map((d,i)=>[d,i])),execOf=new Map(ends.map(e=>[days[at.get(e)+delay],e]).filter(([x])=>x))
   const sig=(a,e,k)=>delay>=0?signal(S[a].close,meOf[a],k):earlySignal(S[a].close,meOf[a],k,S[a].close.get(days[at.get(e)-1]))

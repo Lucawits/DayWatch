@@ -39,12 +39,12 @@ export function signalAt(s,r,i,cand,held){
   if(held)return (cand.exit==='sma5'?s.c[i]>sma(s.c,i,5):r[i]>70)?'sell':null
   const m=sma(s.c,i,200);return m!=null&&r[i]!=null&&s.c[i]>m&&r[i]<cand.theta?'buy':null}
 // One ETF under candidate `cand`, fills `slip` worse than the official open. Returns daily nets and trades.
-export function simulate(s,cand,{from,to,slip}){
+export function simulate(s,cand,{from,to,slip,slot=SLOT}){
   const r=rsi2(s.c),days=new Map(),trades=[];let qty=0,pend=null,entry=null
   for(let i=0;i<s.d.length;i++){const d=s.d[i];if(d>to)break
     let net=0
     if(qty&&s.div.has(d))net+=qty*s.div.get(d)*WITHHOLD            // held at the prior close
-    if(pend==='buy'){const px=s.o[i]*(1+slip),q=Math.floor(SLOT/s.o[i]),f=fees('buy',q,px,ts(d,'14'))
+    if(pend==='buy'){const px=s.o[i]*(1+slip),q=Math.floor(slot/s.o[i]),f=fees('buy',q,px,ts(d,'14'))
       qty=q;net+=q*(s.c[i]-px)-f;entry={d,px,fee:f,div:0};pend=null}
     else if(pend==='sell'){const px=s.o[i]*(1-slip),f=fees('sell',qty,px,ts(d,'14')),dv=s.div.has(d)?qty*s.div.get(d)*WITHHOLD:0
       net+=qty*(px-s.c[i-1])-f
@@ -59,10 +59,10 @@ export function simulate(s,cand,{from,to,slip}){
   return {days,trades}
 }
 // Buy at the first open of the period and hold, for comparison
-export function hold(s,{from,to}){const days=new Map();let qty=0
+export function hold(s,{from,to,slot=SLOT}){const days=new Map();let qty=0
   for(let i=0;i<s.d.length;i++){const d=s.d[i];if(d<from)continue;if(d>to)break
     let net=0
-    if(!qty){qty=Math.floor(SLOT/s.o[i]);net+=qty*(s.c[i]-s.o[i])-fees('buy',qty,s.o[i],ts(d,'14'))}
+    if(!qty){qty=Math.floor(slot/s.o[i]);net+=qty*(s.c[i]-s.o[i])-fees('buy',qty,s.o[i],ts(d,'14'))}
     else{if(s.div.has(d))net+=qty*s.div.get(d)*WITHHOLD;if(!s.splits.has(d))net+=qty*(s.c[i]-s.c[i-1])}
     days.set(d,net)}
   return days}
