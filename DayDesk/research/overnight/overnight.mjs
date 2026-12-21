@@ -84,7 +84,7 @@ export function summary(tr,{boot=0}={}){
   const s={n,net:money(m*n),years,dd:+dd.toFixed(4),sharpe:+(m/sd*Math.sqrt(252)).toFixed(3),positiveNights:+(v.filter(x=>x>0).length/n).toFixed(3),positiveWeeks:share(wk),positiveMonths:share(mo)}
   if(boot){let a=12345;const rand=()=>(a=Math.imul(a,1103515245)+12345>>>0)/4294967296,sums=[]
     for(let i=0;i<boot;i++){let x=0;for(let j=0;j<n;j++)x+=v[Math.floor(rand()*n)];sums.push(x)}
-    sums.sort((x,y)=>x-y);s.ci95=[money(sums[Math.floor(boot*.025)]),money(sums[Math.floor(boot*.975)])]}
+    sums.sort((x,y)=>x-y);s.ci95=[money(sums[Math.floor(boot*.025)]),money(sums[Math.floor(boot*.975)])];s.ci99=[money(sums[Math.floor(boot*.005)]),money(sums[Math.floor(boot*.995)])]}
   return s
 }
 export function verdict(base,stress){
