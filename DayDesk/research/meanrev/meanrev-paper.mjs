@@ -101,6 +101,8 @@ export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Dat
 
 // ---- reconcile after the close: one file per session, with or without a run ----------------------------
 export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE}={}){
+  const cal=await api.calendar(date,date);if(!cal.ok)throw Error('Alpaca calendar '+cal.status)
+  if(!cal.data.some(x=>x.date===date))return {date,session:false}
   const J=journal(date,store),pl=J.rows.findLast(r=>r.type==='plan')
   const sub=J.rows.find(r=>r.type==='submitted')?.orders??(pl&&!pl.orders.length?[]:await recoverOrders(api,date,ETFS,PREFIX))
   const prev=fs.existsSync(live)?fs.readdirSync(live).filter(f=>/^\d{4}-\d\d-\d\d\.json$/.test(f)&&f.slice(0,10)<date).sort().map(f=>JSON.parse(fs.readFileSync(new URL(f,live),'utf8'))):[]

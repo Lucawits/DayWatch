@@ -69,4 +69,6 @@ test('another machine: an order already at Alpaca is not sent again; reconcile r
   const out=await reconcile(date,{api,yahoo,getImpl:async()=>({}),store:tmp(),live:tmp()})
   assert.equal(out.ran,true);assert.equal(out.recovered,true);assert.deepEqual(out.missed,[])
   assert.deepEqual(out.fills.map(f=>[f.symbol,f.side,f.qty]),[['XLK','buy',+o.qty]])
+  const hol=await reconcile('2026-12-26',{api,yahoo,getImpl:async()=>({}),store:tmp(),live:tmp()})
+  assert.equal(hol.session,false,'no file on a market holiday')
 })
