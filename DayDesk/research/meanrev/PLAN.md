@@ -136,3 +136,18 @@ From `results-test.json`, which was run once. 2009-01-02 to 2026-12-18, on a $10
 
 **Next step (owner's decision):** a paper version would send market-on-open orders after each close's signal. It
 needs the owner's approval. Real money stays locked.
+
+## Diagnostic after the test: both passing rules as one book (descriptive, on used data)
+
+The paper account runs this rule alongside the round 9 trend rule. Adding their committed yearly results over
+2009–2026 (results-test.json and ../trend/results.json, each on $100k, at base costs, not compounded):
+
+- Combined: +$142,264. Positive in 15 of 18 years.
+- Losing years: 2015 (−$366), 2018 (−$4,200) and 2022 (−$3,573).
+- Best year: 2021 (+$27,528).
+
+Neither rule made money every year. Their losing years mostly differ, so the combined book's losses are small, but
+it still lost in 3 of 18 years. Run together at full size, the book can need up to about $200k of positions on
+$100k of equity, which takes 2x margin. Without margin, halve both slots and halve the dollar figures. This was
+computed after both tests, on data they had already used. It chooses nothing and is not evidence that the
+combination will hold.
