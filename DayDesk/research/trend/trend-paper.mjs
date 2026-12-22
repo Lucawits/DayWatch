@@ -144,7 +144,9 @@ export async function recoverOrders(api,date,symbols,prefix){const out=[]
   return out}
 
 // ---- reconcile after the close -------------------------------------------------------------------------
-export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE}={}){
+export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE,today=etDate()}={}){
+  // positions are read live, so a past day that was already reconciled is never redone
+  if(date<today&&fs.existsSync(new URL(date+'.json',live)))throw Error(date+' is already reconciled; positions are live, so it is not redone')
   const J=journal(date,store)
   const S={};for(const a of ASSETS)S[a]=await yahoo(a)
   let dec=J.rows.findLast(r=>r.type==='decision')
@@ -159,7 +161,7 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
   const au=await getImpl(auctionsUrl(ASSETS,date))
   const fills=[]
   for(const o of sub){const r=await api.orderByClientId(o.client_order_id),q=r.ok?+r.data.filled_qty:0
-    const official=auctionPrices(au.auctions?.[o.symbol]?.[0]??{}).c,px=q?+r.data.filled_avg_price:null
+    const official=auctionPrices(au.auctions?.[o.symbol]?.find(a=>a.d===date)??{}).c,px=q?+r.data.filled_avg_price:null
     fills.push({symbol:o.symbol,side:o.side,ordered:+o.qty,qty:q,price:px,status:r.data?.status??r.status,official,
       slipBp:px&&official?+((o.side==='buy'?1:-1)*(px-official)/official*1e4).toFixed(2):null})}
   const pos=posMap((await api.positions()).data)

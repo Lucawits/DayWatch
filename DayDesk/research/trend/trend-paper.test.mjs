@@ -96,9 +96,11 @@ test('another machine: an order already at Alpaca is not sent again; reconcile r
   // the close: filled; reconcile on a third machine with an empty journal
   const q=String(Math.floor(20000/111));Object.assign(orders['tr-2026-12-21-VNQ'],{status:'filled',filled_qty:q,filled_avg_price:'111.02'})
   api.positions=async()=>({ok:true,data:[{symbol:'VNQ',qty:q}]})
-  const live=tmp(),out=await reconcile('2026-12-21',{api,yahoo,getImpl:async()=>({auctions:{VNQ:[{c:[{p:111,x:'P',c:['M']}]}]}}),store:tmp(),live})
+  const live=tmp(),out=await reconcile('2026-12-21',{api,yahoo,getImpl:async()=>({auctions:{VNQ:[{d:'2026-12-18',c:[{c:'6',p:99,s:10}]},{d:'2026-12-21',c:[{c:'6',p:111,s:10}]}]}}),store:tmp(),live})
   assert.equal(out.recovered,true);assert.equal(out.executed,true);assert.equal(out.positionsMatch,true)
   assert.deepEqual(out.fills.map(f=>[f.symbol,f.side,f.qty]),[['VNQ','buy',+q]])
+  assert.equal(out.fills[0].official,111,'the record for the day, not an earlier evening print');assert.equal(out.fills[0].slipBp,1.8)
+  await assert.rejects(reconcile('2026-12-21',{api,yahoo,getImpl:async()=>({}),store:tmp(),live,today:'2026-12-22'}),/already reconciled/,'a past day is not redone')
   const none=await reconcile('2026-12-26',{api,yahoo,getImpl:async()=>({}),store:tmp(),live})
   assert.equal(none.action,'none','no session, no file');assert.ok(!fs.existsSync(new URL('2026-12-26.json',live)))
 })

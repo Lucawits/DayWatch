@@ -101,7 +101,9 @@ export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Dat
 }
 
 // ---- reconcile after the close: one file per session, with or without a run ----------------------------
-export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE}={}){
+export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE,today=etDate()}={}){
+  // positions are read live, so a past day that was already reconciled is never redone
+  if(date<today&&fs.existsSync(new URL(date+'.json',live)))throw Error(date+' is already reconciled; positions are live, so it is not redone')
   const cal=await api.calendar(date,date);if(!cal.ok)throw Error('Alpaca calendar '+cal.status)
   if(!cal.data.some(x=>x.date===date))return {date,session:false}
   const J=journal(date,store),pl=J.rows.findLast(r=>r.type==='plan')
@@ -113,7 +115,7 @@ export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,s
   const au=await getImpl(auctionsUrl(ETFS,date))
   const fills=[]
   for(const o of sub.filter(o=>o.ok)){const r=await api.orderByClientId(o.client_order_id),q=r.ok?+r.data.filled_qty:0
-    const official=auctionPrices(au.auctions?.[o.symbol]?.[0]??{}).o,px=q?+r.data.filled_avg_price:null
+    const official=auctionPrices(au.auctions?.[o.symbol]?.find(a=>a.d===date)??{}).o,px=q?+r.data.filled_avg_price:null
     fills.push({symbol:o.symbol,side:o.side,ordered:+o.qty,qty:q,price:px,status:r.data?.status??r.status,official,
       slipBp:px&&official?+((o.side==='buy'?1:-1)*(px-official)/official*1e4).toFixed(2):null})}
   const positionsAfter=posMap((await api.positions()).data)
