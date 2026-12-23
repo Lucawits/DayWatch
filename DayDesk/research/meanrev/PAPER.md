@@ -85,3 +85,11 @@ That day is kept in `results/live/2026-12-21.json` and listed under `original` i
 - Fills are still measured against the official opening auction print: median ≤ 5 bp and none worse than 20 bp.
 - The 20-session window starts at the first run from 2026-12-22.
 - With real money at IBKR, the bot would use real market-on-open orders, which this paper test can't check.
+
+## Data note, 2026-12-23 (the rule and the criteria are unchanged)
+
+At 08:14 ET on 2026-12-23, Yahoo still showed 2026-12-22 with a null close, so the 08:13 swing run planned from
+the 2026-12-21 close. Planning from the real 2026-12-22 closes gives the same result: no signal. When Yahoo lacks
+the close a signal needs, both bots now take that session's official closing auction price from Alpaca and journal
+it as `filledFromAuction`. If that price isn't available either, they send nothing and journal a skip. As before,
+the evening reconcile replays the signals on Yahoo's final closes.

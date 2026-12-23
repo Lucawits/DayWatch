@@ -74,3 +74,16 @@ test('another machine: an order already at Alpaca is not sent again; reconcile r
   const hol=await reconcile('2026-12-26',{api,yahoo,getImpl:async()=>({}),store:tmp(),live:tmp()})
   assert.equal(hol.session,false,'no file on a market holiday')
 })
+test('a last close Yahoo has not published yet comes from the official auction; without it nothing is sent',async()=>{
+  const S=book(),date=S.XLK.d[221],prev=S.XLK.d[220]
+  const cut=Object.fromEntries(ETFS.map(k=>[k,{...S[k],d:S[k].d.slice(0,220),o:S[k].o.slice(0,220),c:S[k].c.slice(0,220)}]))
+  const cal=async(a,b)=>({ok:true,data:a===b?[{date:a}]:[{date:S.XLK.d[219]},{date:prev}]})
+  const au={auctions:Object.fromEntries(ETFS.map(k=>[k,[{d:prev,c:[{c:'6',p:S[k].c[220],s:10}]}]]))}
+  const one=fakeApi(),st=tmp();one.api.calendar=cal
+  await run({api:one.api,yahoo:async k=>cut[k],sip:async()=>({}),getImpl:async()=>au,now:()=>Date.parse(date+'T13:00:00Z'),date,store:st})
+  assert.deepEqual(one.sent.map(o=>[o.symbol,o.side]),[['XLK','buy']],'the entry from the filled close')
+  assert.match(fs.readFileSync(new URL(date+'.ndjson',st),'utf8'),/filledFromAuction/)
+  const two=fakeApi(),s2=tmp();two.api.calendar=cal
+  await run({api:two.api,yahoo:async k=>cut[k],sip:async()=>({}),getImpl:async()=>({auctions:{}}),now:()=>Date.parse(date+'T13:00:00Z'),date,store:s2})
+  assert.equal(two.sent.length,0);assert.match(fs.readFileSync(new URL(date+'.ndjson',s2),'utf8'),/no close for .* yet/)
+})

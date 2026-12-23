@@ -97,29 +97,36 @@ const decisionsFile=store=>new URL('decisions.json',store)
 const readDecisions=store=>fs.existsSync(decisionsFile(store))?JSON.parse(fs.readFileSync(decisionsFile(store),'utf8')):{}
 
 // The decision that governs today, with its targets (stored ones first) and the orders it needs.
-export async function decide({api=paper(),yahoo=yahooDaily,sip=sipDaily,date=etDate(),store=STORE}={}){
+export async function decide({api=paper(),yahoo=yahooDaily,sip=sipDaily,getImpl=get,date=etDate(),store=STORE}={}){
   const cal=await sessionsAround(api,date),gov=governing(date,cal.map(x=>x.date))
   if(gov.action==='none')return {date,gov}
   const stored=readDecisions(store)[gov.decision]
-  let tg=stored?.targets,cross=stored?.cross
-  if(!tg){const S={};for(const a of ASSETS)S[a]=await yahoo(a);tg=targets(S,gov)
+  let tg=stored?.targets,cross=stored?.cross,filled,missing=[]
+  if(!tg){const S={};for(const a of ASSETS)S[a]=await yahoo(a)
+    // the signal needs the close of signalDate; a close Yahoo lacks comes from the official auction, or nothing is sent
+    const gap=ASSETS.filter(a=>!(S[a].close.get(gov.signalDate)>0))
+    if(gap.length){const oc=await officialCloses(gap,gov.signalDate,getImpl);filled=Object.keys(oc)
+      for(const a of filled)S[a].close.set(gov.signalDate,oc[a]);missing=gap.filter(a=>!oc[a])}
+    if(missing.length)return {date,gov,missing,filled}
+    tg=targets(S,gov)
     try{const x=targets(await sip(date),gov);cross=ASSETS.filter((a,i)=>x[i].hold!==tg[i].hold).map(a=>({a,sip:x.find(t=>t.a===a).hold,yahoo:tg.find(t=>t.a===a).hold}))}
     catch(e){cross={error:e.message}}}
   const pos=await api.positions();if(!pos.ok)throw Error('Alpaca positions '+pos.status)
   const positions=posMap(pos.data)
-  return {date,gov,targets:tg,cross,stored:!!stored,positions,orders:orders(tg,positions,date),window:windowOf(date,cal.find(x=>x.date===date).close)}
+  return {date,gov,targets:tg,cross,filled,stored:!!stored,positions,orders:orders(tg,positions,date),window:windowOf(date,cal.find(x=>x.date===date).close)}
 }
 
 // wait: started before the send window (Penny), sleep until it opens instead of skipping
-export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Date.now(),date=etDate(now()),store=STORE,wait=false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,getImpl=get,now=()=>Date.now(),date=etDate(now()),store=STORE,wait=false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
   const J=journal(date,store)
   if(J.rows.some(r=>r.type==='submitted'))return J.add({type:'skip',reason:'orders already sent today'})
-  let d=await decide({api,yahoo,sip,date,store})
-  if(wait&&d.window&&now()<d.window.from){await sleep(d.window.from-now());d=await decide({api,yahoo,sip,date,store})}
+  let d=await decide({api,yahoo,sip,getImpl,date,store})
+  if(wait&&d.window&&now()<d.window.from){await sleep(d.window.from-now());d=await decide({api,yahoo,sip,getImpl,date,store})}
   if(d.gov.action==='none')return J.add({type:'skip',reason:d.gov.reason})
+  if(d.missing?.length)return J.add({type:'skip',reason:`no close for ${d.gov.signalDate} yet (${d.missing.join(', ')}); nothing sent`})
   if(!d.stored){const all=readDecisions(store);all[d.gov.decision]={signalDate:d.gov.signalDate,firstUsed:date,targets:d.targets,cross:d.cross}
     fs.mkdirSync(store,{recursive:true});fs.writeFileSync(decisionsFile(store),JSON.stringify(all,null,1))}
-  J.add({type:'decision',action:d.gov.action,decision:d.gov.decision,signalDate:d.gov.signalDate,next:d.gov.next,targets:d.targets,cross:d.cross,positions:d.positions})
+  J.add({type:'decision',action:d.gov.action,decision:d.gov.decision,signalDate:d.gov.signalDate,next:d.gov.next,targets:d.targets,cross:d.cross,positions:d.positions,...(d.filled?.length?{filledFromAuction:d.filled}:{})})
   if(!d.orders.length)return J.add({type:'done',reason:'holdings already match the targets'})
   if(now()<d.window.from)return J.add({type:'skip',reason:'before the send window (8 to 2 minutes before the close)'})
   if(now()>=d.window.to)return J.add({type:'skip',reason:'after the send window (8 to 2 minutes before the close)'})
@@ -142,6 +149,13 @@ export async function recoverOrders(api,date,symbols,prefix){const out=[]
   for(const k of symbols){const cid=`${prefix}${date}-${k}`,r=await api.orderByClientId(cid)
     if(r.ok&&r.data?.client_order_id===cid)out.push({symbol:k,qty:String(r.data.qty),side:r.data.side,client_order_id:cid,ok:true,id:r.data.id,recovered:true})}
   return out}
+
+// Official closing prices for `date` from Alpaca's auctions. They fill a close Yahoo has not published yet: on
+// 2026-12-23 at 08:14 ET Yahoo still showed 2026-12-22 with a null close.
+export async function officialCloses(symbols,date,getImpl=get){
+  let au;try{au=await getImpl(auctionsUrl(symbols,date))}catch{return {}}
+  return Object.fromEntries(symbols.map(k=>[k,auctionPrices(au.auctions?.[k]?.find(a=>a.d===date)??{}).c]).filter(([,c])=>c>0))
+}
 
 // ---- reconcile after the close -------------------------------------------------------------------------
 export async function reconcile(date,{api=paper(),yahoo=yahooDaily,getImpl=get,store=STORE,live=LIVE,today=etDate()}={}){

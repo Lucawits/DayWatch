@@ -109,3 +109,15 @@ test('run --wait: started early, it sleeps until the window opens, then sends',a
   await run({api,yahoo,sip:async()=>({}),now:()=>t,date:'2026-12-21',store:tmp(),wait:true,sleep:async ms=>{slept=ms;t+=ms}})
   assert.equal(slept,Date.parse('2026-12-21T20:52:00Z')-Date.parse('2026-12-21T17:00:00Z'));assert.equal(sent.length,1)
 })
+test('a signal close Yahoo lacks comes from the official auction; without it nothing is sent',async()=>{
+  const noPrev=a=>{const s=a==='VNQ'?series(111):series(90);s.close.delete('2026-11-27');return s}
+  const au={auctions:{VNQ:[{d:'2026-11-27',c:[{c:'6',p:111,s:10}]}],VTI:[{d:'2026-11-27',c:[{c:'6',p:90,s:10}]}],EFA:[{d:'2026-11-27',c:[{c:'6',p:90,s:10}]}],
+    IEF:[{d:'2026-11-27',c:[{c:'6',p:90,s:10}]}],GSG:[{d:'2026-11-27',c:[{c:'6',p:90,s:10}]}]}}
+  const {api,sent}=fakeApi(),store=tmp()
+  await run({api,yahoo:async a=>noPrev(a),sip:async()=>({}),getImpl:async()=>au,now:()=>Date.parse('2026-12-21T20:53:00Z'),date:'2026-12-21',store})
+  assert.deepEqual(sent.map(o=>[o.symbol,o.qty]),[['VNQ',String(Math.floor(20000/111))]])
+  assert.match(fs.readFileSync(new URL('2026-12-21.ndjson',store),'utf8'),/filledFromAuction/)
+  const none=fakeApi(),s2=tmp()
+  await run({api:none.api,yahoo:async a=>noPrev(a),sip:async()=>({}),getImpl:async()=>({auctions:{}}),now:()=>Date.parse('2026-12-21T20:53:00Z'),date:'2026-12-21',store:s2})
+  assert.equal(none.sent.length,0);assert.match(fs.readFileSync(new URL('2026-12-21.ndjson',s2),'utf8'),/no close for 2026-11-27 yet/)
+})

@@ -100,3 +100,11 @@ So the original paper method can't test this rule on this venue.
 
 **A fix in reconcile.** The auction query used `end=DATE`, which the free data plan refuses within 15 minutes of
 now ("subscription does not permit querying recent SIP data"). It now ends 20 minutes before the current time.
+
+## Data note, 2026-12-23 (the rule and the criteria are unchanged)
+
+At 08:14 ET on 2026-12-23, Yahoo still showed 2026-12-22 with a null close, so the 08:13 swing run planned from
+the 2026-12-21 close. Planning from the real 2026-12-22 closes gives the same result: no signal. When Yahoo lacks
+the close a signal needs, both bots now take that session's official closing auction price from Alpaca and journal
+it as `filledFromAuction`. If that price isn't available either, they send nothing and journal a skip. As before,
+the evening reconcile replays the signals on Yahoo's final closes.

@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {ETFS,GRID,SLOT,seriesOf,rsi2,sma,signalAt} from './meanrev.mjs'
 import {auctionPrices} from '../overnight/overnight.mjs'
-import {pnl as markPnl,existing,recoverOrders,auctionsUrl,AMENDED} from '../trend/trend-paper.mjs'
+import {pnl as markPnl,existing,recoverOrders,auctionsUrl,officialCloses,AMENDED} from '../trend/trend-paper.mjs'
 import {paper} from '../paper/short-paper.mjs'
 import {get} from '../daily/fetch.mjs'
 import {easternTime} from '../../quant/feed.mjs'
@@ -71,25 +71,34 @@ export function status(date=etDate(),store=STORE){const js=journals(store,addDay
   return {since:holdingSince(js),checked:today.some(r=>r.type==='plan'),skip:today.findLast(r=>r.type==='skip')?.reason??null,
     sent:today.find(r=>r.type==='submitted')?.orders?.map(o=>({symbol:o.symbol,side:o.side,qty:+o.qty,ok:o.ok}))??[]}}
 
-export async function decide({api=paper(),yahoo=yahooDaily,sip=sipDaily,date=etDate(),store=STORE}={}){
+export async function decide({api=paper(),yahoo=yahooDaily,sip=sipDaily,getImpl=get,date=etDate(),store=STORE}={}){
   const cal=await api.calendar(date,date);if(!cal.ok)throw Error('Alpaca calendar '+cal.status)
   if(!cal.data.some(x=>x.date===date))return {date,session:false}
   const S={};for(const k of ETFS)S[k]=await yahoo(k)
+  // signals need the last session's close; one Yahoo has not published yet comes from the official auction, or nothing is sent
+  const pc=await api.calendar(addDays(date,-10),addDays(date,-1)),prev=pc.ok?pc.data.map(x=>x.date).filter(d=>d<date).at(-1):null
+  let filled=[],missing=[]
+  if(prev){const gap=ETFS.filter(k=>!S[k].d.includes(prev)&&S[k].d.at(-1)<prev)
+    if(gap.length){const oc=await officialCloses(gap,prev,getImpl);filled=Object.keys(oc)
+      for(const k of filled)S[k]={...S[k],d:[...S[k].d,prev],o:[...S[k].o,null],c:[...S[k].c,oc[k]]}
+      missing=gap.filter(k=>!oc[k])}}
+  if(missing.length)return {date,session:true,prev,missing,filled}
   const pos=await api.positions();if(!pos.ok)throw Error('Alpaca positions '+pos.status)
   const positions=posMap(pos.data),since=holdingSince(journals(store,date)),p=plan(S,positions,date,since)
   let cross
   try{const x=plan(await sip(date),positions,date,since);cross=ETFS.filter(k=>x.rows.find(r=>r.k===k)?.signal!==p.rows.find(r=>r.k===k).signal).map(k=>({k,sip:x.rows.find(r=>r.k===k)?.signal??null,yahoo:p.rows.find(r=>r.k===k).signal}))}
   catch(e){cross={error:e.message}}
-  return {date,session:true,positions,since,...p,cross,cutoff:cutoffOf(date)}
+  return {date,session:true,prev,positions,since,...p,cross,filled,cutoff:cutoffOf(date)}
 }
 
-export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,now=()=>Date.now(),date=etDate(now()),store=STORE}={}){
+export async function run({api=paper(),yahoo=yahooDaily,sip=sipDaily,getImpl=get,now=()=>Date.now(),date=etDate(now()),store=STORE}={}){
   const J=journal(date,store)
   if(J.rows.some(r=>r.type==='submitted'))return J.add({type:'skip',reason:'orders already sent today'})
   if(now()>=cutoffOf(date))return J.add({type:'skip',reason:'after 09:27 ET: the orders must be in before the open'})
-  const d=await decide({api,yahoo,sip,date,store})
+  const d=await decide({api,yahoo,sip,getImpl,date,store})
   if(!d.session)return J.add({type:'skip',reason:'not a session'})
-  J.add({type:'plan',rows:d.rows,orders:d.orders,positions:d.positions,since:d.since,cross:d.cross})
+  if(d.missing?.length)return J.add({type:'skip',reason:`no close for ${d.prev} yet (${d.missing.join(', ')}); nothing sent`})
+  J.add({type:'plan',rows:d.rows,orders:d.orders,positions:d.positions,since:d.since,cross:d.cross,...(d.filled.length?{filledFromAuction:d.filled}:{})})
   if(!d.orders.length)return J.add({type:'done',reason:'no signal at the last close'})
   if(now()>=d.cutoff)return J.add({type:'skip',reason:'after 09:27 ET: the orders must be in before the open'})
   const sent=[]
