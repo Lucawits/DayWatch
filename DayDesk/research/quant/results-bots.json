@@ -1,0 +1,328 @@
+{
+ "note": "Descriptive, on data the round 9 and 10 tests already used (2007-2026). Selects and changes nothing.",
+ "swingRule": "r10-rsi70",
+ "check": {
+  "trendNet": 90750.3,
+  "swingNet": 61460.41,
+  "combinedNet": 142264.24
+ },
+ "dailyCorrelation": 0.5154,
+ "ols": {
+  "trendOnSpy": {
+   "from": "2007-01-03",
+   "to": "2026-12-18",
+   "days": 5023,
+   "alphaPerYear": 2205.28,
+   "alphaT": 1.59,
+   "beta": 0.1963,
+   "betaT": 7.9,
+   "r2": 0.2559,
+   "hacLags": 9
+  },
+  "trendOnItsAssets": {
+   "from": "2007-01-03",
+   "to": "2026-12-18",
+   "days": 5023,
+   "alphaPerYear": 2613.56,
+   "alphaT": 2,
+   "beta": 0.2922,
+   "betaT": 7.8,
+   "r2": 0.332,
+   "hacLags": 9
+  },
+  "swingOnSpy": {
+   "from": "2009-01-02",
+   "to": "2026-12-18",
+   "days": 4519,
+   "alphaPerYear": 1178.84,
+   "alphaT": 1.19,
+   "beta": 0.1496,
+   "betaT": 7.9,
+   "r2": 0.2737,
+   "hacLags": 9
+  },
+  "swingOnItsAssets": {
+   "from": "2009-01-02",
+   "to": "2026-12-18",
+   "days": 4519,
+   "alphaPerYear": 1213.72,
+   "alphaT": 1.23,
+   "beta": 0.156,
+   "betaT": 7.6,
+   "r2": 0.2765,
+   "hacLags": 9
+  },
+  "combinedOnSpy": {
+   "from": "2009-01-02",
+   "to": "2026-12-18",
+   "days": 4519,
+   "alphaPerYear": 1948.5,
+   "alphaT": 0.97,
+   "beta": 0.3983,
+   "betaT": 9.7,
+   "r2": 0.4015,
+   "hacLags": 9
+  },
+  "itsAssetsOnSpy": {
+   "trend": {
+    "from": "2006-12-04",
+    "to": "2026-12-18",
+    "days": 5042,
+    "alphaPerYear": -1668.98,
+    "alphaT": -1.2,
+    "beta": 0.686,
+    "betaT": 47.4,
+    "r2": 0.8036,
+    "hacLags": 9
+   },
+   "swing": {
+    "from": "2006-12-04",
+    "to": "2026-12-18",
+    "days": 5042,
+    "alphaPerYear": 444.53,
+    "alphaT": 0.47,
+    "beta": 0.9282,
+    "betaT": 73.3,
+    "r2": 0.9422,
+    "hacLags": 9
+   }
+  }
+ },
+ "monteCarlo": {
+  "method": "stationary block bootstrap, mean block 20 sessions, 10,000 paths, seed 17",
+  "trend": {
+   "days": 4519,
+   "meanPerYear": 4505.99,
+   "sharpe": 0.587,
+   "yearsToProveAtHalfPower": 15.7,
+   "horizons": {
+    "swingPaperTest": {
+     "sessions": 20,
+     "probLoss": 0.39,
+     "p5": -2786.41,
+     "median": 398.14,
+     "p95": 3457.23,
+     "ddMedian": 1386.3,
+     "dd95": 4668.34,
+     "probProven99": 0.0202
+    },
+    "trendPaperTest": {
+     "sessions": 26,
+     "probLoss": 0.3804,
+     "p5": -3111.45,
+     "median": 523.29,
+     "p95": 3922.25,
+     "ddMedian": 1707,
+     "dd95": 5069.24,
+     "probProven99": 0.0182
+    },
+    "quarter": {
+     "sessions": 63,
+     "probLoss": 0.3518,
+     "p5": -4367.37,
+     "median": 1122.35,
+     "p95": 6586.15,
+     "ddMedian": 2995.94,
+     "dd95": 7641.41,
+     "probProven99": 0.0195
+    },
+    "year": {
+     "sessions": 252,
+     "probLoss": 0.2342,
+     "p5": -6131.18,
+     "median": 4644.42,
+     "p95": 15393.26,
+     "ddMedian": 5908.41,
+     "dd95": 12700.53,
+     "probProven99": 0.0314
+    },
+    "threeYears": {
+     "sessions": 756,
+     "probLoss": 0.1164,
+     "p5": -5433.4,
+     "median": 13490.64,
+     "p95": 31791.32,
+     "ddMedian": 9649.83,
+     "dd95": 18363.86,
+     "probProven99": 0.0715
+    },
+    "fiveYears": {
+     "sessions": 1260,
+     "probLoss": 0.0607,
+     "p5": -1274.03,
+     "median": 22440.99,
+     "p95": 46214.29,
+     "ddMedian": 11508.52,
+     "dd95": 21216.85,
+     "probProven99": 0.126
+    },
+    "tenYears": {
+     "sessions": 2520,
+     "probLoss": 0.0139,
+     "p5": 10752.09,
+     "median": 45121.97,
+     "p95": 79332.47,
+     "ddMedian": 14062.88,
+     "dd95": 24916.45,
+     "probProven99": 0.3029
+    }
+   }
+  },
+  "swing": {
+   "days": 4519,
+   "meanPerYear": 3427.31,
+   "sharpe": 0.673,
+   "yearsToProveAtHalfPower": 11.9,
+   "horizons": {
+    "swingPaperTest": {
+     "sessions": 20,
+     "probLoss": 0.2835,
+     "p5": -1539.56,
+     "median": 336.11,
+     "p95": 1800.31,
+     "ddMedian": 453.49,
+     "dd95": 2895.02,
+     "probProven99": 0.0134
+    },
+    "trendPaperTest": {
+     "sessions": 26,
+     "probLoss": 0.281,
+     "p5": -1670.47,
+     "median": 447.44,
+     "p95": 2090.12,
+     "ddMedian": 567.69,
+     "dd95": 3159.29,
+     "probProven99": 0.0163
+    },
+    "quarter": {
+     "sessions": 63,
+     "probLoss": 0.2508,
+     "p5": -2365.45,
+     "median": 1053.34,
+     "p95": 3571.37,
+     "ddMedian": 1297.95,
+     "dd95": 4736.58,
+     "probProven99": 0.0249
+    },
+    "year": {
+     "sessions": 252,
+     "probLoss": 0.1679,
+     "p5": -3625.18,
+     "median": 3845.29,
+     "p95": 9120.55,
+     "ddMedian": 3074.85,
+     "dd95": 10656.56,
+     "probProven99": 0.0588
+    },
+    "threeYears": {
+     "sessions": 756,
+     "probLoss": 0.0757,
+     "p5": -1639.4,
+     "median": 10585.56,
+     "p95": 20333.7,
+     "ddMedian": 5132.13,
+     "dd95": 13463.73,
+     "probProven99": 0.1526
+    },
+    "fiveYears": {
+     "sessions": 1260,
+     "probLoss": 0.0333,
+     "p5": 1946.14,
+     "median": 17552.32,
+     "p95": 30511.09,
+     "ddMedian": 6865.43,
+     "dd95": 15155.91,
+     "probProven99": 0.2399
+    },
+    "tenYears": {
+     "sessions": 2520,
+     "probLoss": 0.0042,
+     "p5": 13199.02,
+     "median": 34616.59,
+     "p95": 53617.36,
+     "ddMedian": 9604.67,
+     "dd95": 17685.46,
+     "probProven99": 0.4464
+    }
+   }
+  },
+  "combined": {
+   "days": 4519,
+   "meanPerYear": 7933.3,
+   "sharpe": 0.709,
+   "yearsToProveAtHalfPower": 10.8,
+   "horizons": {
+    "swingPaperTest": {
+     "sessions": 20,
+     "probLoss": 0.3415,
+     "p5": -3868.53,
+     "median": 814.33,
+     "p95": 4544.93,
+     "ddMedian": 1729.29,
+     "dd95": 6130.56,
+     "probProven99": 0.0226
+    },
+    "trendPaperTest": {
+     "sessions": 26,
+     "probLoss": 0.3355,
+     "p5": -4241.97,
+     "median": 1030.09,
+     "p95": 5181.81,
+     "ddMedian": 2113.38,
+     "dd95": 7345.98,
+     "probProven99": 0.0205
+    },
+    "quarter": {
+     "sessions": 63,
+     "probLoss": 0.293,
+     "p5": -5924.06,
+     "median": 2166,
+     "p95": 9119.69,
+     "ddMedian": 4029.3,
+     "dd95": 10683.6,
+     "probProven99": 0.0254
+    },
+    "year": {
+     "sessions": 252,
+     "probLoss": 0.1766,
+     "p5": -7430.6,
+     "median": 8395.68,
+     "p95": 22688.49,
+     "ddMedian": 7775.19,
+     "dd95": 20836.79,
+     "probProven99": 0.0481
+    },
+    "threeYears": {
+     "sessions": 756,
+     "probLoss": 0.0709,
+     "p5": -3231.3,
+     "median": 24042.94,
+     "p95": 48825.88,
+     "ddMedian": 12483.5,
+     "dd95": 26732.69,
+     "probProven99": 0.123
+    },
+    "fiveYears": {
+     "sessions": 1260,
+     "probLoss": 0.0265,
+     "p5": 5610.94,
+     "median": 39806.33,
+     "p95": 72287.14,
+     "ddMedian": 15413.3,
+     "dd95": 30238.54,
+     "probProven99": 0.2191
+    },
+    "tenYears": {
+     "sessions": 2520,
+     "probLoss": 0.0035,
+     "p5": 31311.53,
+     "median": 79784.82,
+     "p95": 125754.83,
+     "ddMedian": 21057.06,
+     "dd95": 34599.99,
+     "probProven99": 0.4767
+    }
+   }
+  }
+ }
+}

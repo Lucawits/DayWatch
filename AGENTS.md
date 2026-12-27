@@ -41,7 +41,12 @@ method (both PAPER.md files) counts from 2026-12-22.
 Leave these two bots off in a local Penny. Client-ID checks stop doubled orders, but they don't stop two
 machines from both journaling. Round 11 (both rules, frozen, on 17 country ETFs,
 2001–2026; DayDesk/research/replicate/PLAN.md) FAILED on consistency: both are profitable with 99% intervals above zero
-(swing +$59k, trend +$171k) but each is positive in only 17 of 26 years (18 required). Country-ETF data is now used. See the
+(swing +$59k, trend +$171k) but each is positive in only 17 of 26 years (18 required). Country-ETF data is now used. A numerical-methods study (DayDesk/research/quant/
+STUDY.md, 2026-12-27) built and verified the seven methods the owner named (finite differences, Monte Carlo, OLS,
+splines, bisection, Newton, secant). It used them descriptively and changed no rule. About three quarters of the
+combined paper book's profit is market beta (alpha t ≈ 1), and a month of paper P&L can't separate skill from
+luck. Alpaca's options history (February 2024 on) is the one unused dataset. A pre-registered volatility-premium
+round could use it, but only if the owner decides to. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after

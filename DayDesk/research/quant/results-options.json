@@ -1,0 +1,344 @@
+{
+ "note": "Snapshot from the indicative feed: Alpaca says its quotes are modified derivatives of OPRA, not actual quotes. Descriptive only.",
+ "quotesAt": "2026-12-24T18:14:59.767Z",
+ "spot": 739.4703,
+ "rate": {
+  "tbillDiscountYieldPct": 4.329999923706055,
+  "continuous": 0.0441,
+  "date": "2026-12-24"
+ },
+ "contracts": 4260,
+ "expiries": 19,
+ "optionsUsed": 1931,
+ "rootFinders": {
+  "meanIterations": {
+   "bisection": 29,
+   "newton": 6,
+   "secant": 6.33
+  },
+  "fallbacksToBisection": {
+   "bisection": 0,
+   "newton": 0,
+   "secant": 0
+  },
+  "maxDisagreementVolPts": 9.31e-7,
+  "vsAlpacaIvVolPts": {
+   "median": 0.94,
+   "p90": 5.91,
+   "n": 1931
+  }
+ },
+ "smiles": [
+  {
+   "exp": "2026-12-28",
+   "days": 4.11,
+   "forward": 739.59,
+   "impliedYield": 0.0303,
+   "points": 50,
+   "atmIv": 0.0579,
+   "iv95": 0.2151,
+   "iv105": 0.1999
+  },
+  {
+   "exp": "2026-12-29",
+   "days": 5.11,
+   "forward": 739.67,
+   "impliedYield": 0.0253,
+   "points": 71,
+   "atmIv": 0.0696,
+   "iv95": 0.1967,
+   "iv105": 0.2017
+  },
+  {
+   "exp": "2026-12-30",
+   "days": 6.11,
+   "forward": 739.81,
+   "impliedYield": 0.017,
+   "points": 89,
+   "atmIv": 0.0799,
+   "iv95": 0.1876,
+   "iv105": 0.1669
+  },
+  {
+   "exp": "2026-12-31",
+   "days": 7.11,
+   "forward": 740.05,
+   "impliedYield": 0.0039,
+   "points": 121,
+   "atmIv": 0.0921,
+   "iv95": 0.1945,
+   "iv105": 0.1506
+  },
+  {
+   "exp": "2027-01-04",
+   "days": 11.11,
+   "forward": 740.2,
+   "impliedYield": 0.0117,
+   "points": 102,
+   "atmIv": 0.0892,
+   "iv95": 0.1605,
+   "iv105": 0.1346
+  },
+  {
+   "exp": "2027-01-05",
+   "days": 12.11,
+   "forward": 740.3,
+   "impliedYield": 0.0105,
+   "points": 107,
+   "atmIv": 0.0928,
+   "iv95": 0.1627,
+   "iv105": 0.114
+  },
+  {
+   "exp": "2027-01-06",
+   "days": 13.11,
+   "forward": 740.38,
+   "impliedYield": 0.0101,
+   "points": 106,
+   "atmIv": 0.0974,
+   "iv95": 0.1643,
+   "iv105": 0.1143
+  },
+  {
+   "exp": "2027-01-07",
+   "days": 14.11,
+   "forward": 740.37,
+   "impliedYield": 0.0127,
+   "points": 27,
+   "atmIv": 0.1007,
+   "iv95": 0.1627,
+   "iv105": 0.1119
+  },
+  {
+   "exp": "2027-01-08",
+   "days": 15.11,
+   "forward": 740.85,
+   "impliedYield": -0.0007,
+   "points": 136,
+   "atmIv": 0.1019,
+   "iv95": 0.1714,
+   "iv105": 0.1116
+  },
+  {
+   "exp": "2027-01-15",
+   "days": 22.11,
+   "forward": 741.38,
+   "impliedYield": 0.0017,
+   "points": 130,
+   "atmIv": 0.1133,
+   "iv95": 0.168,
+   "iv105": 0.0946
+  },
+  {
+   "exp": "2027-01-22",
+   "days": 29.11,
+   "forward": 741.87,
+   "impliedYield": 0.0035,
+   "points": 146,
+   "atmIv": 0.1145,
+   "iv95": 0.1667,
+   "iv105": 0.0954
+  },
+  {
+   "exp": "2027-01-29",
+   "days": 36.11,
+   "forward": 742.52,
+   "impliedYield": 0.0026,
+   "points": 175,
+   "atmIv": 0.1237,
+   "iv95": 0.1684,
+   "iv105": 0.1004
+  },
+  {
+   "exp": "2027-02-05",
+   "days": 43.11,
+   "forward": 743.15,
+   "impliedYield": 0.0022,
+   "points": 42,
+   "atmIv": 0.1294,
+   "iv95": 0.1731,
+   "iv105": 0.1068
+  },
+  {
+   "exp": "2027-02-19",
+   "days": 57.11,
+   "forward": 744.35,
+   "impliedYield": 0.0021,
+   "points": 43,
+   "atmIv": 0.1327,
+   "iv95": 0.172,
+   "iv105": 0.1091
+  },
+  {
+   "exp": "2027-02-26",
+   "days": 64.11,
+   "forward": 744.9,
+   "impliedYield": 0.0025,
+   "points": 169,
+   "atmIv": 0.1347,
+   "iv95": 0.1724,
+   "iv105": 0.1117
+  },
+  {
+   "exp": "2027-03-19",
+   "days": 85.07,
+   "forward": 746.09,
+   "impliedYield": 0.0059,
+   "points": 45,
+   "atmIv": 0.1415,
+   "iv95": 0.1765,
+   "iv105": 0.1174
+  },
+  {
+   "exp": "2027-03-31",
+   "days": 97.07,
+   "forward": 746.52,
+   "impliedYield": 0.0085,
+   "points": 198,
+   "atmIv": 0.142,
+   "iv95": 0.1765,
+   "iv105": 0.1188
+  },
+  {
+   "exp": "2027-04-16",
+   "days": 113.07,
+   "forward": 747.39,
+   "impliedYield": 0.0098,
+   "points": 45,
+   "atmIv": 0.1467,
+   "iv95": 0.1761,
+   "iv105": 0.125
+  },
+  {
+   "exp": "2027-04-30",
+   "days": 127.07,
+   "forward": 749.36,
+   "impliedYield": 0.006,
+   "points": 129,
+   "atmIv": 0.1549,
+   "iv95": 0.1802,
+   "iv105": 0.1257
+  }
+ ],
+ "termStructure": {
+  "7d": 0.0911,
+  "14d": 0.1004,
+  "30d": 0.1153,
+  "60d": 0.1334,
+  "90d": 0.1418
+ },
+ "comparison": {
+  "iv30": 0.1153,
+  "vix": 14.819999694824219,
+  "vixDate": "2026-12-24",
+  "realized21": 0.2072,
+  "realized63": 0.2217,
+  "premium30vs21": -0.092
+ },
+ "americanPuts": {
+  "n": 137,
+  "medianAmericanMinusEuropeanVolPts": -0.04,
+  "meanSecantIterations": 4.96,
+  "sample": [
+   {
+    "days": 7,
+    "exp": "2026-12-31",
+    "K": 684,
+    "european": 0.2594,
+    "american": 0.2592,
+    "iter": 6
+   },
+   {
+    "days": 7,
+    "exp": "2026-12-31",
+    "K": 701,
+    "european": 0.1976,
+    "american": 0.1974,
+    "iter": 4
+   },
+   {
+    "days": 7,
+    "exp": "2026-12-31",
+    "K": 718,
+    "european": 0.1459,
+    "american": 0.1458,
+    "iter": 6
+   },
+   {
+    "days": 7,
+    "exp": "2026-12-31",
+    "K": 735,
+    "european": 0.101,
+    "american": 0.1005,
+    "iter": 5
+   },
+   {
+    "days": 30,
+    "exp": "2027-01-22",
+    "K": 696,
+    "european": 0.18,
+    "american": 0.1797,
+    "iter": 5
+   },
+   {
+    "days": 30,
+    "exp": "2027-01-22",
+    "K": 713,
+    "european": 0.1546,
+    "american": 0.1541,
+    "iter": 5
+   },
+   {
+    "days": 30,
+    "exp": "2027-01-22",
+    "K": 730,
+    "european": 0.131,
+    "american": 0.1298,
+    "iter": 4
+   },
+   {
+    "days": 60,
+    "exp": "2027-02-19",
+    "K": 715,
+    "european": 0.1638,
+    "american": 0.1624,
+    "iter": 4
+   },
+   {
+    "days": 90,
+    "exp": "2027-03-19",
+    "K": 745,
+    "european": 0.1419,
+    "american": 0.137,
+    "iter": 4
+   }
+  ]
+ },
+ "atm30Put": {
+  "exp": "2027-01-22",
+  "K": 741,
+  "iv": 0.1154,
+  "fd": {
+   "delta": -0.4943,
+   "gamma": 0.0162,
+   "vegaPerVolPt": 0.8262,
+   "thetaPerDay": -0.1334
+  },
+  "alpaca": {
+   "delta": -0.4697,
+   "gamma": 0.016,
+   "rho": -0.2542,
+   "theta": -0.1483,
+   "vega": 0.7859
+  }
+ },
+ "atm30Call": {
+  "exp": "2027-01-22",
+  "K": 742,
+  "mid": 9.475000000000001,
+  "iv": 0.1145,
+  "blackScholes": 9.475,
+  "monteCarlo": 9.4729,
+  "mcStdErr": 0.0167
+ }
+}
