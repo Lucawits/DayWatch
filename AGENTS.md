@@ -45,8 +45,8 @@ machines from both journaling. Round 11 (both rules, frozen, on 17 country ETFs,
 STUDY.md, 2026-12-27) built and verified the seven methods the owner named (finite differences, Monte Carlo, OLS,
 splines, bisection, Newton, secant). It used them descriptively and changed no rule. About three quarters of the
 combined paper book's profit is market beta (alpha t ≈ 1), and a month of paper P&L can't separate skill from
-luck. Alpaca's options history (February 2024 on) is the one unused dataset. A pre-registered volatility-premium
-round could use it, but only if the owner decides to. See the
+luck. Alpaca's options history (February 2024 on) is the one unused dataset. The owner chose to plan that round. Round 12 (short SPY put
+spreads; DayDesk/research/options/PLAN.md) was pre-registered on 2026-12-27 and has not been run. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after
