@@ -109,3 +109,44 @@ Also reported, not as criteria:
   approval.
 - **Not day trading.** This is not the day-trading edge the owner asked for. Every day-trading rule tested so far
   failed after costs, and this round doesn't change that.
+
+## Result (2026-12-28): FAIL on the 99% interval
+
+**Development (2024-02 to 2025-06, [results-dev.json](results-dev.json)).**
+- Two candidates qualified: **5d-d10-always** (+$1,689 at base, +$593 at stress, 69 trades) and 5d-d25-always
+  (+$1,598, +$548).
+- 5d-d10-always was chosen, having the higher base net.
+- The premium-filtered weekly versions had 55 and 56 trades, under the 60 required.
+- Every daily version lost at stress costs. The best was 1d-d25-always: +$4,071 at base, −$1,353 at stress.
+
+**Test (2025-07 to 2026-12, run once, [results-test.json](results-test.json)).** The rule sells a 10-delta SPY put
+one week out every week and buys the put about 1% below it.
+
+| Criterion | Result | Pass |
+|---|---|---|
+| Net at base | **+$2,661** (66 trades, 97% won) | yes |
+| 99% interval of net | **−$2,331 to +$4,861** | **no** |
+| Net at stress | +$1,718 | yes |
+| Positive quarters | 5 of 6 (about +$700 each; 2026 Q4 −$1,008) | yes |
+| Largest drawdown | 1.5% | yes |
+
+Also reported:
+- Against SPY: beta 0.02, alpha +$1,564 a year (t = 1.26).
+- Average credit $0.31 on about 2.3 spreads, $216 in fees in all.
+- Seven entries were missed because a leg didn't trade in the fill window.
+- Worst trade: −$1,523, entered 2026-11-13. SPY closed at 689.81 against a 726/718 spread.
+
+**What it means.**
+- The rule made money in every quarter but one and was close to market-neutral. That is the shape the variance risk
+  premium predicts: many small gains and an occasional loss that takes back more than a quarter's profit.
+- With 66 trades whose losses are rare and large, 18 months can't separate that from luck at 99%. So the round
+  fails as pre-registered.
+- Even if the edge is real, it is small. It earned about $1,800 a year on $100k, about 1.8%, risking 2% of the book a
+  week.
+- No paper bot follows from a failed test.
+- Alpaca's option history for 2024–2026 is now used. A retest needs data this project hasn't seen: years before
+  2024 from another source, or results after 2026-12-18.
+
+The other seven candidates' test results are in the file for transparency. They weren't selected and choose
+nothing. Every candidate was positive at base in the test, and the two premium-filtered weekly versions were
+strongest at stress. Picking one of them now would be selecting on the test.

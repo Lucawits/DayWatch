@@ -46,7 +46,10 @@ STUDY.md, 2026-12-27) built and verified the seven methods the owner named (fini
 splines, bisection, Newton, secant). It used them descriptively and changed no rule. About three quarters of the
 combined paper book's profit is market beta (alpha t ≈ 1), and a month of paper P&L can't separate skill from
 luck. Alpaca's options history (February 2024 on) is the one unused dataset. The owner chose to plan that round. Round 12 (short SPY put
-spreads; DayDesk/research/options/PLAN.md) was pre-registered on 2026-12-27 and has not been run. See the
+spreads; DayDesk/research/options/PLAN.md) FAILED on its 99% interval. Development chose selling a 10-delta put a
+week out every week. Its 2025-07 to 2026-12 test made +$2,661 at base (+$1,718 at stress) with 97% of 66 trades won,
+5 of 6 quarters positive and a 1.5% drawdown, but its 99% interval (−$2,331 to +$4,861) includes zero. Alpaca's
+2024–2026 option data is now used. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after
