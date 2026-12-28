@@ -1,0 +1,546 @@
+{
+ "period": [
+  "2024-02-01",
+  "2025-06-30"
+ ],
+ "costs": {
+  "base": {
+   "slip": 0.01,
+   "fee": 0.7,
+   "itm": 0
+  },
+  "stress": {
+   "slip": 0.03,
+   "fee": 1,
+   "itm": 1
+  }
+ },
+ "minTrades": 60,
+ "candidates": {
+  "1d-d10-always": {
+   "base": {
+    "trades": 341,
+    "net": -1508.03,
+    "winRate": 0.9384,
+    "avgCredit": 0.1758,
+    "avgContracts": 3.39,
+    "fees": 1618.4,
+    "dd": 0.0661,
+    "quarters": {
+     "2024Q1": 450.68,
+     "2024Q2": 683.01,
+     "2024Q3": -1264.76,
+     "2024Q4": -1876.54,
+     "2025Q1": 250.6,
+     "2025Q2": 248.98
+    },
+    "worst": {
+     "entry": "2025-04-03",
+     "expiry": "2025-04-04",
+     "net": -1916.36,
+     "K": [
+      525,
+      520
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "credit at or below $0.05": 2,
+     "a leg did not trade in the fill window": 5
+    }
+   },
+   "stress": {
+    "trades": 313,
+    "net": -5689.42,
+    "winRate": 0.9393,
+    "avgCredit": 0.1446,
+    "avgContracts": 3.36,
+    "fees": 2180,
+    "dd": 0.0877,
+    "quarters": {
+     "2024Q1": -275.96,
+     "2024Q2": 286.88,
+     "2024Q3": -1630.9,
+     "2024Q4": -2777.43,
+     "2025Q1": -589.4,
+     "2025Q2": -702.61
+    },
+    "worst": {
+     "entry": "2025-04-03",
+     "expiry": "2025-04-04",
+     "net": -1942.76,
+     "K": [
+      525,
+      520
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "credit at or below $0.05": 30,
+     "a leg did not trade in the fill window": 5
+    }
+   }
+  },
+  "1d-d10-premium": {
+   "base": {
+    "trades": 278,
+    "net": -2161.81,
+    "winRate": 0.9353,
+    "avgCredit": 0.1713,
+    "avgContracts": 3.4,
+    "fees": 1324.4,
+    "dd": 0.0523,
+    "quarters": {
+     "2024Q1": 369.17,
+     "2024Q2": 473.23,
+     "2024Q3": -828.42,
+     "2024Q4": -1911.32,
+     "2025Q1": 1268.08,
+     "2025Q2": -1532.55
+    },
+    "worst": {
+     "entry": "2025-04-03",
+     "expiry": "2025-04-04",
+     "net": -1916.36,
+     "K": [
+      525,
+      520
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "filter: VIX at or below realized": 63,
+     "credit at or below $0.05": 2,
+     "a leg did not trade in the fill window": 5
+    }
+   },
+   "stress": {
+    "trades": 256,
+    "net": -5334.86,
+    "winRate": 0.9375,
+    "avgCredit": 0.1393,
+    "avgContracts": 3.38,
+    "fees": 1799,
+    "dd": 0.0698,
+    "quarters": {
+     "2024Q1": -321.36,
+     "2024Q2": 216.14,
+     "2024Q3": -975.36,
+     "2024Q4": -2798.41,
+     "2025Q1": 582.88,
+     "2025Q2": -2038.75
+    },
+    "worst": {
+     "entry": "2025-04-03",
+     "expiry": "2025-04-04",
+     "net": -1942.76,
+     "K": [
+      525,
+      520
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "credit at or below $0.05": 24,
+     "filter: VIX at or below realized": 63,
+     "a leg did not trade in the fill window": 5
+    }
+   }
+  },
+  "1d-d25-always": {
+   "base": {
+    "trades": 347,
+    "net": 4070.9,
+    "winRate": 0.8415,
+    "avgCredit": 0.5859,
+    "avgContracts": 3.42,
+    "fees": 1660.4,
+    "dd": 0.092,
+    "quarters": {
+     "2024Q1": 3007.65,
+     "2024Q2": 3484.77,
+     "2024Q3": -44.92,
+     "2024Q4": -1324.31,
+     "2025Q1": -2021.61,
+     "2025Q2": 969.32
+    },
+    "worst": {
+     "entry": "2025-04-03",
+     "expiry": "2025-04-04",
+     "net": -1987.31,
+     "K": [
+      532,
+      527
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "a leg did not trade in the fill window": 1
+    }
+   },
+   "stress": {
+    "trades": 347,
+    "net": -1352.93,
+    "winRate": 0.8415,
+    "avgCredit": 0.5459,
+    "avgContracts": 3.41,
+    "fees": 2643,
+    "dd": 0.1178,
+    "quarters": {
+     "2024Q1": 2280.45,
+     "2024Q2": 2273.57,
+     "2024Q3": -1051.72,
+     "2024Q4": -2224.91,
+     "2025Q1": -2909.81,
+     "2025Q2": 279.49
+    },
+    "worst": {
+     "entry": "2024-04-11",
+     "expiry": "2024-04-12",
+     "net": -1813.65,
+     "K": [
+      516,
+      511
+     ],
+     "settle": 510.85
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "a leg did not trade in the fill window": 1
+    }
+   }
+  },
+  "1d-d25-premium": {
+   "base": {
+    "trades": 284,
+    "net": 1727.32,
+    "winRate": 0.8345,
+    "avgCredit": 0.5722,
+    "avgContracts": 3.43,
+    "fees": 1363.6,
+    "dd": 0.0775,
+    "quarters": {
+     "2024Q1": 2699.91,
+     "2024Q2": 2629.33,
+     "2024Q3": -731.37,
+     "2024Q4": -1448.72,
+     "2025Q1": -1358.26,
+     "2025Q2": -63.57
+    },
+    "worst": {
+     "entry": "2025-04-03",
+     "expiry": "2025-04-04",
+     "net": -1987.31,
+     "K": [
+      532,
+      527
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "filter: VIX at or below realized": 63,
+     "a leg did not trade in the fill window": 1
+    }
+   },
+   "stress": {
+    "trades": 284,
+    "net": -2586.02,
+    "winRate": 0.8345,
+    "avgCredit": 0.5322,
+    "avgContracts": 3.43,
+    "fees": 2181,
+    "dd": 0.0984,
+    "quarters": {
+     "2024Q1": 2009.51,
+     "2024Q2": 1528.53,
+     "2024Q3": -1512.97,
+     "2024Q4": -2335.52,
+     "2025Q1": -2085.66,
+     "2025Q2": -189.91
+    },
+    "worst": {
+     "entry": "2024-04-11",
+     "expiry": "2024-04-12",
+     "net": -1813.65,
+     "K": [
+      516,
+      511
+     ],
+     "settle": 510.85
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "filter: VIX at or below realized": 63,
+     "a leg did not trade in the fill window": 1
+    }
+   }
+  },
+  "5d-d10-always": {
+   "base": {
+    "trades": 69,
+    "net": 1689.3,
+    "winRate": 0.9565,
+    "avgCredit": 0.2696,
+    "avgContracts": 3.41,
+    "fees": 329,
+    "dd": 0.0171,
+    "quarters": {
+     "2024Q1": 491.95,
+     "2024Q2": 1024.25,
+     "2024Q3": -1319.87,
+     "2024Q4": 800.27,
+     "2025Q1": 1141.44,
+     "2025Q2": -448.74
+    },
+    "worst": {
+     "entry": "2024-08-30",
+     "expiry": "2024-09-06",
+     "net": -1741.1,
+     "K": [
+      549,
+      543
+     ],
+     "settle": 540.36
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "a leg did not trade in the fill window": 2
+    }
+   },
+   "stress": {
+    "trades": 69,
+    "net": 593.3,
+    "winRate": 0.9565,
+    "avgCredit": 0.2296,
+    "avgContracts": 3.41,
+    "fees": 485,
+    "dd": 0.018,
+    "quarters": {
+     "2024Q1": 363.15,
+     "2024Q2": 803.45,
+     "2024Q3": -1535.87,
+     "2024Q4": 653.07,
+     "2025Q1": 962.04,
+     "2025Q2": -652.54
+    },
+    "worst": {
+     "entry": "2024-08-30",
+     "expiry": "2024-09-06",
+     "net": -1760.9,
+     "K": [
+      549,
+      543
+     ],
+     "settle": 540.36
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "a leg did not trade in the fill window": 2
+    }
+   }
+  },
+  "5d-d10-premium": {
+   "base": {
+    "trades": 55,
+    "net": 3995.02,
+    "winRate": 0.9818,
+    "avgCredit": 0.2639,
+    "avgContracts": 3.42,
+    "fees": 263.2,
+    "dd": 0.0053,
+    "quarters": {
+     "2024Q1": 428.63,
+     "2024Q2": 937.63,
+     "2024Q3": 257.58,
+     "2024Q4": 800.27,
+     "2025Q1": 944.25,
+     "2025Q2": 626.66
+    },
+    "worst": {
+     "entry": "2024-07-12",
+     "expiry": "2024-07-19",
+     "net": -535.88,
+     "K": [
+      551,
+      545
+     ],
+     "settle": 548.99
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "filter: VIX at or below realized": 14,
+     "a leg did not trade in the fill window": 2
+    }
+   },
+   "stress": {
+    "trades": 55,
+    "net": 3127.22,
+    "winRate": 0.9818,
+    "avgCredit": 0.2239,
+    "avgContracts": 3.42,
+    "fees": 379,
+    "dd": 0.0055,
+    "quarters": {
+     "2024Q1": 318.23,
+     "2024Q2": 735.23,
+     "2024Q3": 88.98,
+     "2024Q4": 653.07,
+     "2025Q1": 792.45,
+     "2025Q2": 539.26
+    },
+    "worst": {
+     "entry": "2024-07-12",
+     "expiry": "2024-07-19",
+     "net": -552.68,
+     "K": [
+      551,
+      545
+     ],
+     "settle": 548.99
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "filter: VIX at or below realized": 14,
+     "a leg did not trade in the fill window": 2
+    }
+   }
+  },
+  "5d-d25-always": {
+   "base": {
+    "trades": 70,
+    "net": 1598.14,
+    "winRate": 0.8286,
+    "avgCredit": 0.8333,
+    "avgContracts": 3.56,
+    "fees": 348.6,
+    "dd": 0.0408,
+    "quarters": {
+     "2024Q1": 1877.54,
+     "2024Q2": 1172.82,
+     "2024Q3": -895.48,
+     "2024Q4": -570.37,
+     "2025Q1": -89.65,
+     "2025Q2": 103.28
+    },
+    "worst": {
+     "entry": "2025-03-28",
+     "expiry": "2025-04-04",
+     "net": -1886.75,
+     "K": [
+      544,
+      538
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "credit at or below $0.05": 1
+    }
+   },
+   "stress": {
+    "trades": 70,
+    "net": 547.87,
+    "winRate": 0.8286,
+    "avgCredit": 0.7933,
+    "avgContracts": 3.51,
+    "fees": 559,
+    "dd": 0.0409,
+    "quarters": {
+     "2024Q1": 1748.74,
+     "2024Q2": 917.62,
+     "2024Q3": -1118.48,
+     "2024Q4": -752.57,
+     "2025Q1": 57.38,
+     "2025Q2": -304.82
+    },
+    "worst": {
+     "entry": "2025-03-28",
+     "expiry": "2025-04-04",
+     "net": -1913.15,
+     "K": [
+      544,
+      538
+     ],
+     "settle": 505.28
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "credit at or below $0.05": 1
+    }
+   }
+  },
+  "5d-d25-premium": {
+   "base": {
+    "trades": 56,
+    "net": 3092.78,
+    "winRate": 0.8393,
+    "avgCredit": 0.8154,
+    "avgContracts": 3.55,
+    "fees": 278.6,
+    "dd": 0.0347,
+    "quarters": {
+     "2024Q1": 1632.08,
+     "2024Q2": 864.71,
+     "2024Q3": 168.92,
+     "2024Q4": -570.37,
+     "2025Q1": -612.33,
+     "2025Q2": 1609.77
+    },
+    "worst": {
+     "entry": "2024-04-12",
+     "expiry": "2024-04-19",
+     "net": -1716.63,
+     "K": [
+      502,
+      497
+     ],
+     "settle": 495.16
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "filter: VIX at or below realized": 14,
+     "credit at or below $0.05": 1
+    }
+   },
+   "stress": {
+    "trades": 56,
+    "net": 2292.51,
+    "winRate": 0.8393,
+    "avgCredit": 0.7754,
+    "avgContracts": 3.5,
+    "fees": 439,
+    "dd": 0.0338,
+    "quarters": {
+     "2024Q1": 1521.68,
+     "2024Q2": 627.91,
+     "2024Q3": -6.68,
+     "2024Q4": -752.57,
+     "2025Q1": -437.7,
+     "2025Q2": 1339.87
+    },
+    "worst": {
+     "entry": "2024-04-12",
+     "expiry": "2024-04-19",
+     "net": -1743.03,
+     "K": [
+      502,
+      497
+     ],
+     "settle": 495.16
+    },
+    "skips": {
+     "no option bars at all that day (an Alpaca gap; its trades exist)": 1,
+     "filter: VIX at or below realized": 14,
+     "credit at or below $0.05": 1
+    }
+   }
+  }
+ },
+ "selected": "5d-d10-always"
+}
