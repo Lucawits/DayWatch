@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {GRID,CASES,entries,vwap,putDelta,decide,trade,realizedVol,pick,verdict,describe,betaToSpy,MIN_TRADES} from './options.mjs'
+import {GRID,CASES,entries,vwap,putDelta,decide,trade,realizedVol,pick,verdict,describe,betaToSpy,simulate,MIN_TRADES} from './options.mjs'
 import {bsPrice} from '../quant/numerics.mjs'
 
 const near=(a,b,tol,msg)=>assert.ok(Math.abs(a-b)<=tol,`${msg??''} ${a} vs ${b}`)
@@ -74,4 +74,9 @@ test('describe and beta to SPY on a synthetic book',()=>{
   const closes=[];let p=100;for(let i=0;i<300;i++){const dt=new Date(Date.UTC(2025,6,1)+i*864e5).toISOString().slice(0,10);p*=1+(i%3-1)*.01;closes.push([dt,p])}
   const book=closes.slice(1).map(([dt],i)=>({expiry:dt,net:1000*(closes[i+1][1]/closes[i][1]-1)*100+5}))
   const f=betaToSpy(book,closes,['2025-07-01','2026-12-31']);near(f.beta,1,1e-9);near(f.alphaPerYear,5*252,1e-6)
+})
+test('simulate: an entry whose day has no option bars at all is reported as an Alpaca gap, not as no trades',()=>{
+  const I={sessions:cal,D:{spot:{'2024-02-05':500},jobs:{'2024-02-05|2024-02-06':{contracts:[{symbol:'P495',K:495}],bars:{}}}},settle:new Map([['2024-02-06',500]]),premium:()=>true,rate:()=>.05}
+  const r=simulate(I,GRID[0],CASES.base,['2024-02-05','2024-02-06']);assert.equal(r.trades.length,0);assert.deepEqual(Object.keys(r.skips),['no option bars at all that day (an Alpaca gap; its trades exist)'])
+  assert.throws(()=>simulate(I,GRID[0],CASES.base,['2024-02-05','2024-02-07']),/missing data/,'a pair never downloaded is an error, not a skip')
 })

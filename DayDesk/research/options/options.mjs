@@ -119,6 +119,7 @@ export function simulate(I,cand,cse,period){const trades=[],skips={},count=k=>sk
     const j=I.D.jobs[e.entry+'|'+e.expiry];if(!j)throw Error('missing data for '+e.entry+' -> '+e.expiry)
     if(j.note){count(j.note);continue}
     if(!j.contracts.length){count('no contracts listed');continue}
+    if(!Object.keys(j.bars).length){count('no option bars at all that day (an Alpaca gap; its trades exist)');continue}
     const S=I.D.spot[e.entry],T=(easternTime(e.expiry,e.expiryClose)-easternTime(e.entry,'15:45'))/(365*864e5),r=I.rate(e.prev)
     const d=decide({S,r,T,contracts:j.contracts,bars:j.bars,win:[easternTime(e.entry,'15:35'),easternTime(e.entry,'15:44')],target:cand.delta})
     if(d.skip){count(d.skip);continue}
