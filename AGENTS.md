@@ -49,7 +49,10 @@ luck. Alpaca's options history (February 2024 on) is the one unused dataset. The
 spreads; DayDesk/research/options/PLAN.md) FAILED on its 99% interval. Development chose selling a 10-delta put a
 week out every week. Its 2025-07 to 2026-12 test made +$2,661 at base (+$1,718 at stress) with 97% of 66 trades won,
 5 of 6 quarters positive and a 1.5% drawdown, but its 99% interval (−$2,331 to +$4,861) includes zero. Alpaca's
-2024–2026 option data is now used. See the
+2024–2026 option data is now used. Round 13 (rounds 9 and 10's rules, frozen, on Bitcoin and Ether, 2015–2026;
+DayDesk/research/crypto/PLAN.md) FAILED. Trend made +$194k at base and +$188k at Kraken's 0.80% fee with a 99%
+interval above zero and an 18% drawdown, but was positive in only 8 of 12 years (9 required); it lost in 2025 and
+2026. Swing lost at stress. BTC and ETH daily data is now used. See the
 results table in [DayDesk/research/README.md](DayDesk/research/README.md).
 The next evidence is the live paper tests, 20 sessions from 2026-12-21: fade-15-60 (DayDesk/research/paper/PLAN.md),
 gapfade-40 (GAP-PLAN.md) and momentum (DayDesk/research/momentum/PLAN.md; `momentum-paper.mjs reconcile` after

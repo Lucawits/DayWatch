@@ -91,3 +91,29 @@ Also reported, not as criteria:
   open to "select international jurisdictions". A pass would allow a paper test on Alpaca's paper account. Real money
   would need a Canadian exchange, its verified fees, and the owner's explicit approval.
 - **Not day trading.** These are a monthly rule and a few-day swing rule.
+
+## Result (2026-12-28): FAIL, both rules
+
+The test ran once ([results.json](results.json)). Each rule is judged on its own.
+
+| Criterion | Trend (monthly) | Swing (RSI(2)) |
+|---|---|---|
+| Net at base | **+$194,201** | +$10,726 (167 trades, 67% won, held 5.5 days) |
+| 99% interval | +$26,184 to +$363,720 | −$32,813 to +$53,698: **fails** |
+| Net at stress (0.90% a fill) | +$187,885 | −$11,672: **fails** |
+| Positive years (9 of 12 needed) | **8: fails** (lost 2018, 2022, 2025 and 2026) | 8: fails |
+| Largest drawdown | 18.2% | 11.0% |
+| Pass | **no** | **no** |
+
+**What it means.**
+- **Trend misses by one year,** as it did on country ETFs in round 11. Its profit comes from a few huge years:
+  2017 +$67k, 2020 +$50k, 2021 +$57k. BTC supplied $154k of it and ETH $41k.
+- **Trend lost money in each of the last two years:** −$9.6k in 2025 and −$11.7k in 2026. Its gains came from
+  catching Bitcoin's large booms while stepping aside for most of the crashes.
+- **The comparison is buy-and-hold.** $20k in Bitcoin held from mid-2015 became about $3.7M, with a 79% drawdown.
+  This rule's $194k came with an 18% drawdown. Lower risk, but it doesn't show a repeatable yearly edge.
+- **Swing has no edge after costs.** Even Alpaca's fee is a large share of a five-day trade's gain, and at Canadian
+  exchange fees it loses money.
+- **Not a blind test.** As the plan said, Bitcoin's rise was common knowledge, so even the trend rule's large profit
+  is weak evidence.
+- **What's used up.** Yahoo's BTC and ETH daily data for 2014–2026 is now used. No paper bot follows.
