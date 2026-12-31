@@ -1,0 +1,75 @@
+{
+ "date": "2026-12-31",
+ "action": "rebalance",
+ "executed": true,
+ "recovered": false,
+ "decision": "2026-12-31",
+ "signalDate": "2026-12-30",
+ "signalsMatch": true,
+ "replay": [
+  {
+   "a": "VTI",
+   "hold": false,
+   "prevClose": 359.5199890136719,
+   "mean": 363.034
+  },
+  {
+   "a": "EFA",
+   "hold": false,
+   "prevClose": 99.51000213623047,
+   "mean": 102.836
+  },
+  {
+   "a": "IEF",
+   "hold": false,
+   "prevClose": 90.54000091552734,
+   "mean": 92.857
+  },
+  {
+   "a": "VNQ",
+   "hold": true,
+   "prevClose": 96.0999984741211,
+   "mean": 94.737
+  },
+  {
+   "a": "GSG",
+   "hold": false,
+   "prevClose": 30.829999923706055,
+   "mean": 32.89
+  }
+ ],
+ "cross": [],
+ "fills": [
+  {
+   "symbol": "VNQ",
+   "side": "buy",
+   "ordered": 1,
+   "qty": 1,
+   "price": 94.73,
+   "status": "filled",
+   "official": 94.81,
+   "slipBp": -8.44
+  },
+  {
+   "symbol": "GSG",
+   "side": "sell",
+   "ordered": 614,
+   "qty": 614,
+   "price": 31.74,
+   "status": "filled",
+   "official": 31.75,
+   "slipBp": 3.15
+  }
+ ],
+ "positions": {
+  "VNQ": 208
+ },
+ "positionsMatch": true,
+ "pnl": {
+  "net": -793.62,
+  "held": {
+   "VNQ": 208,
+   "GSG": 0
+  }
+ }
+}
