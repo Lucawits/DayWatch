@@ -40,5 +40,47 @@
    }
   ],
   "cross": []
+ },
+ "2026-12-31": {
+  "signalDate": "2026-12-30",
+  "firstUsed": "2026-12-31",
+  "targets": [
+   {
+    "a": "VTI",
+    "prevClose": 359.5199890136719,
+    "mean": 363.034,
+    "hold": false,
+    "qty": 0
+   },
+   {
+    "a": "EFA",
+    "prevClose": 99.51000213623047,
+    "mean": 102.836,
+    "hold": false,
+    "qty": 0
+   },
+   {
+    "a": "IEF",
+    "prevClose": 90.54000091552734,
+    "mean": 92.857,
+    "hold": false,
+    "qty": 0
+   },
+   {
+    "a": "VNQ",
+    "prevClose": 96.0999984741211,
+    "mean": 94.737,
+    "hold": true,
+    "qty": 208
+   },
+   {
+    "a": "GSG",
+    "prevClose": 30.829999923706055,
+    "mean": 32.89,
+    "hold": false,
+    "qty": 0
+   }
+  ],
+  "cross": []
  }
 }
